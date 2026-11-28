@@ -1,0 +1,23 @@
+{
+  "_about": {
+    "what": "Numbers the game computes with. 'physics' are real constants. 'game' are values invented for the story, so nobody takes them for measurements. Keep them here, not in code, because the physics reader may change some.",
+    "rule": "Every number shown to a student carries its unit. A pure ratio is labelled (no unit)."
+  },
+  "physics": {
+    "c_km_per_s": 299792.458,
+    "G_m3_per_kg_s2": 6.6743e-11,
+    "solar_mass_kg": 1.98847e30,
+    "wien_constant_nm_K": 2.897771955e6,
+    "L4_stability_mass_ratio": 24.96
+  },
+  "game": {
+    "transit": { "distance_light_years": 12.0, "speed_c": 0.90, "clock_rate": 0.4359, "earth_time_one_way_yr": 13.33, "ship_time_one_way_yr": 5.81, "earth_time_round_trip_yr": 26.67, "ship_time_round_trip_yr": 11.62 },
+    "stop1": { "closing_speed_c": 0.0116, "closing_speed_km_per_s": 3480, "doppler_factor": 1.011668, "frost_temperature_K": 150 },
+    "stop2": { "moon_orbit_radius_km": 250000, "giant_mass_kg": 6.0e26, "moon_period_s": 124100, "moon_period_h": 34.5 },
+    "stop3": { "orbital_speed_km_per_s": 3.4, "flash_peak_nm": 725, "flash_temperature_K": 4000, "lake_pH": 8.0, "acid_pKa": 4.8, "carboxylate_to_acid_ratio": 1600 },
+    "stop4": { "star_mass_kg": 1.99e30, "giant_mass_kg": 6.0e26, "mass_ratio": 3300, "polarimeter_tube_dm": 1.00, "concentration_g_per_mL": 0.100, "expected_rotation_if_D_deg": 5.26, "observed_rotation_deg": 0.00 },
+    "stop5": { "black_hole_solar_masses": 10, "schwarzschild_radius_km": 29.5, "first_reading_r_in_rs": 100, "last_reading_r_in_rs": 10, "last_leg_km": 2660, "last_leg_beacon_time_ms": 64 },
+    "return": { "ee_half_life_yr": 4.00, "ee_earth_vial_percent": 0.98, "ee_ship_vial_percent": 13.3 },
+    "completion_code_points": 8
+  }
+}

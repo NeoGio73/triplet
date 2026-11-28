@@ -1,0 +1,33 @@
+{
+  "_about": {
+    "what": "Every outside link in the game, in one file. Each opens in a new browser tab so the game keeps its place inside the course site. The links are optional reading and no answer depends on them.",
+    "rule": "The automated test must check that every url still opens.",
+    "checked": "2026-11-28"
+  },
+  "links": [
+    { "beat": "departure", "where": "navigation console", "topic": "Why a fast clock runs slow, with GPS satellites as the everyday case", "title": "Is Time Travel Possible? (NASA Space Place)", "url": "https://spaceplace.nasa.gov/time-travel/" },
+
+    { "beat": "stop1", "where": "visible spectrograph", "topic": "Why each element has its own set of lines", "title": "Spectroscopy 101: How Absorption and Emission Spectra Work", "url": "https://science.nasa.gov/mission/webb/science-overview/science-explainers/spectroscopy-101-how-absorption-and-emission-spectra-work" },
+    { "beat": "stop1", "where": "visible spectrograph", "topic": "How a star's lines move toward the blue or the red with motion", "title": "Doppler Shift of a Star's Spectrum", "url": "https://science.nasa.gov/asset/webb/doppler-shift-of-a-stars-spectrum/" },
+    { "beat": "stop1", "where": "IR spectrograph", "topic": "Webb finding carbon dioxide ice on Europa's surface from its infrared bands", "title": "NASA's Webb Finds Carbon Source on Surface of Jupiter's Moon Europa", "url": "https://science.nasa.gov/missions/webb/nasas-webb-finds-carbon-source-on-surface-of-jupiters-moon-europa" },
+    { "beat": "stop1", "where": "IR spectrograph", "topic": "Mars's seasonal carbon dioxide frost, near -125 degrees C (148 K)", "title": "Growth and Retreat of the CO2 Ice at the Martian Poles", "url": "https://www.jpl.nasa.gov/images/pia22546-growth-and-retreat-of-the-co2-ice-at-the-martian-poles/" },
+    { "beat": "stop1", "where": "mission card", "topic": "JWST finding carbon dioxide in the air of WASP-39 b", "title": "Webb detects carbon dioxide in an exoplanet atmosphere", "url": "https://science.nasa.gov/missions/webb/nasas-webb-detects-carbon-dioxide-in-exoplanet-atmosphere" },
+
+    { "beat": "stop2", "where": "navigation console", "topic": "Kepler's three laws, shown with satellites", "title": "Kepler's Laws of Planetary Motion Described Using Earth Satellites", "url": "https://svs.gsfc.nasa.gov/4642" },
+    { "beat": "stop2", "where": "navigation console", "topic": "Enceladus spraying most when it is farthest from Saturn", "title": "NASA's Cassini Sees Forces Controlling Enceladus Jets", "url": "https://www.jpl.nasa.gov/news/nasas-cassini-sees-forces-controlling-enceladus-jets/" },
+    { "beat": "stop2", "where": "mission card", "topic": "Organic compounds in the plume's ice grains", "title": "Cassini study of organics from the ocean of Enceladus", "url": "https://www.jpl.nasa.gov/news/nasa-cassini-study-finds-organics-fresh-from-ocean-of-enceladus/" },
+
+    { "beat": "stop3", "where": "gun console", "topic": "An impactor fired into a comet while spectrometers watched", "title": "Deep Impact", "url": "https://www.jpl.nasa.gov/missions/deep-impact" },
+    { "beat": "stop3", "where": "gun console", "topic": "An impactor sent into the Moon to look for water", "title": "LCROSS", "url": "https://science.nasa.gov/mission/lcross/" },
+    { "beat": "stop3", "where": "visible spectrograph", "topic": "A rover laser that reads the elements in a flash", "title": "ChemCam's laser on Curiosity", "url": "https://www.jpl.nasa.gov/news/laser-instrument-on-nasa-mars-rover-tops-100000-zaps/" },
+    { "beat": "stop3", "where": "mission card", "topic": "Decane, undecane and dodecane on Mars", "title": "Curiosity detects the largest organic molecules found on Mars", "url": "https://www.jpl.nasa.gov/news/nasas-curiosity-rover-detects-largest-organic-molecules-found-on-mars/" },
+
+    { "beat": "stop4", "where": "navigation console", "topic": "What a Lagrange point is and when L4 is stable", "title": "What is a Lagrange point?", "url": "https://science.nasa.gov/resource/what-is-a-lagrange-point" },
+    { "beat": "stop4", "where": "mission card", "topic": "Lucy among Jupiter's Trojan asteroids", "title": "Lucy reaches the Trojan asteroid region", "url": "https://science.nasa.gov/blogs/lucy/2026/10/28/nasas-lucy-reaches-trojan-asteroid-region-5-years-after-launch/" },
+    { "beat": "stop4", "where": "mission card", "topic": "Ribose and glucose in the Bennu samples", "title": "Sugars found in NASA's asteroid Bennu samples", "url": "https://www.nasa.gov/missions/osiris-rex/sugars-gum-stardust-found-in-nasas-asteroid-bennu-samples/" },
+    { "beat": "stop4", "where": "polarimeter", "topic": "Bennu's amino acids, in both mirror-image forms", "title": "Asteroid Bennu sample reveals mix of life's ingredients", "url": "https://www.nasa.gov/news-release/nasas-asteroid-bennu-sample-reveals-mix-of-lifes-ingredients/" },
+
+    { "beat": "stop5", "where": "mission card", "topic": "What happens to anything that falls toward a black hole", "title": "What happens when something gets too close to a black hole?", "url": "https://science.nasa.gov/universe/what-happens-when-something-gets-too-close-to-a-black-hole" },
+    { "beat": "stop5", "where": "mission card", "topic": "Gaia BH1, the real system the stop is modelled on. This one is a European Space Agency result, not NASA, and the card credits ESA.", "title": "A Sun-like star orbiting a black hole (El-Badry et al.)", "url": "https://ar5iv.labs.arxiv.org/html/2209.06833", "not_nasa": true }
+  ]
+}

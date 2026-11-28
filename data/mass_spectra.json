@@ -1,0 +1,1260 @@
+{
+ "_about": {
+  "what": "Mass spectra as number tables for the game to draw. Each peak is [m/z, percent of the tallest peak].",
+  "source": "NIST Chemistry WebBook (NIST Mass Spectrometry Data Center), JCAMP-DX files read on 2026-11-28.",
+  "reduction": "Peaks at 2 percent or more of the tallest peak are kept, plus the molecular ion, and heights are rounded to whole percent. These are reduced tables for drawing, not copies of the NIST files.",
+  "units": {
+   "mz": "m/z (no unit)",
+   "height": "percent of the tallest peak"
+  }
+ },
+ "compounds": {
+  "methyl_butanoate": {
+   "name": "Methyl butanoate",
+   "formula": "C5H10O2",
+   "cas": "623-42-7",
+   "molecular_ion_mz": 102,
+   "molecular_ion_percent": 1.7,
+   "tallest_peak_mz": 43,
+   "nist_ms_number": "118791",
+   "stop": "stop2",
+   "role": "grain A, correct",
+   "peaks": [
+    [
+     14,
+     3
+    ],
+    [
+     15,
+     23
+    ],
+    [
+     26,
+     6
+    ],
+    [
+     27,
+     32
+    ],
+    [
+     28,
+     9
+    ],
+    [
+     29,
+     14
+    ],
+    [
+     31,
+     5
+    ],
+    [
+     38,
+     4
+    ],
+    [
+     39,
+     20
+    ],
+    [
+     40,
+     4
+    ],
+    [
+     41,
+     38
+    ],
+    [
+     42,
+     22
+    ],
+    [
+     43,
+     100
+    ],
+    [
+     44,
+     5
+    ],
+    [
+     45,
+     5
+    ],
+    [
+     55,
+     12
+    ],
+    [
+     59,
+     26
+    ],
+    [
+     71,
+     55
+    ],
+    [
+     72,
+     3
+    ],
+    [
+     74,
+     77
+    ],
+    [
+     75,
+     3
+    ],
+    [
+     87,
+     19
+    ],
+    [
+     102,
+     2
+    ]
+   ]
+  },
+  "ethyl_propanoate": {
+   "name": "Ethyl propanoate",
+   "formula": "C5H10O2",
+   "cas": "105-37-3",
+   "molecular_ion_mz": 102,
+   "molecular_ion_percent": 11.7,
+   "tallest_peak_mz": 29,
+   "nist_ms_number": "107280",
+   "stop": "stop2",
+   "role": "grain A, wrong choice",
+   "peaks": [
+    [
+     15,
+     2
+    ],
+    [
+     26,
+     4
+    ],
+    [
+     27,
+     23
+    ],
+    [
+     28,
+     15
+    ],
+    [
+     29,
+     100
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     31,
+     4
+    ],
+    [
+     43,
+     4
+    ],
+    [
+     45,
+     7
+    ],
+    [
+     56,
+     2
+    ],
+    [
+     57,
+     60
+    ],
+    [
+     73,
+     5
+    ],
+    [
+     74,
+     9
+    ],
+    [
+     75,
+     10
+    ],
+    [
+     102,
+     12
+    ]
+   ]
+  },
+  "pentanoic_acid": {
+   "name": "Pentanoic acid",
+   "formula": "C5H10O2",
+   "cas": "109-52-4",
+   "molecular_ion_mz": 102,
+   "molecular_ion_percent": 0.1,
+   "tallest_peak_mz": 60,
+   "nist_ms_number": "291398",
+   "stop": "stop2",
+   "role": "grain A, wrong choice",
+   "peaks": [
+    [
+     27,
+     12
+    ],
+    [
+     28,
+     4
+    ],
+    [
+     29,
+     11
+    ],
+    [
+     39,
+     10
+    ],
+    [
+     41,
+     18
+    ],
+    [
+     42,
+     11
+    ],
+    [
+     43,
+     12
+    ],
+    [
+     45,
+     14
+    ],
+    [
+     55,
+     12
+    ],
+    [
+     56,
+     6
+    ],
+    [
+     57,
+     3
+    ],
+    [
+     60,
+     100
+    ],
+    [
+     61,
+     4
+    ],
+    [
+     73,
+     36
+    ],
+    [
+     74,
+     3
+    ],
+    [
+     87,
+     2
+    ],
+    [
+     102,
+     0.1
+    ]
+   ]
+  },
+  "propyl_ethanoate": {
+   "name": "Propyl ethanoate",
+   "formula": "C5H10O2",
+   "cas": "109-60-4",
+   "molecular_ion_mz": 102,
+   "molecular_ion_percent": 0,
+   "tallest_peak_mz": 43,
+   "nist_ms_number": "230707",
+   "stop": "stop2",
+   "role": "grain A, wrong choice",
+   "peaks": [
+    [
+     15,
+     5
+    ],
+    [
+     27,
+     6
+    ],
+    [
+     31,
+     5
+    ],
+    [
+     39,
+     3
+    ],
+    [
+     41,
+     7
+    ],
+    [
+     42,
+     8
+    ],
+    [
+     43,
+     100
+    ],
+    [
+     44,
+     2
+    ],
+    [
+     59,
+     5
+    ],
+    [
+     61,
+     27
+    ],
+    [
+     73,
+     14
+    ]
+   ]
+  },
+  "propylbenzene": {
+   "name": "Propylbenzene",
+   "formula": "C9H12",
+   "cas": "103-65-1",
+   "molecular_ion_mz": 120,
+   "molecular_ion_percent": 25.9,
+   "tallest_peak_mz": 91,
+   "nist_ms_number": "228007",
+   "stop": "stop2",
+   "role": "grain B, correct",
+   "peaks": [
+    [
+     39,
+     4
+    ],
+    [
+     51,
+     3
+    ],
+    [
+     65,
+     7
+    ],
+    [
+     77,
+     3
+    ],
+    [
+     78,
+     6
+    ],
+    [
+     91,
+     100
+    ],
+    [
+     92,
+     11
+    ],
+    [
+     105,
+     4
+    ],
+    [
+     120,
+     26
+    ],
+    [
+     121,
+     3
+    ]
+   ]
+  },
+  "isopropylbenzene": {
+   "name": "Isopropylbenzene",
+   "formula": "C9H12",
+   "cas": "98-82-8",
+   "molecular_ion_mz": 120,
+   "molecular_ion_percent": 26.8,
+   "tallest_peak_mz": 105,
+   "nist_ms_number": "114201",
+   "stop": "stop2",
+   "role": "grain B, wrong choice",
+   "peaks": [
+    [
+     27,
+     3
+    ],
+    [
+     39,
+     7
+    ],
+    [
+     41,
+     3
+    ],
+    [
+     50,
+     6
+    ],
+    [
+     51,
+     15
+    ],
+    [
+     52,
+     4
+    ],
+    [
+     62,
+     2
+    ],
+    [
+     63,
+     5
+    ],
+    [
+     65,
+     4
+    ],
+    [
+     74,
+     3
+    ],
+    [
+     76,
+     3
+    ],
+    [
+     77,
+     22
+    ],
+    [
+     78,
+     10
+    ],
+    [
+     79,
+     19
+    ],
+    [
+     91,
+     8
+    ],
+    [
+     102,
+     2
+    ],
+    [
+     103,
+     13
+    ],
+    [
+     105,
+     100
+    ],
+    [
+     106,
+     9
+    ],
+    [
+     120,
+     27
+    ],
+    [
+     121,
+     3
+    ]
+   ]
+  },
+  "1,3,5-trimethylbenzene": {
+   "name": "1,3,5-Trimethylbenzene",
+   "formula": "C9H12",
+   "cas": "108-67-8",
+   "molecular_ion_mz": 120,
+   "molecular_ion_percent": 70.1,
+   "tallest_peak_mz": 105,
+   "nist_ms_number": "228343",
+   "stop": "stop2",
+   "role": "grain B, wrong choice",
+   "peaks": [
+    [
+     27,
+     4
+    ],
+    [
+     39,
+     7
+    ],
+    [
+     41,
+     4
+    ],
+    [
+     51,
+     5
+    ],
+    [
+     53,
+     3
+    ],
+    [
+     63,
+     3
+    ],
+    [
+     65,
+     4
+    ],
+    [
+     77,
+     10
+    ],
+    [
+     78,
+     4
+    ],
+    [
+     79,
+     7
+    ],
+    [
+     91,
+     8
+    ],
+    [
+     103,
+     5
+    ],
+    [
+     104,
+     3
+    ],
+    [
+     105,
+     100
+    ],
+    [
+     106,
+     9
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     119,
+     15
+    ],
+    [
+     120,
+     70
+    ],
+    [
+     121,
+     7
+    ]
+   ]
+  },
+  "1-ethyl-4-methylbenzene": {
+   "name": "1-Ethyl-4-methylbenzene",
+   "formula": "C9H12",
+   "cas": "622-96-8",
+   "molecular_ion_mz": 120,
+   "molecular_ion_percent": 28.7,
+   "tallest_peak_mz": 105,
+   "nist_ms_number": "228744",
+   "stop": "stop2",
+   "role": "grain B, wrong choice",
+   "peaks": [
+    [
+     27,
+     2
+    ],
+    [
+     39,
+     5
+    ],
+    [
+     51,
+     4
+    ],
+    [
+     63,
+     3
+    ],
+    [
+     65,
+     4
+    ],
+    [
+     77,
+     9
+    ],
+    [
+     78,
+     3
+    ],
+    [
+     79,
+     6
+    ],
+    [
+     91,
+     9
+    ],
+    [
+     103,
+     6
+    ],
+    [
+     104,
+     3
+    ],
+    [
+     105,
+     100
+    ],
+    [
+     106,
+     9
+    ],
+    [
+     115,
+     2
+    ],
+    [
+     117,
+     2
+    ],
+    [
+     119,
+     3
+    ],
+    [
+     120,
+     29
+    ],
+    [
+     121,
+     3
+    ]
+   ]
+  },
+  "butan-1-amine": {
+   "name": "Butan-1-amine",
+   "formula": "C4H11N",
+   "cas": "109-73-9",
+   "molecular_ion_mz": 73,
+   "molecular_ion_percent": 7.3,
+   "tallest_peak_mz": 30,
+   "nist_ms_number": "228817",
+   "stop": "stop2",
+   "role": "grain C, correct",
+   "peaks": [
+    [
+     27,
+     3
+    ],
+    [
+     28,
+     5
+    ],
+    [
+     29,
+     2
+    ],
+    [
+     30,
+     100
+    ],
+    [
+     39,
+     2
+    ],
+    [
+     41,
+     3
+    ],
+    [
+     73,
+     7
+    ]
+   ]
+  },
+  "N-ethylethanamine": {
+   "name": "N-Ethylethanamine",
+   "formula": "C4H11N",
+   "cas": "109-89-7",
+   "molecular_ion_mz": 73,
+   "molecular_ion_percent": 22.0,
+   "tallest_peak_mz": 58,
+   "nist_ms_number": "238501",
+   "stop": "stop2",
+   "role": "grain C, wrong choice",
+   "peaks": [
+    [
+     15,
+     4
+    ],
+    [
+     27,
+     10
+    ],
+    [
+     28,
+     14
+    ],
+    [
+     29,
+     15
+    ],
+    [
+     30,
+     86
+    ],
+    [
+     41,
+     2
+    ],
+    [
+     42,
+     8
+    ],
+    [
+     43,
+     2
+    ],
+    [
+     44,
+     27
+    ],
+    [
+     56,
+     3
+    ],
+    [
+     58,
+     100
+    ],
+    [
+     59,
+     4
+    ],
+    [
+     72,
+     13
+    ],
+    [
+     73,
+     22
+    ]
+   ]
+  },
+  "2-methylpropan-2-amine": {
+   "name": "2-Methylpropan-2-amine",
+   "formula": "C4H11N",
+   "cas": "75-64-9",
+   "molecular_ion_mz": 73,
+   "molecular_ion_percent": 0.2,
+   "tallest_peak_mz": 58,
+   "nist_ms_number": "34886",
+   "stop": "stop2",
+   "role": "grain C, wrong choice",
+   "peaks": [
+    [
+     14,
+     3
+    ],
+    [
+     15,
+     15
+    ],
+    [
+     27,
+     7
+    ],
+    [
+     28,
+     9
+    ],
+    [
+     29,
+     5
+    ],
+    [
+     30,
+     11
+    ],
+    [
+     39,
+     8
+    ],
+    [
+     40,
+     2
+    ],
+    [
+     41,
+     20
+    ],
+    [
+     42,
+     16
+    ],
+    [
+     43,
+     4
+    ],
+    [
+     56,
+     3
+    ],
+    [
+     57,
+     6
+    ],
+    [
+     58,
+     100
+    ],
+    [
+     59,
+     4
+    ],
+    [
+     73,
+     0.2
+    ]
+   ]
+  },
+  "butan-2-amine": {
+   "name": "Butan-2-amine",
+   "formula": "C4H11N",
+   "cas": "13952-84-6",
+   "molecular_ion_mz": 73,
+   "molecular_ion_percent": 0.7,
+   "tallest_peak_mz": 44,
+   "nist_ms_number": "228231",
+   "stop": "stop2",
+   "role": "grain C, wrong choice",
+   "peaks": [
+    [
+     15,
+     2
+    ],
+    [
+     18,
+     10
+    ],
+    [
+     27,
+     5
+    ],
+    [
+     28,
+     6
+    ],
+    [
+     29,
+     3
+    ],
+    [
+     30,
+     5
+    ],
+    [
+     39,
+     2
+    ],
+    [
+     41,
+     10
+    ],
+    [
+     42,
+     7
+    ],
+    [
+     43,
+     3
+    ],
+    [
+     44,
+     100
+    ],
+    [
+     45,
+     3
+    ],
+    [
+     55,
+     3
+    ],
+    [
+     56,
+     2
+    ],
+    [
+     58,
+     12
+    ],
+    [
+     73,
+     0.7
+    ]
+   ]
+  },
+  "decane": {
+   "name": "Decane",
+   "formula": "C10H22",
+   "cas": "124-18-5",
+   "molecular_ion_mz": 142,
+   "molecular_ion_percent": 7.4,
+   "tallest_peak_mz": 57,
+   "nist_ms_number": "114147",
+   "stop": "stop3",
+   "role": "compound 1, correct",
+   "peaks": [
+    [
+     27,
+     17
+    ],
+    [
+     29,
+     25
+    ],
+    [
+     39,
+     17
+    ],
+    [
+     41,
+     64
+    ],
+    [
+     42,
+     20
+    ],
+    [
+     43,
+     80
+    ],
+    [
+     44,
+     3
+    ],
+    [
+     53,
+     5
+    ],
+    [
+     54,
+     3
+    ],
+    [
+     55,
+     25
+    ],
+    [
+     56,
+     27
+    ],
+    [
+     57,
+     100
+    ],
+    [
+     58,
+     5
+    ],
+    [
+     69,
+     8
+    ],
+    [
+     70,
+     20
+    ],
+    [
+     71,
+     44
+    ],
+    [
+     72,
+     2
+    ],
+    [
+     83,
+     2
+    ],
+    [
+     84,
+     13
+    ],
+    [
+     85,
+     29
+    ],
+    [
+     98,
+     7
+    ],
+    [
+     99,
+     8
+    ],
+    [
+     112,
+     3
+    ],
+    [
+     113,
+     5
+    ],
+    [
+     142,
+     7
+    ]
+   ]
+  },
+  "undecane": {
+   "name": "Undecane",
+   "formula": "C11H24",
+   "cas": "1120-21-4",
+   "molecular_ion_mz": 156,
+   "molecular_ion_percent": 3.9,
+   "tallest_peak_mz": 57,
+   "nist_ms_number": "227975",
+   "stop": "stop3",
+   "role": "compound 2, correct",
+   "peaks": [
+    [
+     27,
+     10
+    ],
+    [
+     29,
+     18
+    ],
+    [
+     39,
+     6
+    ],
+    [
+     41,
+     27
+    ],
+    [
+     42,
+     11
+    ],
+    [
+     43,
+     90
+    ],
+    [
+     44,
+     3
+    ],
+    [
+     55,
+     12
+    ],
+    [
+     56,
+     15
+    ],
+    [
+     57,
+     100
+    ],
+    [
+     58,
+     5
+    ],
+    [
+     69,
+     5
+    ],
+    [
+     70,
+     12
+    ],
+    [
+     71,
+     47
+    ],
+    [
+     72,
+     3
+    ],
+    [
+     84,
+     8
+    ],
+    [
+     85,
+     27
+    ],
+    [
+     98,
+     5
+    ],
+    [
+     99,
+     5
+    ],
+    [
+     112,
+     2
+    ],
+    [
+     113,
+     4
+    ],
+    [
+     127,
+     2
+    ],
+    [
+     156,
+     4
+    ]
+   ]
+  },
+  "dodecane": {
+   "name": "Dodecane",
+   "formula": "C12H26",
+   "cas": "112-40-3",
+   "molecular_ion_mz": 170,
+   "molecular_ion_percent": 5.3,
+   "tallest_peak_mz": 57,
+   "nist_ms_number": "291499",
+   "stop": "stop3",
+   "role": "compound 3, correct",
+   "peaks": [
+    [
+     27,
+     7
+    ],
+    [
+     29,
+     14
+    ],
+    [
+     39,
+     7
+    ],
+    [
+     41,
+     38
+    ],
+    [
+     42,
+     11
+    ],
+    [
+     43,
+     68
+    ],
+    [
+     44,
+     2
+    ],
+    [
+     53,
+     3
+    ],
+    [
+     55,
+     19
+    ],
+    [
+     56,
+     18
+    ],
+    [
+     57,
+     100
+    ],
+    [
+     58,
+     4
+    ],
+    [
+     69,
+     7
+    ],
+    [
+     70,
+     12
+    ],
+    [
+     71,
+     54
+    ],
+    [
+     72,
+     3
+    ],
+    [
+     83,
+     3
+    ],
+    [
+     84,
+     8
+    ],
+    [
+     85,
+     33
+    ],
+    [
+     86,
+     2
+    ],
+    [
+     98,
+     6
+    ],
+    [
+     99,
+     6
+    ],
+    [
+     112,
+     4
+    ],
+    [
+     113,
+     4
+    ],
+    [
+     126,
+     2
+    ],
+    [
+     127,
+     3
+    ],
+    [
+     170,
+     5
+    ]
+   ]
+  }
+ }
+}

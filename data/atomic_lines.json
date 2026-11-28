@@ -1,0 +1,19 @@
+{
+  "_about": {
+    "what": "Atomic lines the game shows on the visible spectrograph.",
+    "source": "NIST Atomic Spectra Database, lines read on 2026-11-28.",
+    "convention": "Vacuum wavelengths, because the instruments are in space (decided 2026-11-28). Air values are listed only so the console's reference card can say what students may remember from a flame test.",
+    "units": "nm"
+  },
+  "lines": [
+    { "element": "Ca", "name": "calcium",   "vacuum_nm": 422.792, "shown_nm": 422.79, "used_at": ["stop3"] },
+    { "element": "Na", "name": "sodium",    "vacuum_nm": 589.158, "shown_nm": 589.16, "air_nm": 588.995, "used_at": ["stop1", "stop3"] },
+    { "element": "Na", "name": "sodium",    "vacuum_nm": 589.756, "shown_nm": 589.76, "air_nm": 589.592, "used_at": ["stop1", "stop3"] },
+    { "element": "K",  "name": "potassium", "vacuum_nm": 766.701, "shown_nm": 766.70, "used_at": ["stop3"] },
+    { "element": "K",  "name": "potassium", "vacuum_nm": 770.108, "shown_nm": 770.11, "used_at": ["stop3"] }
+  ],
+  "stop1_observed": {
+    "note": "Sodium lines as seen from the ship while closing at 0.0116 c. Rest wavelength divided by the Doppler factor 1.011668 (no unit).",
+    "lines_nm": [582.36, 582.95]
+  }
+}

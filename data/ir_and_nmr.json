@@ -1,0 +1,46 @@
+{
+  "_about": {
+    "what": "IR and NMR values the game uses, each with its check status. Read docs/data-check-log.md before trusting a value marked unchecked.",
+    "units": { "ir": "cm^-1 (vacuum wavenumber)", "nmr_shift": "ppm", "nmr_J": "Hz" }
+  },
+  "stop1_ir": {
+    "note": "The console draws the whole spectrum from 4000 to 600 cm^-1. The raw display multiplies every band of the correct compound by the Doppler factor 1.0117 (no unit). Only the bands the puzzle and the feedback rely on are listed. Full band tables come after the SDBS check.",
+    "status": "DRAFT. Textbook group values (McMurry). Not yet checked against SDBS.",
+    "correct": "propan-2-one",
+    "candidates": {
+      "propan-2-one":     { "name": "Propan-2-one (acetone)", "key_bands": [ { "cm-1": 1715, "what": "C=O stretch, ketone" } ] },
+      "methyl_ethanoate": { "name": "Methyl ethanoate",       "key_bands": [ { "cm-1": 1735, "what": "C=O stretch, ester" } ] },
+      "propanal":         { "name": "Propanal",               "key_bands": [ { "cm-1": 1730, "what": "C=O stretch, aldehyde" }, { "cm-1": 2720, "what": "aldehyde C-H" }, { "cm-1": 2820, "what": "aldehyde C-H" } ] },
+      "propanoic_acid":   { "name": "Propanoic acid",         "key_bands": [ { "cm-1": 1710, "what": "C=O stretch, acid" }, { "cm-1": [2500, 3100], "what": "O-H stretch, very broad" } ] }
+    },
+    "raw_reading_cm-1": 1735,
+    "corrected_reading_cm-1": 1715,
+    "checked_facts": [
+      "Gas-phase acetone C=O: 1729 to 1750 cm^-1 across three NIST gas spectra. This is why the stop reads a condensed sample.",
+      "Acetone in solution (NIST, 10 percent in CCl4): near 1720 cm^-1.",
+      "Solid acetone (Hudson, Gerakines and Ferrante 2018, NASA Goddard): 1711.4 cm^-1 amorphous at 10 K; 1698.8 to 1715.2 cm^-1 crystalline at 125 K."
+    ]
+  },
+  "stop5_polystyrene": {
+    "status": "Checked against the IUPAC calibration table as reprinted in a CRC handbook. NIST SRM 1921 certificate still to read.",
+    "rest_bands_cm-1": [3027.1, 2850.7, 1601.4],
+    "shown_rest_cm-1": [3027, 2851, 1601],
+    "reading_at_100_rs_cm-1": [2724, 2566, 1441],
+    "reading_at_10_rs_cm-1": [2070, 1949, 1095]
+  },
+  "stop4_glucose_nmr": {
+    "status": "From a published data table (PubMed Central PMC2854524). Not yet checked against SDBS.",
+    "solvent": "D2O",
+    "signals": [
+      { "what": "H on C1, alpha anomer", "shift_ppm": 5.22, "multiplicity": "doublet", "J_Hz": 3.7, "area": 0.36 },
+      { "what": "H on C1, beta anomer",  "shift_ppm": 4.63, "multiplicity": "doublet", "J_Hz": 7.9, "area": 0.64 },
+      { "what": "the other ring and CH2 hydrogens, drawn as an unresolved crowd", "shift_ppm": [3.2, 3.9], "area": 6.0 }
+    ]
+  },
+  "stop4_glucose_rotation": {
+    "status": "Checked against OpenStax Organic Chemistry, section 25.5.",
+    "specific_rotation_deg": { "alpha": 112.2, "beta": 18.7, "equilibrium": 52.6 },
+    "alpha_fraction_from_rotations": 0.363,
+    "textbook_ratio_alpha_to_beta": "37 : 63"
+  }
+}
