@@ -1,15 +1,17 @@
 # Triplet: A Three-Body Solution
 
-A browser game for Organic Chemistry 2 (CHM 2211, Daytona State College). The student is the mission chemist on a ship sent to another star system. At each of five stops they interpret real kinds of instrument data (IR, mass spectrometry, NMR, atomic spectra, polarimetry) and pair each chemistry answer with one calculation from physics or astronomy.
+A browser game for Organic Chemistry 2 (CHM 2211, Daytona State College). The student is the mission chemist on a ship sent to another star system. At each of five stops they interpret real kinds of instrument data (IR, mass spectrometry, NMR, atomic spectra, polarimetry) and pair each chemistry answer with one calculation from physics or astronomy. One question runs through the mission: is this system's organic chemistry the work of life, or of chemistry alone?
 
 **Status:** in development. Planned release: Spring 2027.
 
 ## What is here now
 
 - `HANDOFF.md`: the full build brief, with every task, answer and accepted range.
-- `data/`: spectra as number tables, atomic lines, links and constants.
-- `docs/data-check-log.md`: what was checked against which database.
-- `tools/verify_numbers.py`: recomputes every number in the brief.
+- `data/`: spectra as number tables, atomic lines, links, constants, the script and cards, and the expected numbers for four test seeds.
+- `docs/script.md`: the radio script, mission cards and evidence cards, written out for reading.
+- `docs/data-check-log.md`: what was checked against which source.
+- `tools/verify_numbers.py`: recomputes every number in the brief. Run `python3 tools/verify_numbers.py`.
+- `tools/mission_values.py`: gives each student their own set of numbers from a seed.
 
 ## Where the data come from
 

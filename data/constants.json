@@ -1,23 +1,74 @@
 {
   "_about": {
-    "what": "Numbers the game computes with. 'physics' are real constants. 'game' are values invented for the story, so nobody takes them for measurements. Keep them here, not in code, because the physics reader may change some.",
-    "rule": "Every number shown to a student carries its unit. A pure ratio is labelled (no unit)."
+    "what": "Numbers the game computes with. 'physics' are real constants. 'game' are values invented for the story, so nobody takes them for measurements. 'per_student' are the values that change with the student's seed. Keep all of them here, not in code, because the physics reader may change some.",
+    "rule": "Every number shown to a student carries its unit. A pure ratio is labelled (no unit).",
+    "seed_0": "The 'reference' value of each per-student quantity is the storyboard value. Seed 0 uses the reference values and shuffles nothing.",
+    "reference_code": "tools/mission_values.py turns a seed into every displayed number and accepted range. The game's own function must give the same output; data/seed_vectors.json holds the expected output for four seeds."
   },
   "physics": {
     "c_km_per_s": 299792.458,
     "G_m3_per_kg_s2": 6.6743e-11,
     "solar_mass_kg": 1.98847e30,
     "wien_constant_nm_K": 2.897771955e6,
-    "L4_stability_mass_ratio": 24.96
+    "L4_stability_mass_ratio": 24.96,
+    "earth_gravity_m_per_s2": 9.81
   },
   "game": {
-    "transit": { "distance_light_years": 12.0, "speed_c": 0.90, "clock_rate": 0.4359, "earth_time_one_way_yr": 13.33, "ship_time_one_way_yr": 5.81, "earth_time_round_trip_yr": 26.67, "ship_time_round_trip_yr": 11.62 },
-    "stop1": { "closing_speed_c": 0.0116, "closing_speed_km_per_s": 3480, "doppler_factor": 1.011668, "frost_temperature_K": 150 },
-    "stop2": { "moon_orbit_radius_km": 250000, "giant_mass_kg": 6.0e26, "moon_period_s": 124100, "moon_period_h": 34.5 },
-    "stop3": { "orbital_speed_km_per_s": 3.4, "flash_peak_nm": 725, "flash_temperature_K": 4000, "lake_pH": 8.0, "acid_pKa": 4.8, "carboxylate_to_acid_ratio": 1600 },
-    "stop4": { "star_mass_kg": 1.99e30, "giant_mass_kg": 6.0e26, "mass_ratio": 3300, "polarimeter_tube_dm": 1.00, "concentration_g_per_mL": 0.100, "expected_rotation_if_D_deg": 5.26, "observed_rotation_deg": 0.00 },
-    "stop5": { "black_hole_solar_masses": 10, "schwarzschild_radius_km": 29.5, "first_reading_r_in_rs": 100, "last_reading_r_in_rs": 10, "last_leg_km": 2660, "last_leg_beacon_time_ms": 64 },
-    "return": { "ee_half_life_yr": 4.00, "ee_earth_vial_percent": 0.98, "ee_ship_vial_percent": 13.3 },
-    "completion_code_points": 8
+    "cruise_speed_c": 0.90,
+    "ketone_band_cm-1": 1715,
+    "giant_mass_kg": 6.0e26,
+    "star_mass_kg": 1.99e30,
+    "stop1": { "frost_temperature_K": 150, "sodium_snap_nm": 0.02 },
+    "stop2": { "noise_floor_percent": 10, "probe_camera_pass_s": 20 },
+    "stop3": { "orbital_speed_km_per_s": 3.4, "free_impactors": 2, "lake_pH": 8.0, "acid_pKa": 4.8 },
+    "stop4": {
+      "asteroid_radius_km": 50, "asteroid_density_kg_per_m3": 1000,
+      "walk_speed_m_per_s": 1.5, "drop_height_m": 1.5, "step_speed_m_per_s": 1.0,
+      "angle_star_to_giant_deg": 60.0,
+      "polarimeter_tube_dm": 1.00, "sample_rotation_deg": 0.00,
+      "specific_rotation_alpha": 112.2, "specific_rotation_beta": 18.7, "specific_rotation_equilibrium": 52.6
+    },
+    "stop5": {
+      "black_hole_solar_masses": 10, "schwarzschild_radius_shown_km": 29.5,
+      "ship_orbit_in_rs": 10000,
+      "strobe_wavelength_nm": 550, "strobe_period_ms": 5.00, "replay_slowdown": 100,
+      "middle_reading_in_rs": 25, "red_edge_of_sight_nm": 700,
+      "polystyrene_rest_cm-1": [3027.1, 2850.7, 1601.4],
+      "stretch_snap_cm-1": 2
+    },
+    "sodium_rest_vacuum_nm": [589.158, 589.756],
+    "reserve_units": 6,
+    "rating": { "clean_units_left": 6, "recovered_units_left": [1, 5], "rough_units_left": 0 },
+    "completion_code_points": 8,
+    "time_budget_min": { "departure": 3, "stop1": 8, "stop2": 8, "stop3": 8, "stop4": 12, "stop5": 8, "return_and_debrief": 5 }
+  },
+  "per_student": {
+    "_draw_order": ["leg_light_years", "closing_speed_c", "moon_orbit_radius_km", "flash_peak_nm", "concentration_g_per_mL", "beacon_first_reading_rs", "beacon_last_reading_rs", "ee_half_life_yr"],
+    "leg_light_years":         { "reference": 12.0,   "min": 10.0,   "max": 14.0,   "step": 0.1,    "decimals": 1, "unit": "light-years" },
+    "closing_speed_c":         { "reference": 0.0116, "min": 0.0105, "max": 0.0145, "step": 0.0001, "decimals": 4, "unit": "c" },
+    "moon_orbit_radius_km":    { "reference": 250000, "min": 230000, "max": 270000, "step": 1000,   "decimals": 0, "unit": "km" },
+    "flash_peak_nm":           { "reference": 725,    "min": 700,    "max": 750,    "step": 1,      "decimals": 0, "unit": "nm" },
+    "concentration_g_per_mL":  { "reference": 0.100,  "min": 0.080,  "max": 0.120,  "step": 0.001,  "decimals": 3, "unit": "g/mL" },
+    "beacon_first_reading_rs": { "reference": 100,    "min": 64,     "max": 144,    "step": 1,      "decimals": 0, "unit": "Schwarzschild radii" },
+    "beacon_last_reading_rs":  { "reference": 10.0,   "min": 9.0,    "max": 16.0,   "step": 0.5,    "decimals": 1, "unit": "Schwarzschild radii" },
+    "ee_half_life_yr":         { "reference": 4.00,   "min": 3.50,   "max": 4.50,   "step": 0.05,   "decimals": 2, "unit": "yr" }
+  },
+  "accepted_ranges_at_seed_0": {
+    "_rule": "These are the storyboard windows. For another seed each window is multiplied by (student's correct value / seed-0 correct value), so its relative width never changes. The windows under 'fixed' are the same for every student.",
+    "ship_time_one_way_yr":    { "low": 5.7,    "high": 5.9 },
+    "doppler_factor_minus_1":  { "low": 0.0115, "high": 0.0118 },
+    "closing_speed_c":         { "low": 0.0115, "high": 0.0118 },
+    "moon_period_h":           { "low": 34.0,   "high": 35.0 },
+    "flash_temperature_K":     { "low": 3900,   "high": 4100 },
+    "beacon_first_reading_rs": { "low": 95,     "high": 105 },
+    "beacon_last_reading_rs":  { "low": 9.5,    "high": 10.5 },
+    "ee_earth_vial_percent":   { "low": 0.9,    "high": 1.1 },
+    "ee_ship_vial_percent":    { "low": 13.0,   "high": 14.0 },
+    "fixed": {
+      "mass_ratio":            { "low": 3200,  "high": 3400 },
+      "alpha_percent":         { "low": 36,    "high": 37 },
+      "angle_deg":             { "low": 59,    "high": 61 },
+      "beacon_middle_reading_rs": { "low": 23.75, "high": 26.25 }
+    }
   }
 }

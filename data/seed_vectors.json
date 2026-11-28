@@ -1,0 +1,903 @@
+{
+ "_about": "Written by tools/mission_values.py --write-vectors. Do not edit by hand. The game's own seed function must reproduce every value here; tools/verify_numbers.py fails if this file is out of date.",
+ "prng_check": {
+  "mulberry32_seed_1_first_three": [
+   0.6270739405881613,
+   0.002735721180215478,
+   0.5274470399599522
+  ]
+ },
+ "hash_check": {
+  "": 0,
+  "  ": 0,
+  "A Student": 2178437119,
+  "a student": 2178437119,
+  "20270112": 2225417404,
+  "Ada Lovelace": 2551461758
+ },
+ "fixed": {
+  "sky_at_speed": [
+   {
+    "speed_c": 0.0,
+    "ship_clock_rate": 1.0,
+    "forward_half_within_deg": 90.0,
+    "bow_frequency_factor": 1.0
+   },
+   {
+    "speed_c": 0.5,
+    "ship_clock_rate": 0.866,
+    "forward_half_within_deg": 60.0,
+    "bow_frequency_factor": 1.73
+   },
+   {
+    "speed_c": 0.9,
+    "ship_clock_rate": 0.436,
+    "forward_half_within_deg": 25.8,
+    "bow_frequency_factor": 4.36
+   }
+  ],
+  "asteroid": {
+   "surface_gravity_m_per_s2": 0.014,
+   "fraction_of_earth_gravity": 0.0014,
+   "unpowered_step_height_m": 36,
+   "unpowered_step_time_s": 143,
+   "scoop_drop_time_s": 14.6,
+   "angle_star_to_giant_deg": 60.0
+  },
+  "stop4": {
+   "mass_ratio": 3300,
+   "alpha_percent": 36
+  },
+  "stop5": {
+   "schwarzschild_radius_km": 29.5,
+   "ship_orbit_km": 295000,
+   "beacon_fall_time_s": 65.6,
+   "rest_bands_shown_cm-1": [
+    3027,
+    2851,
+    1601
+   ],
+   "band_spacing_3027_over_1601": 1.89,
+   "middle_reading": {
+    "at_rs": 25,
+    "factor": 0.8,
+    "bands_cm-1": [
+     2422,
+     2281,
+     1281
+    ],
+    "accept_rs": [
+     23.75,
+     26.25
+    ]
+   },
+   "strobe_check_rows": [
+    {
+     "at_rs": 100,
+     "replay_spacing_s": 0.56,
+     "wavelength_nm": 611,
+     "visible": true
+    },
+    {
+     "at_rs": 25,
+     "replay_spacing_s": 0.63,
+     "wavelength_nm": 688,
+     "visible": true
+    },
+    {
+     "at_rs": 21.8,
+     "replay_spacing_s": 0.64,
+     "wavelength_nm": 700,
+     "visible": true
+    },
+    {
+     "at_rs": 10,
+     "replay_spacing_s": 0.73,
+     "wavelength_nm": 804,
+     "visible": false
+    }
+   ]
+  },
+  "stop3": {
+   "carboxylate_to_acid_ratio": 1600
+  }
+ },
+ "missions": {
+  "0": {
+   "seed": 0,
+   "base": {
+    "leg_light_years": 12.0,
+    "closing_speed_c": 0.0116,
+    "moon_orbit_radius_km": 250000,
+    "flash_peak_nm": 725,
+    "concentration_g_per_mL": 0.1,
+    "beacon_first_reading_rs": 100,
+    "beacon_last_reading_rs": 10.0,
+    "ee_half_life_yr": 4.0
+   },
+   "departure": {
+    "leg_light_years": 12.0,
+    "cruise_speed_c": 0.9,
+    "clock_rate": 0.436,
+    "earth_one_way_yr": 13.3,
+    "ship_one_way_yr": 5.81,
+    "accept_ship_one_way_yr": [
+     5.7,
+     5.9
+    ],
+    "wrong_if_divided_yr": 30.6,
+    "feedback_divided_yr": [
+     30.5,
+     30.6
+    ],
+    "reply_delay_yr": 12.0
+   },
+   "stop1": {
+    "newest_message_sent_yr_after_launch": 1.3,
+    "newest_message_age_yr": 12.0,
+    "closing_speed_c": 0.0116,
+    "closing_speed_km_per_s": 3480,
+    "short_form_speed_c": 0.0117,
+    "short_form_speed_km_per_s": 3500,
+    "doppler_factor": 1.0117,
+    "factor_from_readouts": 1.0117,
+    "accept_doppler_factor": [
+     1.0115,
+     1.0118
+    ],
+    "accept_speed_c": [
+     0.0115,
+     0.0118
+    ],
+    "sodium_rest_nm": [
+     589.16,
+     589.76
+    ],
+    "sodium_seen_nm": [
+     582.36,
+     582.95
+    ],
+    "raw_band_cm-1": 1735,
+    "corrected_band_cm-1": 1715
+   },
+   "stop2": {
+    "moon_orbit_radius_km": 250000,
+    "period_s": 124100,
+    "period_h": 34.5,
+    "accept_period_h": [
+     34.0,
+     35.0
+    ],
+    "wait_one_orbit_h": 34.5
+   },
+   "stop3": {
+    "flash_peak_nm": 725,
+    "flash_temperature_K": 4000,
+    "accept_temperature_K": [
+     3900,
+     4100
+    ]
+   },
+   "stop4": {
+    "concentration_g_per_mL": 0.1,
+    "reference_tube_deg": 5.26,
+    "sample_deg": 0.0,
+    "accept_mass_ratio": [
+     3200,
+     3400
+    ],
+    "accept_alpha_percent": [
+     36,
+     37
+    ],
+    "accept_angle_deg": [
+     59,
+     61
+    ]
+   },
+   "stop5": {
+    "first_reading_rs": 100,
+    "first_factor": 0.9,
+    "first_bands_cm-1": [
+     2724,
+     2566,
+     1441
+    ],
+    "first_distance_km": 2950,
+    "first_speed_c": 0.1,
+    "accept_first_reading_rs": [
+     95.0,
+     105.0
+    ],
+    "last_reading_rs": 10.0,
+    "last_factor": 0.684,
+    "last_bands_cm-1": [
+     2070,
+     1949,
+     1095
+    ],
+    "last_distance_km": 295,
+    "last_clock_rate": 0.9,
+    "accept_last_reading_rs": [
+     9.5,
+     10.5
+    ],
+    "last_tidal_passes_g_per_m": 10000,
+    "last_leg_km": 2660,
+    "last_leg_beacon_ms": 64,
+    "strobe_flashes_in_last_leg": 13,
+    "strobe_replay_rows": [
+     {
+      "at_rs": 100,
+      "replay_spacing_s": 0.56,
+      "wavelength_nm": 611,
+      "visible": true
+     },
+     {
+      "at_rs": 25,
+      "replay_spacing_s": 0.63,
+      "wavelength_nm": 688,
+      "visible": true
+     },
+     {
+      "at_rs": 21.8,
+      "replay_spacing_s": 0.64,
+      "wavelength_nm": 700,
+      "visible": true
+     },
+     {
+      "at_rs": 10.0,
+      "replay_spacing_s": 0.73,
+      "wavelength_nm": 804,
+      "visible": false
+     }
+    ]
+   },
+   "return": {
+    "earth_round_trip_yr": 26.7,
+    "ship_round_trip_yr": 11.6,
+    "earth_vial_age_yr": 26.67,
+    "ship_vial_age_yr": 11.62,
+    "ee_half_life_yr": 4.0,
+    "ee_earth_vial_percent": 0.98,
+    "ee_ship_vial_percent": 13.3,
+    "accept_ee_earth_percent": [
+     0.9,
+     1.1
+    ],
+    "accept_ee_ship_percent": [
+     13.0,
+     14.0
+    ]
+   },
+   "order": {
+    "stop2.grains": [
+     "A",
+     "B",
+     "C"
+    ],
+    "stop1.compound": [
+     "propan-2-one",
+     "methyl_ethanoate",
+     "propanal",
+     "propanoic_acid"
+    ],
+    "stop2.grainA": [
+     "methyl_butanoate",
+     "ethyl_propanoate",
+     "pentanoic_acid",
+     "propyl_ethanoate"
+    ],
+    "stop2.grainB": [
+     "propylbenzene",
+     "isopropylbenzene",
+     "1,3,5-trimethylbenzene",
+     "1-ethyl-4-methylbenzene"
+    ],
+    "stop2.grainC": [
+     "butan-1-amine",
+     "N-ethylethanamine",
+     "2-methylpropan-2-amine",
+     "butan-2-amine"
+    ]
+   }
+  },
+  "1": {
+   "seed": 1,
+   "base": {
+    "leg_light_years": 12.5,
+    "closing_speed_c": 0.0105,
+    "moon_orbit_radius_km": 251000,
+    "flash_peak_nm": 750,
+    "concentration_g_per_mL": 0.119,
+    "beacon_first_reading_rs": 86,
+    "beacon_last_reading_rs": 13.5,
+    "ee_half_life_yr": 4.25
+   },
+   "departure": {
+    "leg_light_years": 12.5,
+    "cruise_speed_c": 0.9,
+    "clock_rate": 0.436,
+    "earth_one_way_yr": 13.9,
+    "ship_one_way_yr": 6.05,
+    "accept_ship_one_way_yr": [
+     5.94,
+     6.15
+    ],
+    "wrong_if_divided_yr": 31.9,
+    "feedback_divided_yr": [
+     31.9,
+     31.9
+    ],
+    "reply_delay_yr": 12.5
+   },
+   "stop1": {
+    "newest_message_sent_yr_after_launch": 1.4,
+    "newest_message_age_yr": 12.5,
+    "closing_speed_c": 0.0105,
+    "closing_speed_km_per_s": 3150,
+    "short_form_speed_c": 0.0106,
+    "short_form_speed_km_per_s": 3200,
+    "doppler_factor": 1.0106,
+    "factor_from_readouts": 1.0106,
+    "accept_doppler_factor": [
+     1.0104,
+     1.0107
+    ],
+    "accept_speed_c": [
+     0.0104,
+     0.0107
+    ],
+    "sodium_rest_nm": [
+     589.16,
+     589.76
+    ],
+    "sodium_seen_nm": [
+     583.0,
+     583.6
+    ],
+    "raw_band_cm-1": 1733,
+    "corrected_band_cm-1": 1715
+   },
+   "stop2": {
+    "moon_orbit_radius_km": 251000,
+    "period_s": 124900,
+    "period_h": 34.7,
+    "accept_period_h": [
+     34.2,
+     35.2
+    ],
+    "wait_one_orbit_h": 34.7
+   },
+   "stop3": {
+    "flash_peak_nm": 750,
+    "flash_temperature_K": 3860,
+    "accept_temperature_K": [
+     3770,
+     3960
+    ]
+   },
+   "stop4": {
+    "concentration_g_per_mL": 0.119,
+    "reference_tube_deg": 6.26,
+    "sample_deg": 0.0,
+    "accept_mass_ratio": [
+     3200,
+     3400
+    ],
+    "accept_alpha_percent": [
+     36,
+     37
+    ],
+    "accept_angle_deg": [
+     59,
+     61
+    ]
+   },
+   "stop5": {
+    "first_reading_rs": 86,
+    "first_factor": 0.892,
+    "first_bands_cm-1": [
+     2701,
+     2543,
+     1429
+    ],
+    "first_distance_km": 2540,
+    "first_speed_c": 0.108,
+    "accept_first_reading_rs": [
+     81.7,
+     90.3
+    ],
+    "last_reading_rs": 13.5,
+    "last_factor": 0.728,
+    "last_bands_cm-1": [
+     2203,
+     2075,
+     1166
+    ],
+    "last_distance_km": 398,
+    "last_clock_rate": 0.926,
+    "accept_last_reading_rs": [
+     12.83,
+     14.18
+    ],
+    "last_tidal_passes_g_per_m": 4000,
+    "last_leg_km": 2140,
+    "last_leg_beacon_ms": 49,
+    "strobe_flashes_in_last_leg": 10,
+    "strobe_replay_rows": [
+     {
+      "at_rs": 86,
+      "replay_spacing_s": 0.56,
+      "wavelength_nm": 616,
+      "visible": true
+     },
+     {
+      "at_rs": 25,
+      "replay_spacing_s": 0.63,
+      "wavelength_nm": 688,
+      "visible": true
+     },
+     {
+      "at_rs": 21.8,
+      "replay_spacing_s": 0.64,
+      "wavelength_nm": 700,
+      "visible": true
+     },
+     {
+      "at_rs": 13.5,
+      "replay_spacing_s": 0.69,
+      "wavelength_nm": 756,
+      "visible": false
+     }
+    ]
+   },
+   "return": {
+    "earth_round_trip_yr": 27.8,
+    "ship_round_trip_yr": 12.1,
+    "earth_vial_age_yr": 27.78,
+    "ship_vial_age_yr": 12.11,
+    "ee_half_life_yr": 4.25,
+    "ee_earth_vial_percent": 1.08,
+    "ee_ship_vial_percent": 13.9,
+    "accept_ee_earth_percent": [
+     0.99,
+     1.2
+    ],
+    "accept_ee_ship_percent": [
+     13.5,
+     14.6
+    ]
+   },
+   "order": {
+    "stop2.grains": [
+     "A",
+     "C",
+     "B"
+    ],
+    "stop1.compound": [
+     "propanoic_acid",
+     "propanal",
+     "methyl_ethanoate",
+     "propan-2-one"
+    ],
+    "stop2.grainA": [
+     "propyl_ethanoate",
+     "pentanoic_acid",
+     "ethyl_propanoate",
+     "methyl_butanoate"
+    ],
+    "stop2.grainB": [
+     "propylbenzene",
+     "1,3,5-trimethylbenzene",
+     "1-ethyl-4-methylbenzene",
+     "isopropylbenzene"
+    ],
+    "stop2.grainC": [
+     "butan-2-amine",
+     "butan-1-amine",
+     "2-methylpropan-2-amine",
+     "N-ethylethanamine"
+    ]
+   }
+  },
+  "42": {
+   "seed": 42,
+   "base": {
+    "leg_light_years": 12.4,
+    "closing_speed_c": 0.0123,
+    "moon_orbit_radius_km": 264000,
+    "flash_peak_nm": 734,
+    "concentration_g_per_mL": 0.087,
+    "beacon_first_reading_rs": 106,
+    "beacon_last_reading_rs": 11.0,
+    "ee_half_life_yr": 4.15
+   },
+   "departure": {
+    "leg_light_years": 12.4,
+    "cruise_speed_c": 0.9,
+    "clock_rate": 0.436,
+    "earth_one_way_yr": 13.8,
+    "ship_one_way_yr": 6.01,
+    "accept_ship_one_way_yr": [
+     5.89,
+     6.1
+    ],
+    "wrong_if_divided_yr": 31.6,
+    "feedback_divided_yr": [
+     31.6,
+     31.7
+    ],
+    "reply_delay_yr": 12.4
+   },
+   "stop1": {
+    "newest_message_sent_yr_after_launch": 1.4,
+    "newest_message_age_yr": 12.4,
+    "closing_speed_c": 0.0123,
+    "closing_speed_km_per_s": 3690,
+    "short_form_speed_c": 0.0124,
+    "short_form_speed_km_per_s": 3700,
+    "doppler_factor": 1.0124,
+    "factor_from_readouts": 1.0124,
+    "accept_doppler_factor": [
+     1.0122,
+     1.0125
+    ],
+    "accept_speed_c": [
+     0.0122,
+     0.0125
+    ],
+    "sodium_rest_nm": [
+     589.16,
+     589.76
+    ],
+    "sodium_seen_nm": [
+     581.96,
+     582.55
+    ],
+    "raw_band_cm-1": 1736,
+    "corrected_band_cm-1": 1715
+   },
+   "stop2": {
+    "moon_orbit_radius_km": 264000,
+    "period_s": 134700,
+    "period_h": 37.4,
+    "accept_period_h": [
+     36.9,
+     38.0
+    ],
+    "wait_one_orbit_h": 37.4
+   },
+   "stop3": {
+    "flash_peak_nm": 734,
+    "flash_temperature_K": 3950,
+    "accept_temperature_K": [
+     3850,
+     4050
+    ]
+   },
+   "stop4": {
+    "concentration_g_per_mL": 0.087,
+    "reference_tube_deg": 4.58,
+    "sample_deg": 0.0,
+    "accept_mass_ratio": [
+     3200,
+     3400
+    ],
+    "accept_alpha_percent": [
+     36,
+     37
+    ],
+    "accept_angle_deg": [
+     59,
+     61
+    ]
+   },
+   "stop5": {
+    "first_reading_rs": 106,
+    "first_factor": 0.903,
+    "first_bands_cm-1": [
+     2733,
+     2574,
+     1446
+    ],
+    "first_distance_km": 3130,
+    "first_speed_c": 0.097,
+    "accept_first_reading_rs": [
+     100.7,
+     111.3
+    ],
+    "last_reading_rs": 11.0,
+    "last_factor": 0.698,
+    "last_bands_cm-1": [
+     2114,
+     1991,
+     1119
+    ],
+    "last_distance_km": 325,
+    "last_clock_rate": 0.909,
+    "accept_last_reading_rs": [
+     10.45,
+     11.55
+    ],
+    "last_tidal_passes_g_per_m": 7000,
+    "last_leg_km": 2800,
+    "last_leg_beacon_ms": 69,
+    "strobe_flashes_in_last_leg": 14,
+    "strobe_replay_rows": [
+     {
+      "at_rs": 106,
+      "replay_spacing_s": 0.55,
+      "wavelength_nm": 609,
+      "visible": true
+     },
+     {
+      "at_rs": 25,
+      "replay_spacing_s": 0.63,
+      "wavelength_nm": 688,
+      "visible": true
+     },
+     {
+      "at_rs": 21.8,
+      "replay_spacing_s": 0.64,
+      "wavelength_nm": 700,
+      "visible": true
+     },
+     {
+      "at_rs": 11.0,
+      "replay_spacing_s": 0.72,
+      "wavelength_nm": 787,
+      "visible": false
+     }
+    ]
+   },
+   "return": {
+    "earth_round_trip_yr": 27.6,
+    "ship_round_trip_yr": 12.0,
+    "earth_vial_age_yr": 27.56,
+    "ship_vial_age_yr": 12.01,
+    "ee_half_life_yr": 4.15,
+    "ee_earth_vial_percent": 1.0,
+    "ee_ship_vial_percent": 13.5,
+    "accept_ee_earth_percent": [
+     0.92,
+     1.12
+    ],
+    "accept_ee_ship_percent": [
+     13.1,
+     14.1
+    ]
+   },
+   "order": {
+    "stop2.grains": [
+     "A",
+     "C",
+     "B"
+    ],
+    "stop1.compound": [
+     "propanal",
+     "methyl_ethanoate",
+     "propanoic_acid",
+     "propan-2-one"
+    ],
+    "stop2.grainA": [
+     "ethyl_propanoate",
+     "methyl_butanoate",
+     "pentanoic_acid",
+     "propyl_ethanoate"
+    ],
+    "stop2.grainB": [
+     "1-ethyl-4-methylbenzene",
+     "isopropylbenzene",
+     "1,3,5-trimethylbenzene",
+     "propylbenzene"
+    ],
+    "stop2.grainC": [
+     "butan-2-amine",
+     "butan-1-amine",
+     "2-methylpropan-2-amine",
+     "N-ethylethanamine"
+    ]
+   }
+  },
+  "2211": {
+   "seed": 2211,
+   "base": {
+    "leg_light_years": 12.5,
+    "closing_speed_c": 0.0124,
+    "moon_orbit_radius_km": 233000,
+    "flash_peak_nm": 740,
+    "concentration_g_per_mL": 0.088,
+    "beacon_first_reading_rs": 95,
+    "beacon_last_reading_rs": 9.5,
+    "ee_half_life_yr": 3.85
+   },
+   "departure": {
+    "leg_light_years": 12.5,
+    "cruise_speed_c": 0.9,
+    "clock_rate": 0.436,
+    "earth_one_way_yr": 13.9,
+    "ship_one_way_yr": 6.05,
+    "accept_ship_one_way_yr": [
+     5.94,
+     6.15
+    ],
+    "wrong_if_divided_yr": 31.9,
+    "feedback_divided_yr": [
+     31.9,
+     31.9
+    ],
+    "reply_delay_yr": 12.5
+   },
+   "stop1": {
+    "newest_message_sent_yr_after_launch": 1.4,
+    "newest_message_age_yr": 12.5,
+    "closing_speed_c": 0.0124,
+    "closing_speed_km_per_s": 3720,
+    "short_form_speed_c": 0.0125,
+    "short_form_speed_km_per_s": 3700,
+    "doppler_factor": 1.0125,
+    "factor_from_readouts": 1.0125,
+    "accept_doppler_factor": [
+     1.0123,
+     1.0126
+    ],
+    "accept_speed_c": [
+     0.0123,
+     0.0126
+    ],
+    "sodium_rest_nm": [
+     589.16,
+     589.76
+    ],
+    "sodium_seen_nm": [
+     581.9,
+     582.49
+    ],
+    "raw_band_cm-1": 1736,
+    "corrected_band_cm-1": 1715
+   },
+   "stop2": {
+    "moon_orbit_radius_km": 233000,
+    "period_s": 111700,
+    "period_h": 31.0,
+    "accept_period_h": [
+     30.6,
+     31.5
+    ],
+    "wait_one_orbit_h": 31.0
+   },
+   "stop3": {
+    "flash_peak_nm": 740,
+    "flash_temperature_K": 3920,
+    "accept_temperature_K": [
+     3820,
+     4020
+    ]
+   },
+   "stop4": {
+    "concentration_g_per_mL": 0.088,
+    "reference_tube_deg": 4.63,
+    "sample_deg": 0.0,
+    "accept_mass_ratio": [
+     3200,
+     3400
+    ],
+    "accept_alpha_percent": [
+     36,
+     37
+    ],
+    "accept_angle_deg": [
+     59,
+     61
+    ]
+   },
+   "stop5": {
+    "first_reading_rs": 95,
+    "first_factor": 0.897,
+    "first_bands_cm-1": [
+     2717,
+     2558,
+     1437
+    ],
+    "first_distance_km": 2800,
+    "first_speed_c": 0.103,
+    "accept_first_reading_rs": [
+     90.25,
+     99.75
+    ],
+    "last_reading_rs": 9.5,
+    "last_factor": 0.676,
+    "last_bands_cm-1": [
+     2045,
+     1926,
+     1082
+    ],
+    "last_distance_km": 280,
+    "last_clock_rate": 0.895,
+    "accept_last_reading_rs": [
+     9.03,
+     9.98
+    ],
+    "last_tidal_passes_g_per_m": 10000,
+    "last_leg_km": 2520,
+    "last_leg_beacon_ms": 59,
+    "strobe_flashes_in_last_leg": 12,
+    "strobe_replay_rows": [
+     {
+      "at_rs": 95,
+      "replay_spacing_s": 0.56,
+      "wavelength_nm": 613,
+      "visible": true
+     },
+     {
+      "at_rs": 25,
+      "replay_spacing_s": 0.63,
+      "wavelength_nm": 688,
+      "visible": true
+     },
+     {
+      "at_rs": 21.8,
+      "replay_spacing_s": 0.64,
+      "wavelength_nm": 700,
+      "visible": true
+     },
+     {
+      "at_rs": 9.5,
+      "replay_spacing_s": 0.74,
+      "wavelength_nm": 814,
+      "visible": false
+     }
+    ]
+   },
+   "return": {
+    "earth_round_trip_yr": 27.8,
+    "ship_round_trip_yr": 12.1,
+    "earth_vial_age_yr": 27.78,
+    "ship_vial_age_yr": 12.11,
+    "ee_half_life_yr": 3.85,
+    "ee_earth_vial_percent": 0.67,
+    "ee_ship_vial_percent": 11.3,
+    "accept_ee_earth_percent": [
+     0.62,
+     0.75
+    ],
+    "accept_ee_ship_percent": [
+     11.0,
+     11.9
+    ]
+   },
+   "order": {
+    "stop2.grains": [
+     "C",
+     "A",
+     "B"
+    ],
+    "stop1.compound": [
+     "propan-2-one",
+     "methyl_ethanoate",
+     "propanoic_acid",
+     "propanal"
+    ],
+    "stop2.grainA": [
+     "pentanoic_acid",
+     "methyl_butanoate",
+     "propyl_ethanoate",
+     "ethyl_propanoate"
+    ],
+    "stop2.grainB": [
+     "1,3,5-trimethylbenzene",
+     "1-ethyl-4-methylbenzene",
+     "isopropylbenzene",
+     "propylbenzene"
+    ],
+    "stop2.grainC": [
+     "butan-2-amine",
+     "N-ethylethanamine",
+     "butan-1-amine",
+     "2-methylpropan-2-amine"
+    ]
+   }
+  }
+ }
+}

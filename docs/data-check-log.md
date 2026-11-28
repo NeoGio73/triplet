@@ -1,6 +1,8 @@
 # Data check log
 
-Every spectrum value in the game has a row here. All checks were made on 2026-11-28 unless a row says otherwise. A value marked **Not checked** is a placeholder and must be checked before release.
+Every spectrum value, every real-mission fact on a card and every computed number in the game has a row here. All checks were made on 2026-11-28 unless a row says otherwise. A value marked **Not checked** is a placeholder and must be checked before release.
+
+`python3 tools/verify_numbers.py` recomputes every computed number below and must end with "All checks passed."
 
 ## Mass spectra (NIST Chemistry WebBook)
 
@@ -74,9 +76,107 @@ The game uses vacuum wavelengths.
 | ChemCam: laser reaches targets up to about 7 m away | NASA/JPL | Checked |
 | Cassini: plume flythrough at about 18 km/s; plume about three times brighter when Enceladus is farthest from Saturn | NASA/JPL; Planetary Society | Checked |
 | Gaia BH1: Sun-like star with a 9.62 solar-mass dark companion, about 1,560 light-years away | El-Badry et al. 2023 (ESA Gaia data) | Checked |
+| Webb: carbon dioxide in the air of WASP-39 b, a hot gas giant about 700 light-years away; the first clear evidence of carbon dioxide on a planet outside the solar system; the feature lies between 4.1 and 4.6 μm; instrument NIRSpec (release of Aug. 25, 2022) | NASA | Checked. The card's 2,440 to 2,170 cm⁻¹ is the same range converted |
+| Webb: carbon dioxide on the surface of Europa | NASA, page title and summary | Checked at that level only |
+| Cassini: grains analysed by the Cosmic Dust Analyzer's mass spectrometer; data from a 2008 flythrough at about 18 km/s; grains only minutes old; ester and ether families newly found, aromatic, nitrogen-bearing and oxygen-bearing compounds confirmed (release of Nov. 18, 2025; Khawaja et al., *Nature Astronomy*) | NASA/JPL | Checked |
+| Curiosity: the Cumberland sample was drilled in May 2013 at Yellowknife Bay, an ancient lake bed; the origin of the molecules is uncertain and could be abiotic or biological | NASA/JPL; Freissinet et al., *PNAS* 2025, doi:10.1073/pnas.2420580122 | Checked |
+| Bennu: the sugars "are not evidence of life"; with earlier finds they show that building blocks of biological molecules were widespread in the solar system. The page does not give the date the samples reached Earth, so the card does not either | NASA, release of Dec. 2, 2025 | Checked |
+| Lucy: launched Oct. 16, 2021; approaching the L4 swarm, which travels ahead of Jupiter, in October 2026; first Trojan flyby, Eurybates, on Aug. 11, 2027; studying Trojans should help refine how the planets formed about 4.5 billion years ago | NASA Lucy blog, Oct. 28, 2026 | Checked. **Update the card after Aug. 11, 2027** |
+
+## The evidence cards
+
+| Statement on a card | Source | Status |
+| --- | --- | --- |
+| Common fatty acids have an even number of carbon atoms, because they are built from acetyl CoA two carbons at a time (card 3) | OpenStax *Organic Chemistry*, sections 27.1 and 29.4 | Checked |
+| An even-carbon preference in fatty acids is used as a sign of biology, and chemistry without life gives no such preference (card 3) | Dorn, Nealson and Adami, arXiv:1101.1013; arXiv:2604.16249; arXiv:2511.00525 | Checked. It is evidence, not proof, and the card says so |
+| Chains of 11 to 13 carbons are near the upper end of what chemistry without life is known to make (the caution on the back of card 3) | NASA/JPL release on the Curiosity alkanes, which says non-biological processes typically make fatty acids with fewer than 12 carbons | Checked. This cuts the other way from the card's front, which is why the caution is there |
+| The acids stayed in the mud as calcium salts: [A⁻]/[HA] = 10^(8.0 − 4.8) = 1,600 (no unit) (back of card 3) | Henderson–Hasselbalch, with the invented pH 8.0 and pKₐ 4.8 | Computed |
+| The Bennu sugars "are not evidence of life" (the reply to verdict 1) | NASA, release of Dec. 2, 2025 | Checked |
+| Glucose with D and L forms in equal amounts, reading 0.00° (card 4) | Invented for the game. NASA's Bennu release says nothing about handedness | The Bennu mission card says so |
+| The three GC peaks at Stop 3 have similar sizes (card 3) | Invented for the game | Not a measurement |
+
+## Numbers added by the play addendum
+
+None of these is a measurement. Each is either invented for the game or computed from an invented value by a standard formula.
+
+| Number | Value | Where it comes from | Kind | Status |
+| --- | --- | --- | --- | --- |
+| Asteroid radius and density | 50 km and 1,000 kg/m³ | Chosen to resemble a large, low-density Trojan | Invented | For the physics reader |
+| Surface gravity | 0.0140 m/s², 0.0014 of Earth's (no unit) | g = (4/3)πGρR | Computed | Recomputed |
+| Unpowered 1.0 m/s step | 36 m high, 143 s | h = v² ÷ 2g and t = 2v ÷ g | Computed | Recomputed |
+| Scoop drop from 1.5 m | 14.6 s | t = √(2h ÷ g) | Computed | Recomputed. The unrounded value is 14.65 s, close to the edge between 14.6 and 14.7 |
+| The same drop on Earth | 0.55 s | t = √(2h ÷ g), g = 9.81 m/s² | Computed | Recomputed. Added with the script, for the visor line |
+| Angle between star and giant from L4 | 60.0° | Corner of an equilateral triangle | Geometry | Recomputed |
+| Sky at 0.90 c | Forward half within 25.8° of the bow; frequency × 4.36 at the bow | Aberration, cos θ = v/c; Doppler, √((1 + v/c) ÷ (1 − v/c)) | Computed | Recomputed |
+| Sky at 0.50 c | Within 60°; frequency × 1.73; clock rate 0.866 (no unit) | The same formulas | Computed | Recomputed |
+| Messages waiting at Stop 1 | Newest sent 1.3 yr after launch, 12.0 yr old | 13.3 yr − 12.0 yr | Computed | Recomputed |
+| Ship's orbit at Stop 5 | 10,000 rₛ, 295,000 km | Chosen so the fall can be watched | Invented | For the physics reader |
+| Beacon's fall time | 65.6 s on its own clock | τ = (2/3)(rₛ/c)((r₁/rₛ)^1.5 − (r₂/rₛ)^1.5) | Computed | Recomputed with rₛ = 29.5 km, the value on screen. The unrounded rₛ, 29.53 km, gives 65.7 s. The game uses 29.5 km throughout |
+| Strobe | 550 nm, every 5.00 ms | Chosen so the replay shows about 13 flashes at seed 0 | Invented | Across all students the last leg holds 6 to 22 flashes |
+| Strobe as received | 0.56 s and 611 nm at 100 rₛ; 0.63 s and 688 nm at 25 rₛ; 0.64 s and 700 nm at 21.8 rₛ; 0.73 s and 804 nm at 10 rₛ | Spacing and wavelength ÷ (1 − √(rₛ/r)), replayed 100 times slower | Computed | Recomputed |
+| Middle beacon reading | 25 rₛ, factor 0.800 (no unit), bands 2422, 2281 and 1281 cm⁻¹ | The same formula | Computed | Recomputed |
+| Stretch control | 0.900 and 0.684 (no unit) | 1 − √(rₛ/r) at 100 and 10 rₛ | Computed | Recomputed |
+| Stretch along the beacon at 295 km | Passes 10,000 g per metre (10,500 g per metre) | 2GM/r³ | Computed | Recomputed. This storyboard number had no check before |
+| Reference D-glucose tube | +5.26° at 0.100 g/mL in 1.00 dm | The textbook's equilibrium rotation, +52.6 | Computed | Recomputed |
+| Reserve | 6 units | Chosen | Invented |  |
+| Time budget | 3 + 8 + 8 + 8 + 12 + 8 + 5 = 52 min | The addendum's table | Sum | Recomputed |
+
+## Per-student ranges
+
+Chosen to keep each puzzle intact. Both ends of every range are recomputed, and every allowed value in between is tested: the answer a student would reach from the numbers on screen must fall inside the accepted range.
+
+| Quantity | Seed 0 | Range | Step | What changes with it | Status |
+| --- | --- | --- | --- | --- | --- |
+| Length of the leg | 12.0 light-years | 10.0 to 14.0 light-years | 0.1 light-year | Earth time 11.1 to 15.6 yr; ship time 4.84 to 6.78 yr | Recomputed, 41 values |
+| Closing speed at Stop 1 | 0.0116 c | 0.0105 to 0.0145 c | 0.0001 c | Raw band 1733 to 1740 cm⁻¹, always nearest the ester value | Recomputed, 41 values |
+| Moon's orbit radius | 250,000 km | 230,000 to 270,000 km | 1,000 km | Period 30.4 to 38.7 h | Recomputed, 41 values |
+| Peak of the flash | 725 nm | 700 to 750 nm | 1 nm | Temperature 3,860 to 4,140 K | Recomputed, 51 values |
+| Concentration in the polarimeter | 0.100 g/mL | 0.080 to 0.120 g/mL | 0.001 g/mL | Reference tube +4.21° to +6.31° | Recomputed, 41 values |
+| Beacon's first reading | 100 rₛ | 64 to 144 rₛ | 1 rₛ | Factor 0.875 to 0.917 (no unit) | Recomputed, 81 values |
+| Beacon's last reading | 10.0 rₛ | 9.0 to 16.0 rₛ | 0.5 rₛ | Factor 0.667 to 0.750 (no unit); stretch along the beacon 2,600 to 14,400 g per metre | Recomputed, 15 values |
+| Half-life of the enantiomeric excess | 4.00 yr | 3.50 to 4.50 yr | 0.05 yr | Both vial readings | Recomputed with every leg length, 861 pairs |
+
+The steps are not in the addendum. They were chosen so that every value has the same number of decimals as its seed-0 value.
+
+## Seeds checked
+
+For each of these four seeds, every number from `tools/mission_values.py` is recomputed by separate formulas in `tools/verify_numbers.py`. Seed 0 must equal the storyboards exactly. The full output for all four is in `data/seed_vectors.json`. The random-number recipe was also run in Node 22 and gives the same numbers as the Python.
+
+| Quantity | Seed 0 | Seed 1 | Seed 42 | Seed 2211 |
+| --- | --- | --- | --- | --- |
+| Length of the leg (light-years) | 12.0 | 12.5 | 12.4 | 12.5 |
+| Earth time, one way (yr) | 13.3 | 13.9 | 13.8 | 13.9 |
+| Ship time, one way (yr) | 5.81 | 6.05 | 6.01 | 6.05 |
+| Accepted ship time (yr) | 5.70 to 5.90 | 5.94 to 6.15 | 5.89 to 6.10 | 5.94 to 6.15 |
+| Closing speed (c) | 0.0116 | 0.0105 | 0.0123 | 0.0124 |
+| Sodium lines as observed (nm) | 582.36 and 582.95 | 583.00 and 583.60 | 581.96 and 582.55 | 581.90 and 582.49 |
+| Doppler factor (no unit) | 1.0117 | 1.0106 | 1.0124 | 1.0125 |
+| Accepted factor (no unit) | 1.0115 to 1.0118 | 1.0104 to 1.0107 | 1.0122 to 1.0125 | 1.0123 to 1.0126 |
+| Raw carbonyl band (cm⁻¹) | 1735 | 1733 | 1736 | 1736 |
+| Moon's orbit radius (km) | 250,000 | 251,000 | 264,000 | 233,000 |
+| Moon's period (h) | 34.5 | 34.7 | 37.4 | 31.0 |
+| Accepted period (h) | 34.0 to 35.0 | 34.2 to 35.2 | 36.9 to 38.0 | 30.6 to 31.5 |
+| Flash peak (nm) | 725 | 750 | 734 | 740 |
+| Flash temperature (K) | 4,000 | 3,860 | 3,950 | 3,920 |
+| Polarimeter concentration (g/mL) | 0.100 | 0.119 | 0.087 | 0.088 |
+| Reference tube (degrees) | +5.26 | +6.26 | +4.58 | +4.63 |
+| Beacon's first reading (rₛ) | 100 | 86 | 106 | 95 |
+| First factor (no unit) | 0.900 | 0.892 | 0.903 | 0.897 |
+| First bands (cm⁻¹) | 2724, 2566, 1441 | 2701, 2543, 1429 | 2733, 2574, 1446 | 2717, 2558, 1437 |
+| Beacon's last reading (rₛ) | 10.0 | 13.5 | 11.0 | 9.5 |
+| Last factor (no unit) | 0.684 | 0.728 | 0.698 | 0.676 |
+| Last bands (cm⁻¹) | 2070, 1949, 1095 | 2203, 2075, 1166 | 2114, 1991, 1119 | 2045, 1926, 1082 |
+| Last leg (km, and ms on the beacon's clock) | 2,660 km, 64 ms | 2,140 km, 49 ms | 2,800 km, 69 ms | 2,520 km, 59 ms |
+| Stretch along the beacon passes (g per metre) | 10,000 | 4,000 | 7,000 | 10,000 |
+| Half-life of the enantiomeric excess (yr) | 4.00 | 4.25 | 4.15 | 3.85 |
+| Earth and ship clocks on return (yr) | 26.7 and 11.6 | 27.8 and 12.1 | 27.6 and 12.0 | 27.8 and 12.1 |
+| Earth vial and ship vial (%) | 0.98 and 13.3 | 1.08 and 13.9 | 1.00 and 13.5 | 0.67 and 11.3 |
+| Order of the grains | A, B, C | A, C, B | A, C, B | C, A, B |
 
 ## Invented game values
 
 These are not data. They live in `data/constants.json`.
 
 Trip of 12.0 light-years at 0.90 c; closing speed 0.0116 c; frost at 150 K; moon orbit 250,000 km around a giant of 6.0 × 10²⁶ kg; orbital speed 3.4 km/s; flash peak 725 nm; lake pH 8.0 and acid pKₐ 4.8; black hole of 10 solar masses; enantiomeric-excess half-life 4.00 yr; polarimeter reading 0.00°.
+
+Added by the play addendum: asteroid radius 50 km and density 1,000 kg/m³; walking speed 1.5 m/s; ship's orbit at 10,000 rₛ; strobe at 550 nm every 5.00 ms; replay 100 times slower; reserve of 6 units; the per-student ranges above; a noise floor of 10% of the tallest peak after a thin-plume pass; three GC peaks of similar size at Stop 3.
