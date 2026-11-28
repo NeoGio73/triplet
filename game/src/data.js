@@ -4,19 +4,13 @@
 import constants from '../../data/constants.json';
 import script from '../../data/script.json';
 import links from '../../data/nasa_links.json';
+import { createMissions, roundTo } from './mission.js';
 
 export const K = constants;
 export const SCRIPT = script;
 export const LINKS = links.links;
-
-// Round half up (handoff 7.3). Do not use toFixed for the arithmetic: it rounds ties the other way on some values.
-export function roundTo( x, d ) {
-
-	if ( d >= 0 ) { const k = 10 ** d; return Math.floor( x * k + 0.5 ) / k; }
-	const m = 10 ** - d;
-	return Math.floor( x / m + 0.5 ) * m;
-
-}
+export const MISSIONS = createMissions( constants ); // the seed function (src/mission.js)
+export { roundTo };
 
 // A number for the screen with exactly d decimals (0.900, not 0.9), and optional thousands separators.
 export function fmt( x, d = 0, { sep = false } = {} ) {

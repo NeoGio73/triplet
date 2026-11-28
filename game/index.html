@@ -65,7 +65,7 @@
 	/* console panel */
 	#panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 94vw); max-height: 88vh; overflow: auto; background: var(--panel); border: 1px solid #56636b; box-shadow: 0 0 40px #000; z-index: 8; }
 	#panel.wide { width: min(780px, 96vw); }
-	#panel header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--warn); }
+	#panel > header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--warn); }
 	#panelClose { background: none; border: 1px solid #56636b; color: var(--ink); cursor: pointer; padding: 2px 8px; }
 	#panelBody { padding: 12px 16px 16px; }
 	#panelBody p.q { font-size: 15px; }
@@ -79,6 +79,42 @@
 	.feedback { margin-top: 10px; padding: 8px 10px; border-left: 3px solid; }
 	.feedback.good { border-color: var(--good); }
 	.feedback.bad { border-color: var(--bad); }
+	.choices { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+	.choices.col { flex-direction: column; }
+	.choice.right { border-color: var(--good); background: #15291f; }
+	.choice.wrong { border-color: var(--bad); color: var(--dim); text-decoration: line-through; cursor: not-allowed; }
+
+	/* the evidence board and its cards */
+	.board-q { font-size: 16px; border-left: 3px solid var(--blue); padding: 4px 10px; margin: 4px 0 12px; }
+	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+	.ecard { background: #f3efe4; color: #1d2226; padding: 10px 12px; border-radius: 3px; display: flex; flex-direction: column; }
+	.ecard.back { background: #e6e0cf; }
+	.ecard.strongest { box-shadow: 0 0 0 2px #c79a3a; }
+	.ecard header .lbl { color: #6a6a62; font-size: 11.5px; }
+	.ecard h4 { margin: 2px 0 6px; font-size: 15px; }
+	.ecard p { margin: 5px 0; font-size: 13px; }
+	.ecard .says { font-weight: 600; }
+	.ecard .cardfig { margin: 4px 0; padding: 14px 8px; border: 1px dashed #8a877c; color: #5a5a52; font-size: 12px; font-style: italic; text-align: center; }
+	.ecard .actions { margin-top: auto; padding-top: 6px; }
+	.ecard .btn.ghost { color: #1d2226; border-color: #8a877c; padding: 4px 10px; }
+	.ecard .choice { background: #fff; color: #1d2226; border-color: #8a877c; }
+	.ecard .choice.right { background: #dff2e5; border-color: #2f8a52; }
+	.ecard .choice.wrong { background: #f2e3df; color: #7a6a66; }
+	.ecard .feedback { color: #1d2226; }
+
+	/* the mission log */
+	table.log { border-collapse: collapse; margin: 8px 0; width: 100%; }
+	table.log th { text-align: left; color: var(--dim); font-weight: 400; padding: 3px 12px 3px 0; vertical-align: top; }
+	table.log td { padding: 3px 8px 3px 0; vertical-align: top; }
+	table.log.entries td:nth-child(2) { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+	table.log .kind { color: var(--dim); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
+	table.log tr.k-mistake td { color: var(--bad); }
+	.logscroll { max-height: 40vh; overflow: auto; border-top: 1px solid var(--line); }
+	.pauselog { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+	ul.links-list { margin: 2px 0 8px; padding-left: 18px; } ul.links-list a { color: var(--blue); }
+	#flatPin.outlined, .outlined { outline: 3px solid var(--warn); outline-offset: 3px; animation: pulse 1.2s ease-in-out infinite; }
+	@keyframes pulse { 50% { outline-color: rgba(255,211,138,.3); } }
+	@media (prefers-reduced-motion: reduce) { .outlined, #flatPin.outlined { animation: none; } }
 
 	/* touch: a stick bottom left, Use bottom right, Pause top right; drag anywhere else to look */
 	#touch[hidden] { display: none; }
@@ -155,6 +191,7 @@
 		<h3>Your name or student ID</h3>
 		<p class="note" id="namePrompt"></p>
 		<input type="text" id="nameInput" autocomplete="off" spellcheck="false" maxlength="80" aria-label="Your name or student ID">
+		<p class="note" id="seedInfo" aria-live="polite"></p>
 		<h3>Options</h3>
 		<label class="toggle"><input type="checkbox" id="optMotion"> Reduced motion (no camera sway)</label>
 		<div class="row"><span class="lbl">Graphics</span><div class="tiers" id="tierBarTitle"></div></div>
@@ -179,7 +216,9 @@
 		<div class="row">
 			<button class="btn" id="btnResume">Resume</button>
 			<button class="btn ghost" id="btnRestartBeat">Restart this stop</button>
+			<button class="btn ghost" id="btnLog">Mission log</button>
 		</div>
+		<div id="pauseLog" class="pauselog" hidden></div>
 	</div>
 </div>
 

@@ -1,26 +1,18 @@
 // Build step 1 check: the shell boots with the tiers, the graybox ship, the two clocks and saving at every beat,
 // with touch walking, the Flat fallback and no controller code. It starts its own Vite dev server and drives
-// Chromium through Playwright (installed with the browser, not a dependency of the game).
+// Chromium through Playwright (installed with the browser, not a dependency of the game); see test/lib.mjs.
 //
 //   cd game && npm run test:shell
 //
 // Headless Chromium has no WebGPU, so this covers the WebGL 2 path, Flat mode and the logic both share. The WebGPU
 // tiers (High and Ultra) need a check in a real browser, as Daughter's were.
 
-import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { createServer } from 'vite';
+import { ROOT, readData, checker, startBrowser, open as openPage, G, saved, text, visible, advance } from './lib.mjs';
 
-const require = createRequire( import.meta.url );
-const { chromium } = require( 'playwright' );
-const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const ROOT = path.join( HERE, '..' );
-const K = JSON.parse( readFileSync( path.join( ROOT, '..', 'data', 'constants.json' ), 'utf8' ) );
-
-const results = [];
-const ok = ( name, pass, detail = '' ) => { results.push( { pass: !! pass, name, detail: String( detail ) } ); console.log( `${ pass ? 'ok  ' : 'FAIL' } ${ name }${ detail !== '' ? '  (' + detail + ')' : '' }` ); };
+const K = readData( 'constants.json' );
+const { ok, finish } = checker();
 const near = ( a, b, tol ) => Math.abs( a - b ) <= tol;
 
 // the reference leg (seed 0): Earth's clock 12.0 / 0.90 yr, the ship's √(1 − 0.90²) of it
@@ -29,50 +21,8 @@ const EARTH_LEG = LEG_LY / BETA, SHIP_LEG = EARTH_LEG * Math.sqrt( 1 - BETA * BE
 const BEATS = [ 'departure', 'stop1', 'stop2', 'stop3', 'stop4', 'stop5', 'return' ];
 const SLACK = 600 / ( 365.25 * 86400 ); // the clocks tick in real time; allow ten minutes of play, in years
 
-const server = await createServer( { root: ROOT, logLevel: 'error', server: { port: 5199, strictPort: false, host: '127.0.0.1' } } );
-await server.listen();
-const BASE = server.resolvedUrls.local[ 0 ];
-const browser = await chromium.launch( { args: [ '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist' ] } );
-
-// every page records errors and any use of a controller
-const WATCH = () => {
-
-	window.__padCalls = 0; window.__padListeners = [];
-	if ( navigator.getGamepads ) { const g = navigator.getGamepads.bind( navigator ); navigator.getGamepads = () => { window.__padCalls ++; return g(); }; }
-	const add = EventTarget.prototype.addEventListener;
-	EventTarget.prototype.addEventListener = function ( type, ...rest ) { if ( /gamepad/i.test( type ) ) window.__padListeners.push( type ); return add.call( this, type, ...rest ); };
-
-};
-
-async function open( ctx, query ) {
-
-	const page = await ctx.newPage();
-	page.errors = [];
-	page.on( 'pageerror', e => page.errors.push( e.message ) );
-	page.on( 'console', m => { if ( m.type() === 'error' && ! /favicon|audio\/radio|404/.test( m.text() ) ) page.errors.push( m.text() ); } );
-	await page.addInitScript( WATCH );
-	await page.goto( BASE + query, { waitUntil: 'load' } );
-	await page.waitForFunction( () => window.__game && ! document.getElementById( 'btnStart' ).disabled, null, { timeout: 60000 } );
-	return page;
-
-}
-
-const G = page => page.evaluate( () => { const g = window.__game.G; return { beat: g.beat, reserve: g.reserve, earth: g.clocks.earthYr, ship: g.clocks.shipYr, busy: g.busy, cards: g.cards.length, log: g.log.length }; } );
-const saved = page => page.evaluate( () => { try { return JSON.parse( localStorage.getItem( 'triplet.v1' ) ); } catch ( e ) { return 'blocked'; } } );
-const text = ( page, sel ) => page.$eval( sel, e => e.textContent.trim() );
-const visible = ( page, sel ) => page.$eval( sel, e => ! e.hidden && getComputedStyle( e ).display !== 'none' );
-
-// go on to the next beat through the navigation console's graybox button, as a student would
-async function advance( page ) {
-
-	await page.evaluate( () => window.__game.game.use( 'nav' ) );
-	await page.waitForSelector( '#panel:not([hidden]) .actions .primary' );
-	const before = ( await G( page ) ).beat;
-	await page.click( '#panel .actions .primary' );
-	await page.waitForFunction( b => window.__game.G.beat !== b && ! window.__game.G.busy, before, { timeout: 30000 } );
-	await page.waitForTimeout( 1200 ); // the fade back in
-
-}
+const { base: BASE, browser, close } = await startBrowser();
+const open = ( ctx, query ) => openPage( ctx, BASE + query );
 
 try {
 
@@ -80,7 +30,7 @@ try {
 	{
 
 		const ctx = await browser.newContext( { viewport: { width: 1280, height: 720 } } );
-		const page = await open( ctx, '?fresh' );
+		const page = await open( ctx, '?fresh&seed=0' ); // the reference leg; step2.mjs covers other seeds
 		const status = await text( page, '#status' );
 		ok( 'boots on the WebGL 2 fallback', /WebGL 2/.test( status ), status );
 		const tiers = await page.$$eval( '#tierBarTitle button', bs => bs.map( b => ( { t: b.textContent, d: b.disabled } ) ) );
@@ -155,7 +105,7 @@ try {
 
 		// the pause screen and "Restart this stop"
 		await page.evaluate( () => window.__game.game.showPause() );
-		ok( 'the pause screen shows the beat, the reserve and the tier', /Return: Return and debrief · reserve 6 of 6 units · graphics/.test( await text( page, '#pauseInfo' ) ), await text( page, '#pauseInfo' ) );
+		ok( 'the pause screen shows the beat, the reserve, the seed and the tier', /Return: Return and debrief · reserve 6 of 6 units · seed 0 · graphics/.test( await text( page, '#pauseInfo' ) ), await text( page, '#pauseInfo' ) );
 		ok( 'the pause screen has the tier buttons', ( await page.$$( '#tierBarPause button' ) ).length === 5 );
 		await page.click( '#btnRestartBeat' );
 		await page.waitForTimeout( 500 );
@@ -271,11 +221,8 @@ try {
 
 } finally {
 
-	await browser.close();
-	await server.close();
+	await close();
 
 }
 
-const failed = results.filter( r => ! r.pass );
-console.log( `\n${ results.length - failed.length } of ${ results.length } checks passed.` );
-process.exit( failed.length ? 1 : 0 );
+process.exit( finish() ? 1 : 0 );

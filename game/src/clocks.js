@@ -6,7 +6,7 @@
 // The clocks hold story time in years since launch. They tick in real time during play (one real second is one
 // second on Earth's clock, times the ship's rate on the ship's), and jump during time-lapses and waits.
 
-import { K, fmt } from './data.js';
+import { fmt } from './data.js';
 
 export const DAYS_PER_YEAR = 365.25; // Julian year, as in Miller's Planet Lab
 const SEC_PER_YEAR = DAYS_PER_YEAR * 86400;
@@ -51,15 +51,5 @@ export function clockText( c ) {
 		ship: { who: 'Ship', date: ship.date, time: ship.time, years: `${ fmt( c.shipYr, 2 ) } yr`, rate: `rate ${ fmt( c.rate, 3 ) } (no unit)` },
 		earth: { who: 'Earth', date: earth.date, time: earth.time, years: `${ fmt( c.earthYr, 2 ) } yr`, rate: 'rate 1, the reference' }
 	};
-
-}
-
-// The one leg at the reference (seed 0) values, until build step 2 brings the seed function:
-// Earth's clock for the trip is the leg ÷ the cruise speed, and the ship's runs at √(1 − 0.90²) of it.
-export function referenceLeg() {
-
-	const ly = K.per_student.leg_light_years.reference, beta = K.game.cruise_speed_c;
-	const earth = ly / beta;
-	return { lightYears: ly, beta, earthYr: earth, shipYr: earth * shipRate( beta ) };
 
 }

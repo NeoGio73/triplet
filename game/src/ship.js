@@ -12,6 +12,9 @@ import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js';
 import { consoleById } from './consoles.js';
 
 export const LAYER_VOL = 10;
+// the evidence board on the lab's east wall, and the size of a card on it
+const BOARD = { x: 4.41, y: 1.55, z: - 6.5, w: 2.8, h: 1.3 };
+const CARD_M = [ 0.46, 0.62 ], CARD_PX = [ 460, 620 ];
 const WALL_T = 0.2;
 const FACE = { '+z': 0, '-z': Math.PI, '+x': Math.PI / 2, '-x': - Math.PI / 2 };
 const NORMAL = { '+z': new THREE.Vector3( 0, 0, 1 ), '-z': new THREE.Vector3( 0, 0, - 1 ), '+x': new THREE.Vector3( 1, 0, 0 ), '-x': new THREE.Vector3( - 1, 0, 0 ) };
@@ -324,8 +327,50 @@ export function buildShip( scene ) {
 	S.benchTop = new THREE.Vector3( 0, 0.92, - 6.2 );
 	// the evidence board, with the mission question across the top
 	box( [ 4.42, 0.86, - 7.95 ], [ 4.5, 2.24, - 5.05 ], 'cork', { cast: false } );
-	const board = wallThing( 'board', 'board', 2.8, 1.3, new THREE.Vector3( 4.41, 1.55, - 6.5 ), '-x', { label: false } );
+	const board = wallThing( 'board', 'board', BOARD.w, BOARD.h, new THREE.Vector3( BOARD.x, BOARD.y, BOARD.z ), '-x', { label: false } );
 	S.boardMesh = board.mesh;
+
+	// the evidence cards: physical cards with a front and a back, one per stop, pinned in the board's slots
+	S.cards = {};
+	for ( let i = 0; i < 5; i ++ ) {
+
+		const stop = i + 1, r = boardSlot( i, S.boardCanvas.width, S.boardCanvas.height );
+		const g = new THREE.Group();
+		const faces = {};
+		for ( const side of [ 'front', 'back' ] ) {
+
+			const canvas = document.createElement( 'canvas' ); canvas.width = CARD_PX[ 0 ]; canvas.height = CARD_PX[ 1 ];
+			const tex = new THREE.CanvasTexture( canvas ); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+			pbr( `card${ stop }${ side }`, { map: tex, roughness: 0.85 } );
+			const m = addMesh( new THREE.PlaneGeometry( CARD_M[ 0 ], CARD_M[ 1 ] ), `card${ stop }${ side }`, { cast: false, parent: g } );
+			if ( side === 'back' ) m.rotation.y = Math.PI;
+			faces[ side ] = { canvas, tex };
+
+		}
+
+		// slot centre on the board, converted from the board canvas (its left edge is at the board's -z end)
+		const u = ( r.x + r.w / 2 ) / S.boardCanvas.width, v = ( r.y + 18 ) / S.boardCanvas.height;
+		g.position.set( BOARD.x - 0.025, BOARD.y + BOARD.h / 2 - v * BOARD.h - CARD_M[ 1 ] / 2, BOARD.z - BOARD.w / 2 + u * BOARD.w );
+		g.rotation.y = FACE[ '-x' ];
+		g.visible = false;
+		scene.add( g );
+		S.cards[ stop ] = { group: g, faces, flip: 0, flipGoal: 0 };
+
+	}
+
+	// the outline that appears around the board when a card has waited 20 s to be pinned (handoff 7.2)
+	emissive( 'outline', 0xffd38a, 2.5 );
+	S.boardOutline = new THREE.Group();
+	const ox = BOARD.x - 0.03, oy0 = BOARD.y - BOARD.h / 2 - 0.06, oy1 = BOARD.y + BOARD.h / 2 + 0.06, oz0 = BOARD.z - BOARD.w / 2 - 0.06, oz1 = BOARD.z + BOARD.w / 2 + 0.06, t = 0.035;
+	for ( const [ mn, mx ] of [ [ [ ox, oy0, oz0 ], [ ox + 0.01, oy0 + t, oz1 ] ], [ [ ox, oy1 - t, oz0 ], [ ox + 0.01, oy1, oz1 ] ], [ [ ox, oy0, oz0 ], [ ox + 0.01, oy1, oz0 + t ] ], [ [ ox, oy0, oz1 - t ], [ ox + 0.01, oy1, oz1 ] ] ] ) {
+
+		const m = box( mn, mx, 'outline', { cast: false } );
+		scene.remove( m ); S.boardOutline.add( m );
+
+	}
+
+	S.boardOutline.visible = false;
+	scene.add( S.boardOutline );
 	// the sample shelf beside it; the ship's twin vial is on it from the start (handoff section 6)
 	box( [ 4.05, 0, - 4.75 ], [ 4.5, 0.06, - 3.45 ], 'metal', { block: true } );
 	for ( const y of [ 0.85, 1.3, 1.75 ] ) box( [ 4.05, y - 0.03, - 4.75 ], [ 4.5, y, - 3.45 ], 'metal' );
@@ -498,8 +543,16 @@ export function drawGauge( canvas, units, total ) {
 
 }
 
-/** The evidence board: the mission question across the top and one slot per stop. */
-export function drawBoard( canvas, question, cards ) {
+/** Where card i sits on the board's canvas, in pixels. The 3D cards are placed from the same numbers. */
+export function boardSlot( i, W, H ) {
+
+	const n = 5, gap = 22, w = ( W - 60 - gap * ( n - 1 ) ) / n, top = 150;
+	return { x: 30 + i * ( w + gap ), y: top, w, h: H - top - 40 };
+
+}
+
+/** The evidence board: the mission question across the top and one slot per stop. Pinned cards are 3D cards. */
+export function drawBoard( canvas, question, pinned ) {
 
 	const x = canvas.getContext( '2d' ), W = canvas.width, H = canvas.height;
 	x.fillStyle = '#7a6850'; x.fillRect( 0, 0, W, H );
@@ -508,26 +561,57 @@ export function drawBoard( canvas, question, cards ) {
 	let s = 40;
 	do { x.font = `600 ${ s }px ${ FONT }`; s -= 2; } while ( x.measureText( question ).width > W - 100 && s > 18 );
 	x.fillText( question, W / 2, 70 );
-	const n = 5, gap = 22, w = ( W - 60 - gap * ( n - 1 ) ) / n, top = 150, h = H - top - 40;
-	for ( let i = 0; i < n; i ++ ) {
+	for ( let i = 0; i < 5; i ++ ) {
 
-		const c = cards.find( k => k.stop === i + 1 );
-		const cx = 30 + i * ( w + gap );
-		if ( c ) {
-
-			x.fillStyle = '#f6f3ea'; x.fillRect( cx, top, w, h );
-			x.fillStyle = '#b03a2e'; x.beginPath(); x.arc( cx + w / 2, top + 16, 9, 0, Math.PI * 2 ); x.fill();
-			x.fillStyle = '#1d2226'; x.font = `600 26px ${ FONT }`; wrap( x, c.title, cx + w / 2, top + 70, w - 24, 32 );
-
-		} else {
-
-			x.strokeStyle = 'rgba(240,235,220,.55)'; x.lineWidth = 3; x.setLineDash( [ 12, 10 ] ); x.strokeRect( cx, top, w, h ); x.setLineDash( [] );
-
-		}
-
-		x.fillStyle = c ? '#555' : 'rgba(240,235,220,.8)'; x.font = `500 24px ${ FONT }`; x.fillText( `Stop ${ i + 1 }`, cx + w / 2, top + h - 30 );
+		const r = boardSlot( i, W, H );
+		x.strokeStyle = 'rgba(240,235,220,.55)'; x.lineWidth = 3; x.setLineDash( [ 12, 10 ] ); x.strokeRect( r.x, r.y, r.w, r.h ); x.setLineDash( [] );
+		x.fillStyle = 'rgba(240,235,220,.8)'; x.font = `500 24px ${ FONT }`; x.fillText( `Stop ${ i + 1 }`, r.x + r.w / 2, r.y + r.h - 30 );
+		if ( pinned.includes( i + 1 ) ) { x.fillStyle = '#b03a2e'; x.beginPath(); x.arc( r.x + r.w / 2, r.y + 14, 9, 0, Math.PI * 2 ); x.fill(); }
 
 	}
+
+}
+
+/** One side of an evidence card (the words come from data/script.json through src/board.js cardFor). */
+export function drawCard( canvas, card, side ) {
+
+	const x = canvas.getContext( '2d' ), W = canvas.width, H = canvas.height;
+	x.fillStyle = side === 'front' ? '#f6f3ea' : '#e9e3d2'; x.fillRect( 0, 0, W, H );
+	if ( card.strongest ) { x.strokeStyle = '#c79a3a'; x.lineWidth = 10; x.strokeRect( 5, 5, W - 10, H - 10 ); }
+	x.fillStyle = '#b03a2e'; x.beginPath(); x.arc( W / 2, 22, 10, 0, Math.PI * 2 ); x.fill();
+	x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+	x.fillStyle = '#6a6a62'; x.font = `500 22px ${ FONT }`; x.fillText( `CARD ${ card.stop } · STOP ${ card.stop }${ side === 'back' ? ' · BACK' : '' }`, W / 2, 62 );
+	x.fillStyle = '#1d2226'; x.font = `700 32px ${ FONT }`;
+	let y = wrap( x, card.title, W / 2, 104, W - 40, 36 ) + 20;
+	x.textAlign = 'left';
+	const para = ( t, font, lh, gapAfter = 10 ) => { x.font = font; y = wrapLeft( x, t, 22, y, W - 44, lh ) + gapAfter; };
+	if ( side === 'front' ) {
+
+		x.fillStyle = '#5a5a52'; para( card.frontShows, `italic 400 19px ${ FONT }`, 23, 14 );
+		x.fillStyle = '#1d2226'; para( card.frontText, `400 21px ${ FONT }`, 26, 14 );
+		para( card.says, `600 21px ${ FONT }`, 26 );
+
+	} else {
+
+		x.fillStyle = '#1d2226';
+		for ( const p of card.back ) { if ( y > H - 30 ) break; para( p, `400 17px ${ FONT }`, 21 ); }
+
+	}
+
+}
+
+function wrapLeft( x, text, left, y, maxW, lh ) {
+
+	const words = text.split( ' ' ); let line = '';
+	for ( const w of words ) {
+
+		const t = line ? line + ' ' + w : w;
+		if ( x.measureText( t ).width > maxW && line ) { x.fillText( line, left, y ); line = w; y += lh; } else line = t;
+
+	}
+
+	if ( line ) { x.fillText( line, left, y ); y += lh; }
+	return y;
 
 }
 
@@ -542,6 +626,7 @@ function wrap( x, text, cx, y, maxW, lh ) {
 	}
 
 	if ( line ) x.fillText( line, cx, y );
+	return y;
 
 }
 

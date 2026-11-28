@@ -5,7 +5,7 @@
 //               ?webgl                       force the WebGL 2 backend
 //               ?flat                        Flat mode, no 3D (the fallback for a browser with neither backend)
 //               ?fresh                       ignore the saved game
-// (?seed=N for the tests comes with the seed function in build step 2.)
+//               ?seed=N                      fly the mission of seed N (tests, and reproducing a student's report)
 
 import { createGame } from './game.js';
 import { $ } from './ui.js';

@@ -5,7 +5,7 @@
 
 import * as THREE from 'three/webgpu';
 import { createPipeline, TIERS, ORDER } from './engine.js';
-import { buildShip, drawClocks, drawGauge, drawBoard } from './ship.js';
+import { buildShip, drawClocks, drawGauge, drawBoard, drawCard } from './ship.js';
 import { createSky } from './sky.js';
 import { createTouch } from './touch.js';
 import { $, panelOpen } from './ui.js';
@@ -42,6 +42,15 @@ export async function createView3D( game, renderer, params ) {
 	sky.show( 'departure' ); // the title backdrop
 
 	const { pipeline, U, build } = createPipeline( renderer, scene, camera, S );
+
+	// the card in the student's hand, between finishing a stop and pinning its card (lower right of the view)
+	scene.add( camera );
+	const handCanvas = document.createElement( 'canvas' ); handCanvas.width = 460; handCanvas.height = 620;
+	const handTex = new THREE.CanvasTexture( handCanvas ); handTex.colorSpace = THREE.SRGBColorSpace;
+	const handCard = new THREE.Mesh( new THREE.PlaneGeometry( 0.115, 0.155 ), new THREE.MeshBasicNodeMaterial( { map: handTex } ) );
+	handCard.position.set( 0.2, - 0.15, - 0.42 ); handCard.rotation.set( - 0.15, - 0.35, - 0.08 );
+	handCard.visible = false; handCard.renderOrder = 20;
+	camera.add( handCard );
 
 	// ---------------------------------------------------------------- tiers (Daughter's system, unchanged)
 
@@ -345,6 +354,17 @@ export async function createView3D( game, renderer, params ) {
 		camera.updateMatrixWorld();
 		sky.follow( camera );
 		S.reticle.scale.setScalar( 1 + ( game.options.motion ? 0 : 0.04 * Math.sin( t * 3 ) ) );
+		// cards turning over on the board, and the board's outline when a card has waited too long
+		for ( const c of Object.values( S.cards ) ) {
+
+			if ( c.flip === c.flipGoal ) continue;
+			c.flip += Math.sign( c.flipGoal - c.flip ) * Math.min( Math.abs( c.flipGoal - c.flip ), dt / 0.45 );
+			c.group.rotation.y = - Math.PI / 2 + Math.PI * c.flip * c.flip * ( 3 - 2 * c.flip );
+
+		}
+
+		for ( const c of Object.values( S.cards ) ) if ( c.pop < 1 ) { c.pop = Math.min( 1, c.pop + dt / 0.35 ); c.group.scale.setScalar( 0.6 + 0.4 * c.pop ); }
+		if ( S.boardOutline.visible ) S.mats.outline.level.value = game.options.motion ? 2.5 : 1.6 + 1.2 * ( 0.5 + 0.5 * Math.sin( t * 5 ) );
 		game.audio.updateListener( camera );
 
 		// --- use prompt
@@ -398,7 +418,30 @@ export async function createView3D( game, renderer, params ) {
 		prepare( key ) { sky.prepare( key ); },
 		drawClocks( text ) { drawClocks( S.clockCanvas, text ); S.clockTex.needsUpdate = true; },
 		drawReserve( units, total ) { drawGauge( S.gaugeCanvas, units, total ); S.gaugeTex.needsUpdate = true; },
-		drawBoard( question, cards ) { drawBoard( S.boardCanvas, question, cards ); S.boardTex.needsUpdate = true; },
+		drawBoard( question, pinned ) { drawBoard( S.boardCanvas, question, pinned ); S.boardTex.needsUpdate = true; },
+		showCards( cards, { pinned } = {} ) {
+
+			const shown = new Set( cards.map( c => c.stop ) );
+			for ( const [ stop, c ] of Object.entries( S.cards ) ) {
+
+				const card = cards.find( k => k.stop === + stop );
+				if ( card && ! c.drawn ) { for ( const side of [ 'front', 'back' ] ) { drawCard( c.faces[ side ].canvas, card, side ); c.faces[ side ].tex.needsUpdate = true; } c.drawn = true; }
+				if ( ! card ) { c.drawn = false; c.flip = c.flipGoal = 0; c.group.rotation.y = - Math.PI / 2; }
+				c.group.visible = shown.has( + stop );
+				c.pop = + stop === pinned ? 0 : 1;
+				if ( c.pop === 1 ) c.group.scale.setScalar( 1 );
+
+			}
+
+		},
+		holdCard( card ) {
+
+			handCard.visible = !! card;
+			if ( card ) { drawCard( handCanvas, card, 'front' ); handTex.needsUpdate = true; }
+
+		},
+		flipCard( stop, back ) { const c = S.cards[ stop ]; if ( c ) c.flipGoal = back ? 1 : 0; },
+		outline( target, on ) { if ( target === 'board' ) S.boardOutline.visible = on; },
 		fade( to, s ) { return tween( v => { U.fade.value = v; }, U.fade.value, to, s * 1000 ); },
 		enter() { playing = true; touch.show( true ); lock(); },
 		leave() { unlockQuiet(); touch.show( false ); touch.reset(); for ( const k in keys ) keys[ k ] = false; },
@@ -419,7 +462,7 @@ export async function createView3D( game, renderer, params ) {
 	if ( auto ) runBenchmark( true );
 	else { $( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start'; $( 'status' ).textContent = `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ params.get( 'tier' ) ? 'chosen in the URL' : 'chosen last time' })`; }
 
-	Object.assign( debug, { S, sky, player, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
+	Object.assign( debug, { S, sky, handCard, player, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
 	// live values (Object.assign would copy a getter's value once, so these are defined as getters)
 	Object.defineProperties( debug, { tier: { get: () => tierKey }, auto: { get: () => auto }, target: { get: () => target } } );
 	view.debug = debug;
