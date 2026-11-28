@@ -7,6 +7,7 @@ A browser game for Organic Chemistry 2 (CHM 2211, Daytona State College). The st
 ## What is here now
 
 - `HANDOFF.md`: the full build brief, with every task, answer and accepted range.
+- `game/`: the game itself, at build step 1 of the handoff's build order: the shell boots with the quality tiers, a graybox ship, the two clocks and saving at every stop, with touch controls and a Flat mode for devices without 3D. See `game/README.md`.
 - `data/`: spectra as number tables, atomic lines, links, constants, the script and cards, and the expected numbers for four test seeds.
 - `docs/script.md`: the radio script, mission cards and evidence cards, written out for reading.
 - `docs/data-check-log.md`: what was checked against which source.

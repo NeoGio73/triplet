@@ -1,0 +1,428 @@
+// The 3D front end: the walkable graybox ship, the sky outside it, the quality tiers, and keyboard, mouse and touch
+// controls. Ported from Daughter (src/main.js): the renderer and tier system, the title-screen benchmark, the in-play
+// safety net, pointer-lock look with drag-to-look when the iframe blocks the lock, walking and the use prompt.
+// Left out: the flashlight, dose, Geiger counter and glimpses, which belong to Daughter's story.
+
+import * as THREE from 'three/webgpu';
+import { createPipeline, TIERS, ORDER } from './engine.js';
+import { buildShip, drawClocks, drawGauge, drawBoard } from './ship.js';
+import { createSky } from './sky.js';
+import { createTouch } from './touch.js';
+import { $, panelOpen } from './ui.js';
+
+export async function createView3D( game, renderer, params ) {
+
+	const isWebGPU = !! renderer.backend.isWebGPUBackend;
+	const backendName = isWebGPU ? 'WebGPU' : 'WebGL 2';
+	renderer.setSize( innerWidth, innerHeight );
+	document.body.prepend( renderer.domElement );
+	const canvas = renderer.domElement;
+	canvas.id = 'view';
+
+	// ---------------------------------------------------------------- scene: the ship loads first (staged loading)
+
+	const scene = new THREE.Scene();
+	scene.background = new THREE.Color( 0x000000 );
+	const camera = new THREE.PerspectiveCamera( 75, innerWidth / innerHeight, 0.05, 1200 );
+	const hFov = 92;
+	function updateFov() {
+
+		camera.aspect = innerWidth / innerHeight;
+		// hold the horizontal field of view, but never let a portrait phone screen stretch the vertical one past 80°
+		camera.fov = Math.min( 80, THREE.MathUtils.radToDeg( 2 * Math.atan( Math.tan( THREE.MathUtils.degToRad( hFov ) / 2 ) / camera.aspect ) ) );
+		camera.updateProjectionMatrix();
+
+	}
+
+	updateFov();
+	$( 'status' ).textContent = 'Building the ship…';
+	await new Promise( r => setTimeout( r, 30 ) );
+	const S = buildShip( scene );
+	const sky = createSky( scene );
+	sky.show( 'departure' ); // the title backdrop
+
+	const { pipeline, U, build } = createPipeline( renderer, scene, camera, S );
+
+	// ---------------------------------------------------------------- tiers (Daughter's system, unchanged)
+
+	let tierKey = null, renderScale = 1, auto = true, busy = false;
+
+	async function setTier( key ) {
+
+		if ( busy ) return; busy = true;
+		const T = TIERS[ key ];
+		tierKey = key;
+		renderScale = T.scale;
+		S.applyVariant( T.variant );
+		S.setShadows( T.shadow );
+		S.volume.visible = !! T.volume;
+		sky.setStarDensity( T.stars );
+		applySize();
+		build( T );
+		refreshTierButtons();
+		game.setTier( key, auto );
+		busy = false;
+
+	}
+
+	function applySize() {
+
+		const T = TIERS[ tierKey ];
+		renderer.setPixelRatio( Math.min( devicePixelRatio, T.maxDpr ) * renderScale );
+		renderer.setSize( innerWidth, innerHeight );
+		updateFov();
+
+	}
+
+	addEventListener( 'resize', () => tierKey && applySize() );
+
+	function refreshTierButtons() {
+
+		for ( const id of [ 'tierBarTitle', 'tierBarPause' ] ) {
+
+			const bar = $( id );
+			if ( ! bar.childElementCount ) {
+
+				for ( const k of [ 'auto', 'ultra', 'high', 'medium', 'low' ] ) {
+
+					const b = document.createElement( 'button' );
+					b.type = 'button'; b.dataset.tier = k; b.textContent = k === 'auto' ? 'Auto' : TIERS[ k ].label;
+					// WebGL 2 is capped at Medium (handoff section 5)
+					if ( ! isWebGPU && ( k === 'ultra' || k === 'high' ) ) { b.disabled = true; b.title = 'Needs WebGPU'; }
+					b.addEventListener( 'click', () => pickTier( k ) );
+					bar.append( b );
+
+				}
+
+			}
+
+			bar.querySelectorAll( 'button' ).forEach( b => b.classList.toggle( 'active', b.dataset.tier === ( auto ? 'auto' : tierKey ) || ( auto && b.dataset.tier === tierKey ) ) );
+
+		}
+
+	}
+
+	function pickTier( k ) {
+
+		if ( k === 'auto' ) { auto = true; setTier( isWebGPU ? 'high' : 'medium' ).then( () => runBenchmark( false ) ); return; }
+		auto = false;
+		setTier( k );
+
+	}
+
+	// ---------------------------------------------------------------- player
+
+	const player = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, speed: 1.55 };
+	const keys = {};
+	let locked = false, playing = false, stepPhase = 0;
+
+	function walkable( x, z ) {
+
+		const r = 0.3;
+		if ( ! S.walkable.some( w => x > w.x0 + r && x < w.x1 - r && z > w.z0 + r && z < w.z1 - r ) ) return false;
+		for ( const b of S.blockers ) if ( ! b.disabled && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r ) return false;
+		return true;
+
+	}
+
+	function roomAt( x, z ) {
+
+		for ( const w of S.walkable ) if ( w.name && x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 ) return w.name;
+		return null;
+
+	}
+
+	function spawnAt( key ) {
+
+		const s = S.spawns[ key ];
+		player.pos.copy( s.pos ); player.yaw = s.yaw; player.pitch = 0;
+
+	}
+
+	const typing = e => e.target && ( e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' );
+
+	addEventListener( 'keydown', e => {
+
+		if ( panelOpen() || typing( e ) ) return;
+		keys[ e.code ] = true;
+		if ( playing && e.code === 'KeyE' ) useTarget();
+
+	} );
+	addEventListener( 'keyup', e => { keys[ e.code ] = false; } );
+	addEventListener( 'blur', () => { for ( const k in keys ) keys[ k ] = false; } );
+
+	// mouse look: pointer lock, or drag with the button held when the iframe blocks pointer lock
+	let dragging = false;
+	const look = ( dx, dy, k = 0.0022 ) => {
+
+		player.yaw -= dx * k;
+		player.pitch = THREE.MathUtils.clamp( player.pitch - dy * k, - 1.35, 1.35 );
+
+	};
+	document.addEventListener( 'mousemove', e => {
+
+		if ( ! game.active || touch.recentTouch ) return;
+		if ( ! locked && ! dragging ) return;
+		look( e.movementX, e.movementY );
+
+	} );
+	canvas.addEventListener( 'mousedown', () => { if ( ! game.active || touch.recentTouch ) return; dragging = true; lock(); } );
+	addEventListener( 'mouseup', () => { dragging = false; } );
+
+	let wantPause = true;
+	function lock() { if ( touch.recentTouch ) return; try { const p = canvas.requestPointerLock(); p?.catch?.( () => {} ); } catch ( e ) { /* blocked: drag to look */ } }
+	function unlockQuiet() { wantPause = false; if ( document.pointerLockElement ) document.exitPointerLock(); setTimeout( () => { wantPause = true; }, 300 ); }
+	document.addEventListener( 'pointerlockchange', () => {
+
+		locked = document.pointerLockElement === canvas;
+		if ( ! locked && playing && wantPause && ! panelOpen() && ! game.G.busy ) game.showPause();
+
+	} );
+
+	const touch = createTouch( {
+		canvas,
+		onLook: ( dx, dy ) => look( dx, dy, 0.005 ),
+		onUse: () => useTarget(),
+		onPause: () => game.showPause(),
+		active: () => game.active
+	} );
+
+	// a console panel frees the mouse; closing it goes back to the game
+	new MutationObserver( () => {
+
+		if ( ! $( 'panel' ).hidden ) { unlockQuiet(); touch.show( false ); for ( const k in keys ) keys[ k ] = false; }
+		else if ( playing && ! game.G.paused ) { lock(); touch.show( true ); }
+
+	} ).observe( $( 'panel' ), { attributes: true, attributeFilter: [ 'hidden' ] } );
+
+	// ---------------------------------------------------------------- interaction
+
+	const camDir = new THREE.Vector3(), toIt = new THREE.Vector3();
+	let target = null;
+
+	function findTarget() {
+
+		camera.getWorldDirection( camDir );
+		let best = null, bestScore = Infinity;
+		for ( const it of S.interact ) {
+
+			if ( it.enabled === false ) continue;
+			toIt.subVectors( it.pos, camera.position );
+			const d = toIt.length();
+			if ( d > ( it.kind === 'window' ? 3.4 : 2.3 ) ) continue;
+			toIt.divideScalar( d );
+			const ang = Math.acos( THREE.MathUtils.clamp( toIt.dot( camDir ), - 1, 1 ) );
+			if ( ang > 0.5 ) continue;
+			if ( it.normal && toIt.dot( it.normal ) > 0.2 ) continue; // used from the front
+			const score = ang + d * 0.1;
+			if ( score < bestScore ) { bestScore = score; best = it; }
+
+		}
+
+		return best;
+
+	}
+
+	function useTarget() { if ( target && game.active ) game.use( target.id ); }
+
+	// ---------------------------------------------------------------- fades
+
+	function tween( fn, a, b, ms ) {
+
+		return new Promise( res => {
+
+			const t0 = performance.now();
+			const step = () => { const k = Math.min( 1, ( performance.now() - t0 ) / ms ); fn( a + ( b - a ) * k * k * ( 3 - 2 * k ) ); if ( k < 1 ) requestAnimationFrame( step ); else res(); };
+			step();
+
+		} );
+
+	}
+
+	// ---------------------------------------------------------------- benchmark (Daughter, handoff section 5)
+
+	const frameTimes = [];
+	let benchmarking = false;
+	const sleep = ms => new Promise( r => setTimeout( r, ms ) );
+
+	async function measure( frames ) {
+
+		frameTimes.length = 0;
+		benchmarking = true;
+		const t0 = performance.now();
+		while ( frameTimes.length < frames ) { if ( performance.now() - t0 > 6000 ) { benchmarking = false; return null; } await sleep( 50 ); }
+		benchmarking = false;
+		const s = [ ...frameTimes ].sort( ( a, b ) => a - b );
+		return s[ Math.floor( s.length * 0.5 ) ] * 0.5 + s.reduce( ( a, b ) => a + b, 0 ) / s.length * 0.5;
+
+	}
+
+	async function runBenchmark( first ) {
+
+		const btn = $( 'btnStart' ), cont = $( 'btnContinue' );
+		if ( first ) { btn.disabled = true; cont.disabled = true; btn.textContent = 'Checking graphics…'; }
+		$( 'status' ).textContent = `Backend: ${ backendName }. Measuring ${ TIERS[ tierKey ].label }…`;
+		await sleep( 700 );
+		let ms = await measure( 90 );
+		if ( ms !== null ) {
+
+			const idx = ORDER.indexOf( tierKey );
+			const top = isWebGPU ? 3 : 1;
+			if ( ms < 18.5 && idx < top ) {
+
+				const prev = tierKey;
+				await setTier( ORDER[ idx + 1 ] );
+				await sleep( 900 );
+				const ms2 = await measure( 90 );
+				if ( ms2 === null || ms2 > 19.5 ) await setTier( prev ); else ms = ms2;
+
+			} else if ( ms > 34 && idx > 0 ) {
+
+				await setTier( ORDER[ idx - 1 ] );
+				await sleep( 900 );
+				const ms2 = await measure( 90 ); // so the title shows the speed of the tier it settled on
+				if ( ms2 !== null ) ms = ms2;
+
+			}
+
+		}
+
+		$( 'status' ).textContent = ms === null ? `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (could not measure)` : `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ ( 1000 / ms ).toFixed( 0 ) } fps measured)`;
+		btn.disabled = false; cont.disabled = false; btn.textContent = 'Start';
+
+	}
+
+	// ---------------------------------------------------------------- loop
+
+	const timer = new THREE.Timer();
+	let fpsAcc = 0, fpsN = 0, fpsShow = 0, lowSince = 0, hudT = 0;
+	const e = new THREE.Euler( 0, 0, 0, 'YXZ' );
+	const noise1 = t => Math.sin( t * 1.7 ) * 0.5 + Math.sin( t * 2.9 + 1.3 ) * 0.3 + Math.sin( t * 5.3 + 4.1 ) * 0.2;
+	const debug = { frames: 0 };
+
+	spawnAt( 'bridge' );
+
+	function frame() {
+
+		timer.update();
+		const dt = Math.min( timer.getDelta(), 0.1 ), t = timer.getElapsed();
+		if ( benchmarking ) frameTimes.push( dt * 1000 );
+		const active = playing && game.active;
+		game.tick( dt );
+
+		// --- movement: keys and the touch stick together
+		let mx = 0, mz = 0;
+		if ( active ) {
+
+			if ( keys.KeyW || keys.ArrowUp ) mz -= 1; if ( keys.KeyS || keys.ArrowDown ) mz += 1;
+			if ( keys.KeyA || keys.ArrowLeft ) mx -= 1; if ( keys.KeyD || keys.ArrowRight ) mx += 1;
+			mx += touch.move.x; mz += touch.move.y;
+
+		}
+
+		const len = Math.hypot( mx, mz ), moving = len > 0.08;
+		if ( moving ) {
+
+			const k = Math.min( 1, len ) / len; mx *= k; mz *= k;
+			const s = Math.sin( player.yaw ), c = Math.cos( player.yaw );
+			const dx = ( mx * c + mz * s ) * player.speed * dt, dz = ( - mx * s + mz * c ) * player.speed * dt;
+			const p = player.pos;
+			if ( walkable( p.x + dx, p.z + dz ) ) { p.x += dx; p.z += dz; } else if ( walkable( p.x + dx, p.z ) ) p.x += dx; else if ( walkable( p.x, p.z + dz ) ) p.z += dz;
+			const before = Math.floor( stepPhase / Math.PI );
+			stepPhase += dt * 7.2 * Math.min( 1, len );
+			if ( Math.floor( stepPhase / Math.PI ) !== before ) game.audio.footstep( 0.8 + Math.random() * 0.4 );
+
+		}
+
+		if ( ! playing ) player.yaw = Math.sin( t * 0.08 ) * 0.25; // title backdrop: a slow look out of the bow window
+
+		// --- camera, with a little sway (none with reduced motion)
+		const sway = game.options.motion ? 0 : 1, bob = moving ? 1 : 0;
+		camera.position.copy( player.pos );
+		camera.position.y += sway * ( Math.abs( Math.sin( stepPhase ) ) * 0.03 * bob - 0.015 * bob );
+		e.set( player.pitch + sway * noise1( t * 0.3 ) * 0.002, player.yaw + sway * noise1( t * 0.23 + 9 ) * 0.002, 0 );
+		camera.quaternion.setFromEuler( e );
+		camera.updateMatrixWorld();
+		sky.follow( camera );
+		S.reticle.scale.setScalar( 1 + ( game.options.motion ? 0 : 0.04 * Math.sin( t * 3 ) ) );
+		game.audio.updateListener( camera );
+
+		// --- use prompt
+		target = active ? findTarget() : null;
+		const pr = $( 'prompt' );
+		if ( target && ! touch.recentTouch ) { pr.innerHTML = `<kbd>E</kbd>Use · ${ target.label }`; pr.style.display = 'block'; } else pr.style.display = 'none';
+		touch.setUse( active && target ? target.label : null );
+
+		pipeline.render();
+		debug.frames ++;
+
+		// --- perf, the in-play safety net (Daughter), HUD
+		fpsAcc += dt; fpsN ++;
+		if ( fpsAcc > 0.5 ) { fpsShow = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
+		if ( auto && playing && ! benchmarking && ! busy ) {
+
+			if ( fpsShow > 0 && fpsShow < 30 ) lowSince += dt; else lowSince = 0;
+			if ( lowSince > 4 ) {
+
+				lowSince = 0;
+				const T = TIERS[ tierKey ];
+				if ( renderScale - 0.1 >= T.minScale - 1e-6 ) { renderScale -= 0.1; applySize(); }
+				else if ( ORDER.indexOf( tierKey ) > 0 ) setTier( ORDER[ ORDER.indexOf( tierKey ) - 1 ] );
+
+			}
+
+		}
+
+		hudT -= dt;
+		if ( hudT < 0 ) {
+
+			hudT = 0.25;
+			$( 'tierInfo' ).textContent = `${ TIERS[ tierKey ].label }${ auto ? ' (auto)' : '' } · ${ backendName }`;
+			$( 'perfInfo' ).textContent = `${ fpsShow.toFixed( 0 ) } fps · scale ${ renderScale.toFixed( 2 ) }`;
+
+		}
+
+	}
+
+	// ---------------------------------------------------------------- the view interface (src/game.js)
+
+	const view = {
+		name: '3D',
+		showBeat( key, spawn ) {
+
+			const w = sky.show( key );
+			if ( w ) S.setStarlight( w.star );
+			spawnAt( spawn );
+
+		},
+		prepare( key ) { sky.prepare( key ); },
+		drawClocks( text ) { drawClocks( S.clockCanvas, text ); S.clockTex.needsUpdate = true; },
+		drawReserve( units, total ) { drawGauge( S.gaugeCanvas, units, total ); S.gaugeTex.needsUpdate = true; },
+		drawBoard( question, cards ) { drawBoard( S.boardCanvas, question, cards ); S.boardTex.needsUpdate = true; },
+		fade( to, s ) { return tween( v => { U.fade.value = v; }, U.fade.value, to, s * 1000 ); },
+		enter() { playing = true; touch.show( true ); lock(); },
+		leave() { unlockQuiet(); touch.show( false ); touch.reset(); for ( const k in keys ) keys[ k ] = false; },
+		hud( on ) { for ( const id of [ 'hudTR', 'cross' ] ) $( id ).hidden = ! on; if ( ! on ) $( 'prompt' ).style.display = 'none'; },
+		pauseInfo() { return `graphics ${ TIERS[ tierKey ].label }${ auto ? ' (auto)' : '' }, ${ backendName }`; }
+	};
+
+	// ---------------------------------------------------------------- go
+
+	// the tier: ?tier= first; then a tier the student chose by hand last time (it is saved with the game); else Auto
+	const capped = k => ( ! isWebGPU && ( k === 'ultra' || k === 'high' ) ) ? 'medium' : k;
+	const savedTier = game.saved?.tier;
+	let startKey = isWebGPU ? 'high' : 'medium';
+	if ( TIERS[ params.get( 'tier' ) ] ) { startKey = capped( params.get( 'tier' ) ); auto = false; } else if ( savedTier && ! savedTier.auto && TIERS[ savedTier.key ] ) { startKey = capped( savedTier.key ); auto = false; }
+
+	await setTier( startKey );
+	renderer.setAnimationLoop( frame );
+	if ( auto ) runBenchmark( true );
+	else { $( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start'; $( 'status' ).textContent = `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ params.get( 'tier' ) ? 'chosen in the URL' : 'chosen last time' })`; }
+
+	Object.assign( debug, { S, sky, player, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
+	// live values (Object.assign would copy a getter's value once, so these are defined as getters)
+	Object.defineProperties( debug, { tier: { get: () => tierKey }, auto: { get: () => auto }, target: { get: () => target } } );
+	view.debug = debug;
+	return view;
+
+}
