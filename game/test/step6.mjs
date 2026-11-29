@@ -10,6 +10,7 @@
 
 import { readData, checker, startBrowser, open as openPage, G, text, visible, advance } from './lib.mjs';
 import { certCode, dayKey } from '../src/code.js';
+import { CONFIG } from '../src/config.js';
 
 const V = readData( 'seed_vectors.json' );
 const F = readData( 'feedback.json' );
@@ -24,7 +25,6 @@ const near = ( a, b, tol ) => Math.abs( a - b ) <= tol;
 const logOf = page => page.evaluate( () => window.__game.G.log.map( e => ( { kind: e.kind, text: e.text, given: e.given, ok: e.ok, spent: e.spent } ) ) );
 const lastFeedback = async ( page, sel = '#panel' ) => ( await page.$$eval( `${ sel } .feedback`, f => f.map( x => x.textContent ).filter( Boolean ) ) ).pop();
 const V2 = SCRIPT.verdict;
-const PREFIX = 'TR', SECRET = 'PLACEHOLDER-set-by-the-author'; // src/config.js, until the author sets them
 
 async function toReturn( page ) {
 
@@ -98,9 +98,9 @@ try {
 		ok( 'the code needs a D2L username', ( await text( page, '#d2lErr' ) ) === F.return.debrief.code_err );
 		await page.fill( '#d2lInput', 'J.Doe@college.edu' ); await page.click( '#d2lGo' ); await sleep( 200 );
 		const finishedAt = await page.evaluate( () => window.__game.G.flags.ret.finishedAt );
-		const expected = certCode( PREFIX, SECRET, 'j.doe', K.game.completion_code_points, dayKey( new Date( finishedAt ) ) );
+		const expected = certCode( CONFIG.codePrefix, CONFIG.codeSecret, 'j.doe', K.game.completion_code_points, dayKey( new Date( finishedAt ) ) );
 		ok( 'the code is Daughter\'s, for this username, 8 points and the day', ( await text( page, '#codeVal' ) ) === expected, expected );
-		ok( 'it says the prefix and secret are placeholders', ( await text( page, '#codeOut' ) ).includes( F.return.debrief.unregistered ) );
+		ok( 'the code starts with TR-, and carries no placeholder warning', ( await text( page, '#codeVal' ) ).startsWith( 'TR-' ) && ! ( await text( page, '#codeOut' ) ).includes( F.return.debrief.unregistered ) );
 		ok( 'worth 8 points', ( await text( page, '#codeOut' ) ).includes( 'Code for j.doe, worth 8 points.' ) );
 
 		// a reload goes back to the code

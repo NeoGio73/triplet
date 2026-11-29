@@ -162,7 +162,7 @@ Invented for the picture, not numbers the student uses: the sandbox's mass ratio
 
 `src/code.js` is Daughter's, unchanged: SHA-256 of the secret, the D2L username and the fields prefix, half-points and the local date, shown as `PREFIX-XXXX-XXXX`. The student types the D2L username on the debrief screen (the name from the title screen is filled in to start with). Every rating earns the same 8 points (`../data/constants.json`, the recommendation in handoff 7.2).
 
-`src/config.js` holds the prefix and the secret. Both are placeholders (`TR` and a marked string) until the author picks the prefix, generates the secret and registers them in the private checker; until then the code screen says the checker will not accept the code. Set `codeRegistered: true` once they are registered.
+`src/config.js` holds the prefix, `TR`, and the secret. They are registered in the instructor's private checker (`checker.html`, entry TR, added 2026-11-29), which must never be published. As in the other games, the secret itself ships in the public page. To change either, change both places at once.
 
 A finished mission stays saved: the title screen offers Continue, which goes straight back to the log and the same code.
 
@@ -234,7 +234,7 @@ Both clocks hang on a wall in every room and also sit in the corner of the scree
 | `src/board.js` | The evidence cards, with each student's numbers, and the board panel |
 | `src/widgets.js` | Multiple choice with wrong choices crossed out, a typed number with the two-miss rule, and a single pick (handoff 7.2) |
 | `src/beats/departure.js`, `src/beats/stop1.js` to `src/beats/stop5.js`, `src/beats/return.js` | Departure, Stops 1 to 5 and the Return: each beat's consoles, answers, mistakes and ending |
-| `src/code.js`, `src/config.js` | The completion code (Daughter's, unchanged), and its prefix and secret (placeholders for the author) |
+| `src/code.js`, `src/config.js` | The completion code (Daughter's, unchanged), and its prefix and secret, registered in the private checker |
 | `src/surface.js` | The asteroid's surface for the walk at Stop 4: the ground, the path, the posts, the falling scoop |
 | `src/lagrange.js` | The Lagrange sandbox: the restricted three-body problem, integrated live |
 | `src/polarimeter.js` | The polarimeter's dial, field of view and brightness bar |

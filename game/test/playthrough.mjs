@@ -20,6 +20,7 @@
 import { readData, checker, startBrowser, open as openPage, G, text } from './lib.mjs';
 import { STOP1, STOP2, STOP3, STOP4, STOP5, WORLD_DIR, norm } from '../src/skygeo.js';
 import { certCode, dayKey } from '../src/code.js';
+import { CONFIG } from '../src/config.js';
 
 const V = readData( 'seed_vectors.json' );
 const F = readData( 'feedback.json' );
@@ -306,7 +307,7 @@ async function play( seed, { wrong = false, resume = false } = {} ) {
 	const log = await page.evaluate( () => window.__game.G.log );
 	const finishedAt = await page.evaluate( () => window.__game.G.flags.ret.finishedAt );
 	seen.code = await text( page, '#codeVal' ).catch( () => '' );
-	seen.expectedCode = certCode( 'TR', 'PLACEHOLDER-set-by-the-author', `student${ seed }`, K.game.completion_code_points, dayKey( new Date( finishedAt ) ) );
+	seen.expectedCode = certCode( CONFIG.codePrefix, CONFIG.codeSecret, `student${ seed }`, K.game.completion_code_points, dayKey( new Date( finishedAt ) ) );
 	seen.reserve = g.reserve;
 	seen.cards = g.cards;
 	seen.typedRight = log.filter( e => e.kind === 'answer' ).every( e => e.ok !== false );

@@ -8,11 +8,13 @@
 //
 // Nothing here can stop the student: every answer is taken, and the code needs only a D2L username.
 
-import { FEEDBACK, SCRIPT, say, fmt } from '../data.js';
+import { FEEDBACK, SCRIPT, K, say, fmt } from '../data.js';
 import { numberQuestion, singlePick } from '../widgets.js';
 import { renderLog } from '../log.js';
 import { certCode, dayKey, normalizeUser } from '../code.js';
 import { CONFIG } from '../config.js';
+
+const POINTS = K.game.completion_code_points; // 8, for every rating
 
 export function createReturn( ctx ) {
 
@@ -159,8 +161,8 @@ export function createReturn( ctx ) {
 				st.d2l = input.value.trim();
 				st.finishedAt ??= Date.now(); // the code carries the day the mission ended
 				const when = new Date( st.finishedAt );
-				const code = certCode( CONFIG.codePrefix, CONFIG.codeSecret, user, CONFIG.points, dayKey( when ) );
-				out.replaceChildren( el( 'div', { class: 'code', id: 'codeVal', text: code } ), el( 'p', { class: 'hint', text: say( D.code_for, G.fctx, { user, points: CONFIG.points } ) } ) );
+				const code = certCode( CONFIG.codePrefix, CONFIG.codeSecret, user, POINTS, dayKey( when ) );
+				out.replaceChildren( el( 'div', { class: 'code', id: 'codeVal', text: code } ), el( 'p', { class: 'hint', text: say( D.code_for, G.fctx, { user, points: POINTS } ) } ) );
 				if ( ! CONFIG.codeRegistered ) out.append( el( 'p', { class: 'feedback bad', text: D.unregistered } ) );
 				ctx.save();
 
