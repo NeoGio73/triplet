@@ -243,7 +243,7 @@ export async function createView3D( game, renderer, params ) {
 		if ( mode ) {
 
 			if ( e.code === 'KeyE' ) { if ( mode === 'aim' ) fire(); else leaveMode(); }
-			if ( e.code === 'Escape' || e.code === 'KeyQ' ) { e.stopImmediatePropagation(); wantPause = false; setTimeout( () => { wantPause = true; }, 300 ); leaveMode(); }
+			if ( e.code === 'Escape' || e.code === 'KeyQ' ) { e.stopImmediatePropagation(); quietUntil = performance.now() + QUIET_MS; leaveMode(); }
 			keys[ e.code ] = true;
 			return;
 
@@ -282,13 +282,17 @@ export async function createView3D( game, renderer, params ) {
 	} );
 	addEventListener( 'mouseup', () => { if ( dragging && mode === 'aim' && ! locked && aim.moved < 4 ) fire(); dragging = false; } );
 
-	let wantPause = true;
+	// A pointer lock lost just after leaving a mode or opening a console is not a request to pause: on a slow device
+	// the browser can report it well after the key or the click that caused it.
+	const QUIET_MS = 1500;
+	let quietUntil = 0;
 	function lock() { if ( touch.recentTouch ) return; try { const p = canvas.requestPointerLock(); p?.catch?.( () => {} ); } catch ( e ) { /* blocked: drag to look */ } }
-	function unlockQuiet() { wantPause = false; if ( document.pointerLockElement ) document.exitPointerLock(); setTimeout( () => { wantPause = true; }, 300 ); }
+	function unlockQuiet() { quietUntil = performance.now() + QUIET_MS; if ( document.pointerLockElement ) document.exitPointerLock(); }
 	document.addEventListener( 'pointerlockchange', () => {
 
 		locked = document.pointerLockElement === canvas;
-		if ( ! locked && playing && wantPause && ! panelOpen() && ! game.G.busy ) { if ( mode ) leaveMode(); else game.showPause(); }
+		const quiet = performance.now() < quietUntil || performance.now() - modeLeftAt < QUIET_MS;
+		if ( ! locked && playing && ! quiet && ! panelOpen() && ! game.G.busy ) { if ( mode ) leaveMode(); else game.showPause(); }
 
 	} );
 
