@@ -185,14 +185,22 @@ export function buildShip( scene ) {
 		const key = 'sign:' + JSON.stringify( spec );
 		if ( ! signCache[ key ] ) {
 
-			const tex = signTexture( text, sub, w, h );
-			pbr( key, { map: tex, roughness: 0.55, metalness: 0.15 } );
+			const tex = signTexture( text, sub, w, h, kind );
+			pbr( key, { map: tex, roughness: kind === 'floor' ? 0.7 : 0.55, metalness: kind === 'floor' ? 0 : 0.15 } );
+			// the mission patch is round and the floor markings are paint: both show the floor or wall through their image
+			if ( kind === 'patch' || kind === 'floor' ) for ( const v of [ 'full', 'med', 'low' ] ) {
+
+				const m = mats[ key ][ v ];
+				if ( kind === 'patch' ) m.alphaTest = 0.5;
+				else Object.assign( m, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: - 2, polygonOffsetUnits: - 2 } );
+
+			}
 			// the placard is a different size from the stand-in, so it comes in as a new texture
 			placard( spec, img => {
 
 				const t = new THREE.Texture( img );
 				t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
-				for ( const v of [ 'full', 'med', 'low' ] ) { mats[ key ][ v ].map = t; mats[ key ][ v ].needsUpdate = true; }
+				for ( const v of [ 'full', 'med', 'low' ] ) { mats[ key ][ v ].map = t; mats[ key ][ v ].needsUpdate = true; }   // keeps alphaTest and transparency
 				tex.dispose();
 
 			} );
@@ -202,7 +210,15 @@ export function buildShip( scene ) {
 
 		S.layout.signs.push( { ...spec, pos: v3( pos ), face, back, stem } );
 		const tag = artTag; artTag = null; // a sign is the game's, even on a piece of furniture
-		const m = plane( w, h, key, pos, face );
+		let m;
+		if ( face.startsWith( 'up' ) ) {
+
+			// painted on the floor: face 'up+z' and so on, the way a reader facing +z sees it the right way up
+			m = addMesh( new THREE.PlaneGeometry( w, h ), key, { cast: false } );
+			m.position.copy( pos );
+			m.rotation.set( - Math.PI / 2, 0, { '-z': 0, '+x': - Math.PI / 2, '-x': Math.PI / 2, '+z': Math.PI }[ face.slice( 2 ) ], 'YXZ' );
+
+		} else m = plane( w, h, key, pos, face );
 		artTag = tag;
 		return m;
 
@@ -213,6 +229,14 @@ export function buildShip( scene ) {
 
 		const M = MODULE[ to ];
 		return sign( M.name, pos, face, { w: 0.9, h: 0.2, kind: 'door', module: M.code, sub: M.sub, icon: M.icon, back: 0.13 } );
+
+	}
+
+	// painted on the floor near a doorway: an arrow, the module's number and name, read by someone walking toward it
+	function floorMark( to, pos, facing ) {
+
+		const M = MODULE[ to ];
+		return sign( M.name, pos.clone().setY( 0.004 ), 'up' + facing, { w: 1.3, h: 0.46, kind: 'floor', module: M.code, icon: 'arrow' } );
 
 	}
 
@@ -407,6 +431,8 @@ export function buildShip( scene ) {
 	sign( 'THROTTLE', new THREE.Vector3( 0, 0.7, - 13.982 ), '+z', { w: 0.6, h: 0.16, module: '01', ...PLACARD.throttle, back: 0.018 } );
 	terminal( 'nav', new THREE.Vector3( - 2.6, 0, - 14.2 ), '+x' );
 	terminal( 'comms', new THREE.Vector3( 2.6, 0, - 14.2 ), '-x' );
+	// the mission patch on the west wall, where the crew sees it from the throttle
+	sign( 'TRIPLET', new THREE.Vector3( - 3 + MOUNT, 1.72, - 12.45 ), '+x', { w: 0.56, h: 0.56, kind: 'patch', sub: 'A THREE-BODY SOLUTION', code: 'CHM 2211', back: MOUNT } );
 	// the bridge's back wall is the lab's wall: its face is WALL_T in from the room's edge
 	wallThing( 'reserve', 'gauge', 0.9, 0.45, new THREE.Vector3( 1.75, 1.55, - 11 - WALL_T - MOUNT ), '-z' );
 	wallClock( new THREE.Vector3( - 1.75, 2.1, - 11 - WALL_T - MOUNT ), '-z' );
@@ -503,6 +529,9 @@ export function buildShip( scene ) {
 	wallClock( new THREE.Vector3( 4.5 - MOUNT, 2.1, - 9.5 ), '-x' );
 	door( 'bridge', new THREE.Vector3( 0, 2.445, - 11 + WALL_T + 0.13 ), '+z' );
 	door( 'bay', new THREE.Vector3( 0, 2.445, - 1 - WALL_T - 0.13 ), '-z' );
+	// painted on the floor by each door: the way to the next module
+	floorMark( 'bridge', new THREE.Vector3( 0, 0, - 9.85 ), '-z' );
+	floorMark( 'bay', new THREE.Vector3( 0, 0, - 2.15 ), '+z' );
 	S.spawns.lab = { pos: new THREE.Vector3( - 1.6, 1.65, - 6.0 ), yaw: Math.PI / 2 };
 
 	// --- probe bay: returning probes leave their containers here
@@ -614,6 +643,10 @@ export function buildShip( scene ) {
 	wallClock( new THREE.Vector3( - 3.5 + MOUNT, 2.2, 3.6 ), '+x' );
 	door( 'lab', new THREE.Vector3( 0, 2.445, - 1 + WALL_T + 0.13 ), '+z' );
 	door( 'airlock', new THREE.Vector3( 3.5 - WALL_T - 0.13, 2.445, 3 ), '-x' );
+	floorMark( 'lab', new THREE.Vector3( 0, 0, 0.25 ), '-z' );
+	floorMark( 'airlock', new THREE.Vector3( 2.35, 0, 3 ), '+x' );
+	// and round the drop mark, where the probes set their containers down
+	sign( 'PROBE RETURN', new THREE.Vector3( 0, 0.004, 2.84 ), 'up+z', { w: 1.0, h: 0.22, kind: 'floor', sub: 'KEEP CLEAR', module: '03' } );
 	S.spawns.bay = { pos: new THREE.Vector3( 0, 1.65, 1.0 ), yaw: Math.PI };
 
 	// --- airlock: used once, at Stop 4
@@ -626,6 +659,8 @@ export function buildShip( scene ) {
 	const ac = wallThing( 'airlock', 'screenIdle', 0.4, 0.3, new THREE.Vector3( 6.5 - MOUNT, 1.4, 1.65 ), '-x', { label: false } );
 	ac.mesh.userData.matKey = 'screenIdle';
 	sign( 'AIRLOCK CONTROL', new THREE.Vector3( 6.5 - MOUNT, 1.75, 1.65 ), '-x', { w: 0.7, h: 0.16, module: '04', ...PLACARD.airlock } );
+	// a hazard frame on the floor in front of the outer hatch
+	sign( 'KEEP CLEAR', new THREE.Vector3( 5.78, 0.004, 3 ), 'up+x', { w: 1.7, h: 0.9, kind: 'floor', sub: 'OUTER HATCH', icon: 'hazard', module: '04' } );
 	wallClock( new THREE.Vector3( 5, 1.95, 1 + MOUNT ), '+z' );
 	S.spawns.airlock = { pos: new THREE.Vector3( 4.6, 1.65, 3 ), yaw: - Math.PI / 2 };
 
@@ -918,13 +953,14 @@ function placard( spec, done ) {
 
 // sign texture: a title line and an optional smaller second line (from Daughter's level.js). The stand-in for a placard
 
-function signTexture( text, sub, w, h ) {
+function signTexture( text, sub, w, h, kind = '' ) {
 
 	const px = 128, cw = Math.round( px * w / h * 0.5 ) * 2, ch = px;
 	const c = document.createElement( 'canvas' ); c.width = Math.min( 2048, cw ); c.height = ch;
 	const x = c.getContext( '2d' );
-	x.fillStyle = '#1b2126'; x.fillRect( 0, 0, c.width, ch );
-	x.fillStyle = '#d7e0e6'; x.textAlign = 'center'; x.textBaseline = 'middle';
+	if ( kind === 'patch' ) { x.fillStyle = '#1b2632'; x.beginPath(); x.arc( c.width / 2, ch / 2, ch / 2 - 2, 0, Math.PI * 2 ); x.fill(); }
+	else if ( kind !== 'floor' ) { x.fillStyle = '#1b2126'; x.fillRect( 0, 0, c.width, ch ); }
+	x.fillStyle = kind === 'floor' ? 'rgba(230,200,90,.8)' : '#d7e0e6'; x.textAlign = 'center'; x.textBaseline = 'middle';
 	const fit = ( t, size, y, weight ) => {
 
 		let s = size;

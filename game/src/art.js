@@ -65,13 +65,13 @@ async function loadAO( room ) {
  * Load the Blender ship over the graybox. Resolves to the rooms that were replaced (an empty list if there is no model
  * or it failed: the graybox stays, and the game plays the same).
  */
-export async function loadShipArt( S, scene, { variant = 'full', params = new URLSearchParams() } = {} ) {
+export async function loadShipArt( S, scene, { variant = 'full', params = new URLSearchParams(), onProgress = null } = {} ) {
 
 	if ( params.has( 'graybox' ) ) return [];
 	let gltf;
 	try {
 
-		gltf = await new GLTFLoader().loadAsync( `${ BASE }ship.glb` );
+		gltf = await new GLTFLoader().loadAsync( `${ BASE }ship.glb`, e => { if ( onProgress && e.total ) onProgress( e.loaded / e.total ); } );
 
 	} catch ( e ) {
 

@@ -8,7 +8,6 @@ import path from 'node:path';
 import { createServer } from 'vite';
 
 const require = createRequire( import.meta.url );
-const { chromium } = require( 'playwright' );
 
 export const ROOT = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..' );
 export const readData = f => JSON.parse( readFileSync( path.join( ROOT, '..', 'data', f ), 'utf8' ) );
@@ -24,6 +23,8 @@ export function checker() {
 
 export async function startBrowser() {
 
+	// Playwright is loaded here, not at the top, so the link check (which only needs Node) runs without it
+	const { chromium } = require( 'playwright' );
 	// no file watching and no hot reload: an edit made while the tests run must not reload the page under them
 	const server = await createServer( { root: ROOT, logLevel: 'error', server: { port: 5199, strictPort: false, host: '127.0.0.1', hmr: false, watch: { ignored: [ '**/*' ] } } } );
 	await server.listen();

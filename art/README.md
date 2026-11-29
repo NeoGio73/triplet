@@ -17,6 +17,8 @@ pictures: they show the look, and nothing from them may go into the game.
 | `layout.json` | The ship as the game builds it: rooms, openings, windows, consoles, wall items, lights, furniture, spawn points, and the walk at Stop 4 (its path, its craters and samples of its ground). Written by `game/tools/dump-layout.mjs`. Do not edit it: change `game/src/ship.js` and run the tool again |
 | `blender/build_ship.py` | Builds the styled ship from `layout.json` into a new file, with every room's walls, floor, ceiling, windows, doors, consoles and furniture |
 | `blender/export.py` | Bakes and exports the (dressed) ship into `game/public/models/` |
+| `blender/dress_ship.py` | Builds the ship and dresses it with CC0 models from BlenderKit (fire extinguishers, lab glassware, a microscope, a plant, storage tubs, tools, a first-aid box) and an EVA helmet modelled there; saves `ship_dressed.blend` for `export.py` |
+| `blender/blenderkit.py` | Fetches a BlenderKit asset after checking it is CC0, into `art/assets_cache/` (not in git); reads the key from `BLENDERKIT_API_KEY` |
 | `blender/build_asteroid.py` | Builds, bakes and exports the asteroid for the walk at Stop 4: the regolith ground, boulders and pebbles, the ship overhead and the tether's anchor, into `game/public/models/asteroid.glb` |
 | `blender/build_props.py` | Builds and exports the small things the student handles: the collector cartridge, the powder cup, the grain canister, the tube rack, the twin vial, the scoop and the probe bay's carrier tray, into `game/public/models/props.glb` |
 | `blender/build_planets.py` | Bakes the worlds seen through the windows (Earth, the Moon, the rocky planet, the gas giant, the icy moon, the asteroid) into `game/public/textures/planets/` |
@@ -37,6 +39,16 @@ All the scripts are written for **Blender 5.2 LTS** and are tested with it (the 
 
 2. **Save a copy to dress**, for example `art/ship_dressed.blend`. Dress the copy, never the base file: running the script
    again rebuilds the base from scratch (it does so whenever the game's layout changes), and your dressing would be lost.
+
+   The dressed ship in the game comes from `blender/dress_ship.py`, which builds the base file and dresses it with CC0
+   models fetched from BlenderKit (`blender/blenderkit.py`: it checks each one is CC0, and caches the downloads in
+   `art/assets_cache/`, not in git). To change that dressing, edit its `PLACE` list and run it:
+
+   ```bash
+   BLENDERKIT_API_KEY=<your key> blender --background --python art/blender/dress_ship.py -- --out art/ship_dressed.blend
+   ```
+
+   Or dress by hand, as below, starting from that file or from the base.
 
 3. **Dress it** with BlenderKit models and materials. Put everything you add in the collection `SHIP` (or a collection
    inside it): only `SHIP` is exported.
@@ -88,7 +100,9 @@ each clock, the gauge and the airlock control. Where two rooms meet, the game's 
 side, so the script puts the face of a shared wall 0.2 m in from the room's edge, where the game hangs things on it.
 
 The placards themselves are pictures, rendered by `game/tools/build-signs.mjs` from what `game/src/ship.js` says on each
-sign (its words, kind, pictogram, module and size), lettered in Inter from `fonts/`:
+sign (its words, kind, pictogram, module and size), lettered in Inter from `fonts/`. Two kinds have transparent
+backgrounds: the mission patch on the bridge (round, on an aluminium disc the script mounts behind it) and the
+markings painted on the floors (`up+z` and so on in `layout.json`: flat, and nothing is mounted under them):
 
 ```bash
 cd game && node tools/dump-layout.mjs && node tools/build-signs.mjs --sheet /tmp/signs.png

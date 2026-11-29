@@ -1,6 +1,6 @@
 # Triplet: the game
 
-Build steps 1 to 8 of `HANDOFF.md` section 14, and most of step 9: the Blender ship with its signs, the worlds through the windows, and the recorded radio lines. Also in: the asteroid for the walk at Stop 4 and the props (the containers, the twin vial, the scoop), each filling the shelf after its stop. Still to come in step 9: the author's dressing of the ship with CC0 assets (`../art/README.md`).
+Build steps 1 to 8 of `HANDOFF.md` section 14, and most of step 9: the Blender ship with its signs, the worlds through the windows, and the recorded radio lines. Also in: the asteroid for the walk at Stop 4 and the props (the containers, the twin vial, the scoop), each filling the shelf after its stop. The ship is dressed with CC0 models from BlenderKit and an EVA helmet modelled here (`../art/blender/dress_ship.py`, credited in `CREDITS.md`).
 
 - **Step 1:** the shell from Daughter boots with the quality tiers, a graybox ship, the two clocks from Miller's Planet Lab, and saving at the start of every stop. There is no controller code.
 - **Step 2:** the seed function, which gives each student their own numbers from the name typed on the title screen, the reserve, the mission log and the evidence board.
@@ -196,10 +196,14 @@ The signs are placards rendered ahead of time by `tools/build-signs.mjs` (Inter 
 01 bridge blue, 02 lab teal, 03 probe bay amber, 04 airlock red) into `public/textures/signs/`, so they look the same on
 every device and no font ships. `src/ship.js` records what each sign says (`sign()` and `door()`, with the `MODULE` and
 `PLACARD` tables) and swaps the image in when it loads; a plain canvas stands in until then, or if an image is missing.
-Over each doorway a module plate names where the door leads. After changing a sign:
+Over each doorway a module plate names where the door leads, and arrows painted on the floor point the same way; a
+hazard frame is painted in front of the outer hatch, and the crew's mission patch hangs on the bridge (both rendered
+the same way, with transparent backgrounds). After changing a sign:
 `node tools/dump-layout.mjs && node tools/build-signs.mjs`.
 
-After the ship, two more models load in the background (`src/art.js`): the asteroid for the walk at Stop 4
+The title screen's Start button waits for the ship's model as well as the graphics check, and shows how much of it
+has loaded ("Loading the ship… 60%"), so nobody starts in the graybox on a slow network; after a minute it lets them
+start anyway. After the ship, two more models load in the background (`src/art.js`): the asteroid for the walk at Stop 4
 (`public/models/asteroid.glb`, `loadSurfaceArt`), whose ground keeps to `groundHeight()` in `src/surface.js` wherever
 the student can stand, and the props (`public/models/props.glb`, `loadPropsArt`). The probe bay then shows the container
 a probe brings back in its carrier tray, the sample shelf fills with each stop's container after the stop (cartridge,

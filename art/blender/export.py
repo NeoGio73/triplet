@@ -30,7 +30,7 @@ REPO = os.path.abspath( os.path.join( HERE, '..', '..' ) )
 OUT = os.path.join( REPO, 'game', 'public', 'models' )
 LAYOUT = os.path.join( REPO, 'art', 'layout.json' )
 AO_DISTANCE = 0.6   # metres: how far a surface can be and still darken another in the baked AO
-SIMPLE_NODES = { 'BSDF_PRINCIPLED', 'OUTPUT_MATERIAL', 'TEX_IMAGE', 'NORMAL_MAP', 'UVMAP', 'TEX_COORD', 'MAPPING', 'SEPARATE_COLOR', 'SEPARATE_RGB' }
+SIMPLE_NODES = { 'BSDF_PRINCIPLED', 'OUTPUT_MATERIAL', 'TEX_IMAGE', 'NORMAL_MAP', 'UVMAP', 'TEX_COORD', 'MAPPING', 'SEPARATE_COLOR', 'SEPARATE_RGB', 'FRAME', 'REROUTE' }   # frames and reroutes only lay out a node tree
 
 
 def args():

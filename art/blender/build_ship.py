@@ -721,8 +721,15 @@ def mounts( B_of, layout ):
 	on a post over a console; a bezel round each clock, the reserve gauge and the airlock control."""
 	PLATE = 0.014
 	for s in layout[ 'signs' ]:
+		if s[ 'kind' ] == 'floor': continue   # paint on the floor: nothing to mount
 		B = B_of( room_at( layout, s[ 'pos' ] ) )
 		w, h, back = s[ 'w' ], s[ 'h' ], s[ 'back' ]
+		if s[ 'kind' ] == 'patch':
+			# the round mission patch: an aluminium disc behind it, back to the wall
+			n = NORMALS[ s[ 'face' ] ]
+			base = Vector( s[ 'pos' ] ) - n * back
+			B.cylinder( G( base.x, base.y, base.z ), ( n.x, - n.z, n.y ), w / 2 + 0.014, back - 0.002, 'frame_alu', 48 )
+			continue
 		depth = min( PLATE, back - 0.002 )
 		facing_box( B, s[ 'pos' ], s[ 'face' ], w, h, - 0.002 - depth, - 0.002, 'dark_frame', 0.003 )
 		if s.get( 'stem' ):
@@ -755,7 +762,16 @@ def markers( col, layout ):
 		return ob
 
 	for i, c in enumerate( layout[ 'clocks' ] ): plane( f'CLOCK_{ i }', c[ 'pos' ], c[ 'w' ], c[ 'h' ], c[ 'face' ] )
-	for i, s in enumerate( layout[ 'signs' ] ): plane( f'SIGN_{ i }_{ s[ "text" ].replace( " ", "_" ) }', s[ 'pos' ], s[ 'w' ], s[ 'h' ], s[ 'face' ] )
+	for i, s in enumerate( layout[ 'signs' ] ):
+		name = f'SIGN_{ i }_{ s[ "text" ].replace( " ", "_" ) }'
+		if s[ 'face' ].startswith( 'up' ):
+			# painted on the floor: a flat marker (the long side across the reader's way for 'up+z' and 'up-z')
+			x, y, z = s[ 'pos' ]; along_x = s[ 'face' ] in ( 'up+z', 'up-z' )
+			hw, hd = ( s[ 'w' ] / 2, s[ 'h' ] / 2 ) if along_x else ( s[ 'h' ] / 2, s[ 'w' ] / 2 )
+			me = bpy.data.meshes.new( name )
+			me.from_pydata( [ G( x - hw, y, z - hd ), G( x + hw, y, z - hd ), G( x + hw, y, z + hd ), G( x - hw, y, z + hd ) ], [], [ ( 0, 1, 2, 3 ) ] )
+			ob = bpy.data.objects.new( name, me ); ob.display_type = 'WIRE'; ob.hide_render = True; col.objects.link( ob )
+		else: plane( name, s[ 'pos' ], s[ 'w' ], s[ 'h' ], s[ 'face' ] )
 	for w in layout[ 'wallThings' ]: plane( f'WALL_{ w[ "id" ] }', w[ 'pos' ], w[ 'w' ], w[ 'h' ], w[ 'face' ] )
 	for t in layout[ 'terminals' ]:
 		e = bpy.data.objects.new( f'SCREEN_{ t[ "id" ] }', None ); e.empty_display_type = 'ARROWS'; e.empty_display_size = 0.3

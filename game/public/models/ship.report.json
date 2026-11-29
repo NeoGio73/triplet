@@ -2,31 +2,118 @@
  "rooms": {
   "bridge": {
    "objects": [
-    "bridge_static"
+    "bridge_static",
+    "bridge_binoculars_1_binoculars_column",
+    "bridge_binoculars_1_binoculars_left",
+    "bridge_binoculars_1_binoculars_right",
+    "bridge_binoculars_1_binoculars_strap",
+    "bridge_thermos_1_plastic_thermos",
+    "bridge_extinguisher_1_Fire Extinguisher"
    ],
-   "faces": 7476
+   "faces": 12935
   },
   "lab": {
    "objects": [
-    "lab_static"
+    "lab_static",
+    "lab_glassware_1_chemistry_set_beaker_large",
+    "lab_glassware_1_chemistry_set_beaker_med",
+    "lab_glassware_1_chemistry_set_beaker_small",
+    "lab_glassware_1_chemistry_set_bottle_clear_a",
+    "lab_glassware_1_chemistry_set_bottle_clear_b",
+    "lab_glassware_1_chemistry_set_bottle_clear_b_cork",
+    "lab_glassware_1_chemistry_set_bottle_clear_c",
+    "lab_glassware_1_chemistry_set_bottle_clear_c_lid",
+    "lab_glassware_1_chemistry_set_bottle_clear_d",
+    "lab_glassware_1_chemistry_set_bottle_clear_d_cork",
+    "lab_glassware_1_chemistry_set_bottle_clear_e",
+    "lab_glassware_1_chemistry_set_bottle_clear_e_dropper",
+    "lab_glassware_1_chemistry_set_bottle_clear_lid",
+    "lab_glassware_1_chemistry_set_bottle_content_a",
+    "lab_glassware_1_chemistry_set_bottle_content_b",
+    "lab_glassware_1_chemistry_set_bottle_content_c",
+    "lab_glassware_1_chemistry_set_bottle_content_d",
+    "lab_glassware_1_chemistry_set_bottle_content_e",
+    "lab_glassware_1_chemistry_set_bottle_content_f",
+    "lab_glassware_1_chemistry_set_bottle_dark_a",
+    "lab_glassware_1_chemistry_set_bottle_dark_a_lid",
+    "lab_glassware_1_chemistry_set_bottle_dark_b",
+    "lab_glassware_1_chemistry_set_bottle_dark_b_cork",
+    "lab_glassware_1_chemistry_set_bottle_dark_c",
+    "lab_glassware_1_chemistry_set_bottle_dark_c_lid",
+    "lab_glassware_1_chemistry_set_bottle_dark_d",
+    "lab_glassware_1_chemistry_set_bottle_dark_d_cork",
+    "lab_glassware_1_chemistry_set_bottle_dark_e",
+    "lab_glassware_1_chemistry_set_bottle_dark_e_dropper",
+    "lab_glassware_1_chemistry_set_bottle_label_a",
+    "lab_glassware_1_chemistry_set_bottle_label_b",
+    "lab_glassware_1_chemistry_set_bottle_label_c",
+    "lab_glassware_1_chemistry_set_bottle_label_d",
+    "lab_glassware_1_chemistry_set_bottle_label_e",
+    "lab_glassware_1_chemistry_set_bottle_label_f",
+    "lab_glassware_1_chemistry_set_bottle_label_g",
+    "lab_glassware_1_chemistry_set_bunsen_burner",
+    "lab_glassware_1_chemistry_set_clamp",
+    "lab_glassware_1_chemistry_set_clamp_stand",
+    "lab_glassware_1_chemistry_set_clamp_tool",
+    "lab_glassware_1_chemistry_set_test_tube_a",
+    "lab_glassware_1_chemistry_set_test_tube_b",
+    "lab_glassware_1_chemistry_set_test_tube_content_a",
+    "lab_glassware_1_chemistry_set_test_tube_content_b",
+    "lab_glassware_1_chemistry_set_test_tube_content_c",
+    "lab_glassware_1_chemistry_set_test_tube_content_d",
+    "lab_glassware_1_chemistry_set_test_tube_content_e",
+    "lab_glassware_1_chemistry_set_test_tube_content_f",
+    "lab_glassware_1_chemistry_set_test_tube_stand_a",
+    "lab_glassware_1_chemistry_set_test_tube_stand_b",
+    "lab_microscope_1_industrial_microscope",
+    "lab_microscope_1_industrial_microscope_cable",
+    "lab_clipboard_1_clipboard",
+    "lab_plant_1_potted_plant_04",
+    "lab_extinguisher_2_Fire Extinguisher",
+    "lab_cargo_bags_w",
+    "lab_cargo_bags_e"
    ],
-   "faces": 12460
+   "faces": 27484
   },
   "bay": {
    "objects": [
-    "bay_static"
+    "bay_static",
+    "bay_tub_1_plastic_container",
+    "bay_tub_2_plastic_container",
+    "bay_toolbox_1_metal_toolbox",
+    "bay_toolbox_1_metal_toolbox_handle",
+    "bay_toolbox_1_metal_toolbox_handle_latch_l",
+    "bay_toolbox_1_metal_toolbox_handle_latch_r",
+    "bay_toolbox_1_metal_toolbox_lid",
+    "bay_toolbox_1_metal_toolbox_tray",
+    "bay_tub_3_plastic_container",
+    "bay_toolbox_2_metal_toolbox",
+    "bay_toolbox_2_metal_toolbox_handle",
+    "bay_toolbox_2_metal_toolbox_handle_latch_l",
+    "bay_toolbox_2_metal_toolbox_handle_latch_r",
+    "bay_toolbox_2_metal_toolbox_lid",
+    "bay_toolbox_2_metal_toolbox_tray",
+    "bay_drill_1_Drill_01"
    ],
-   "faces": 10207
+   "faces": 24255
   },
   "airlock": {
    "objects": [
-    "airlock_static"
+    "airlock_static",
+    "airlock_first_aid_1_medical_box",
+    "airlock_first_aid_1_medical_box_handle",
+    "airlock_first_aid_1_medical_box_latch",
+    "airlock_first_aid_1_medical_box_latch_rings",
+    "airlock_first_aid_1_medical_box_lid",
+    "airlock_searchlight_1_portable_searchlight",
+    "airlock_extinguisher_3_Fire Extinguisher",
+    "airlock_eva_helmet"
    ],
-   "faces": 3218
+   "faces": 10568
   }
  },
  "warnings": [],
- "glb_bytes": 4516736,
- "ao_bytes": 1201366,
- "seconds": 302.6
+ "glb_bytes": 9844220,
+ "ao_bytes": 1095526,
+ "seconds": 274.3
 }

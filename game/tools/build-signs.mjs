@@ -35,6 +35,7 @@ const SAFETY_YELLOW = '#f4b400';
 // ---------------------------------------------------------------- pictograms: 24-unit line drawings
 
 const P = {
+	arrow: '<path d="M12 3 21 13h-5.5v8h-7v-8H3Z" fill="currentColor" stroke="none"/>',
 	helm: '<circle cx="12" cy="12" r="9"/><path d="M12 6.2 16.6 15.8 12 13.4 7.4 15.8Z" fill="currentColor"/>',
 	flask: '<path d="M9.3 3h5.4M10.4 3v6.3L5.2 18.3a1.8 1.8 0 0 0 1.6 2.7h10.4a1.8 1.8 0 0 0 1.6-2.7L13.6 9.3V3M7.4 15h9.2"/>',
 	probe: '<path d="M12 2.6 15.2 8.8v7.7H8.8V8.8Z"/><circle cx="12" cy="10.6" r="1.5"/><path d="M8.8 12.6 5.8 16v3l3-1.6M15.2 12.6l3 3.4v3l-3-1.6M10.4 19.4 12 22l1.6-2.6"/>',
@@ -108,6 +109,85 @@ const rivets = ( W, H, u ) => {
 
 };
 
+// paint worn by boots: a speckled mask over the whole marking
+const WEAR = `<svg width="0" height="0" style="position:absolute"><filter id="wear" x="0" y="0" width="1" height="1">
+	<feTurbulence type="fractalNoise" baseFrequency="0.045 0.03" numOctaves="4" seed="7" result="n"/>
+	<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.2" result="m"/>
+	<feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>`;
+
+/** Paint on the floor: an arrow, the module's number and name (to the next module); or a stencilled warning; or a
+ *  hazard frame with a warning inside. Read by someone walking toward the image's top. */
+function floorHTML( s, W, H, u, col ) {
+
+	// the decks are pale: dark paint for words, safety yellow for warnings
+	const paint = 'rgba(30,33,37,.9)', yellow = 'rgba(240,186,30,.95)';
+	if ( s.icon === 'arrow' ) {
+
+		return `${ WEAR }<div style="width:${ W }px;height:${ H }px;display:flex;align-items:center;gap:${ 7 * u }px;padding:0 ${ 8 * u }px;filter:url(#wear)">
+			${ icon( 'arrow', 74 * u, col ) }
+			<div style="flex:none;border-radius:${ 6 * u }px;padding:${ 6 * u }px ${ 8 * u }px;font-family:Disp;font-weight:700;font-size:${ 34 * u }px;line-height:1;color:#fff;background:${ col }">${ s.module }</div>
+			<div class="grow"><div class="title fit" style="font-family:Disp;font-weight:700;font-size:${ 44 * u }px;letter-spacing:.1em;color:${ paint }">${ s.text }</div></div>
+		</div>`;
+
+	}
+
+	if ( s.icon === 'hazard' ) {
+
+		const band = 11 * u;
+		return `${ WEAR }<div style="width:${ W }px;height:${ H }px;position:relative;filter:url(#wear)">
+			<div style="position:absolute;inset:0;border:${ band }px solid transparent;border-image:repeating-linear-gradient(-45deg, ${ yellow } 0 ${ 9 * u }px, rgba(20,20,20,.9) ${ 9 * u }px ${ 18 * u }px) ${ Math.round( band ) }"></div>
+			<div style="position:absolute;inset:${ band * 1.6 }px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${ 4 * u }px">
+				<div class="title" style="font-family:Disp;font-weight:700;font-size:${ 22 * u }px;letter-spacing:.14em;color:${ paint };margin-right:-.14em">${ s.text }</div>
+				<div class="title" style="font-family:Text;font-weight:600;font-size:${ 9 * u }px;letter-spacing:.3em;color:${ paint };margin-right:-.3em">${ s.sub }</div>
+			</div>
+		</div>`;
+
+	}
+
+	return `${ WEAR }<div style="width:${ W }px;height:${ H }px;display:flex;align-items:center;padding:0 ${ 8 * u }px;background:${ yellow };filter:url(#wear)">
+		<div class="grow"><div class="title fit" style="font-family:Disp;font-weight:700;font-size:${ 56 * u }px;letter-spacing:.14em;color:${ paint };text-align:center">${ s.text } · ${ s.sub }</div></div>
+	</div>`;
+
+}
+
+/** The mission patch: an embroidered crew patch, round, with the three bodies of the Trojan point (the star, the gas
+ *  giant and the asteroid at the triangle's corner, 60 degrees apart), the ship on its way, and the mission's name. */
+function patchHTML( s, W ) {
+
+	const stars = [ [ 64, 74 ], [ 140, 66 ], [ 88, 52 ], [ 118, 140 ], [ 70, 132 ], [ 136, 104 ], [ 58, 100 ], [ 110, 46 ], [ 150, 122 ], [ 84, 148 ] ]
+		.map( ( [ x, y ], i ) => `<circle cx="${ x }" cy="${ y }" r="${ i % 3 ? 0.9 : 1.4 }" fill="#e8eef8" opacity="${ i % 2 ? 0.7 : 1 }"/>` ).join( '' );
+	return `<svg width="${ W }" height="${ W }" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+		<defs>
+			<radialGradient id="field" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#1f3b63"/><stop offset="1" stop-color="#0a1322"/></radialGradient>
+			<radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#ffd25a"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>
+			<linearGradient id="giant" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c48a"/><stop offset=".3" stop-color="#c98b4f"/><stop offset=".5" stop-color="#f0d3a0"/><stop offset=".72" stop-color="#b8763f"/><stop offset="1" stop-color="#e3b77c"/></linearGradient>
+			<filter id="thread"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
+			<path id="top" d="M 33 100 A 67 67 0 0 1 167 100"/>
+			<path id="bottom" d="M 25 100 A 75 75 0 0 0 175 100"/>
+		</defs>
+		<g filter="url(#thread)">
+			<circle cx="100" cy="100" r="98" fill="#b8902e"/>
+			<circle cx="100" cy="100" r="94" fill="none" stroke="#3a2c0c" stroke-width="1.2" stroke-dasharray="1.6 1.4" opacity=".55"/>
+			<circle cx="100" cy="100" r="89" fill="#101a2b"/>
+			<circle cx="100" cy="100" r="62" fill="url(#field)" stroke="#d9b24a" stroke-width="2"/>
+			${ stars }
+			<path d="M 78 116 L 124 116 L 101 76 Z" fill="none" stroke="#8fc3ff" stroke-width="1" stroke-dasharray="2.2 2" opacity=".85"/>
+			<path d="M 86 116 A 8 8 0 0 0 82 109" fill="none" stroke="#8fc3ff" stroke-width=".9"/>
+			<circle cx="78" cy="116" r="15" fill="url(#sun)"/><circle cx="78" cy="116" r="6.5" fill="#fff3c4"/>
+			<circle cx="124" cy="116" r="9" fill="url(#giant)"/>
+			<ellipse cx="124" cy="116" rx="14" ry="3" fill="none" stroke="#e8d2a8" stroke-width=".9" opacity=".8"/>
+			<path d="M 98.5 74 l 3 -2.4 l 3.1 1.6 l .4 3.4 l -3 2.2 l -3.2 -1.2 Z" fill="#8d8a85"/>
+			<path d="M 52 146 C 66 132 82 104 99 88" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1 2.2" opacity=".8"/>
+			<path d="M 99 88 l 6 -5.5 l -2.2 7.6 l -1.6 -1.9 Z" fill="#ffffff"/>
+			<text font-family="Disp" font-weight="700" font-size="21" letter-spacing="5" fill="#f1e6c8" text-anchor="middle"><textPath href="#top" startOffset="50%">${ s.text }</textPath></text>
+			<text font-family="Text" font-weight="600" font-size="8.6" letter-spacing="2.2" fill="#e6c766" text-anchor="middle"><textPath href="#bottom" startOffset="50%">${ s.sub }</textPath></text>
+			<circle cx="27" cy="100" r="2.4" fill="#e6c766"/><circle cx="173" cy="100" r="2.4" fill="#e6c766"/>
+			<text x="100" y="140" font-family="Text" font-weight="600" font-size="6.5" letter-spacing="1.6" fill="#bcd2ee" text-anchor="middle">${ s.code }</text>
+		</g>
+	</svg>`;
+
+}
+
 /** The HTML for one placard. u is a hundredth of the sign's height, in pixels. */
 function placardHTML( s0, W, H ) {
 
@@ -116,6 +196,9 @@ function placardHTML( s0, W, H ) {
 
 	const u = H / 100, col = MODULE_COLOR[ s.module ] || '#6b7782';
 	const corners = [ [ 0, 0 ], [ 1, 0 ], [ 0, 1 ], [ 1, 1 ] ];
+
+	if ( s.kind === 'patch' ) return patchHTML( s, W );
+	if ( s.kind === 'floor' ) return floorHTML( s, W, H, u, col );
 
 	if ( s.kind === 'door' ) {
 
@@ -189,10 +272,12 @@ try {
 
 	for ( const [ key, s ] of specs ) {
 
-		const scale = Math.min( 1, MAX_W / ( s.w * PX_PER_M ) );
+		// paint on the floor is seen from above at a slant, and the large hazard frame is mostly empty: half the density
+		const scale = Math.min( 1, MAX_W / ( s.w * PX_PER_M ) ) * ( s.kind === 'floor' ? 0.5 : 1 );
 		const W = Math.round( s.w * PX_PER_M * scale ), H = Math.round( s.h * PX_PER_M * scale );
 		await page.setViewportSize( { width: W, height: H } );
-		await page.setContent( `<!doctype html><meta charset="utf-8"><style>${ CSS }</style><body>${ placardHTML( s, W, H ) }</body>` );
+		const clear = s.kind === 'patch' || s.kind === 'floor';   // round, or paint on the floor: the rest shows through
+		await page.setContent( `<!doctype html><html${ clear ? ' style="background:transparent"' : '' }><meta charset="utf-8"><style>${ CSS }</style><body${ clear ? ' style="background:transparent"' : '' }>${ placardHTML( s, W, H ) }</body></html>` );
 		await page.evaluate( () => document.fonts.ready );
 		// shrink any line that does not fit its box: take the lines out of the sizing, then measure each one's text
 		const overflow = await page.evaluate( () => {
@@ -210,10 +295,11 @@ try {
 				while ( range.getBoundingClientRect().width > room && guard -- ) { size *= 0.97; el.style.fontSize = size + 'px'; n ++; }
 
 			}
+			for ( const el of fits ) el.style.width = '';   // it fits now: back into the layout, centred or not as it was
 			return n;
 
 		} );
-		const png = await page.screenshot( { type: 'png', clip: { x: 0, y: 0, width: W, height: H } } );
+		const png = await page.screenshot( { type: 'png', clip: { x: 0, y: 0, width: W, height: H }, omitBackground: clear } );
 		const webp = await page.evaluate( async b64 => {
 
 			const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
@@ -240,7 +326,7 @@ try {
 
 		const w = 1400;
 		await page.setViewportSize( { width: w, height: 800 } );
-		await page.setContent( `<body style="margin:0;background:#c9ced3;padding:24px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;width:${ w }px;box-sizing:border-box">${ sheet.map( p => `<img src="data:image/png;base64,${ p.png }" style="width:${ Math.round( p.W * 0.62 ) }px;box-shadow:0 2px 8px rgba(0,0,0,.35)">` ).join( '' ) }</body>` );
+		await page.setContent( `<body style="margin:0;background:#8a9096;padding:24px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;width:${ w }px;box-sizing:border-box">${ sheet.map( p => `<img src="data:image/png;base64,${ p.png }" style="width:${ Math.round( p.W * ( p.file.startsWith( 'floor' ) ? 1.24 : 0.62 ) ) }px;background:#9ea4a9;box-shadow:0 2px 8px rgba(0,0,0,.35)">` ).join( '' ) }</body>` );
 		await page.screenshot( { path: process.argv[ at + 1 ], fullPage: true } );
 		console.log( 'contact sheet:', process.argv[ at + 1 ] );
 

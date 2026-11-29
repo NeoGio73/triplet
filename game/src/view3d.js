@@ -51,7 +51,22 @@ export async function createView3D( game, renderer, params ) {
 	const { pipeline, U, build } = createPipeline( renderer, scene, camera, S );
 	// the Blender ship, over the graybox, when there is one (build step 9; staged: the graybox is playable meanwhile)
 	let artRooms = [];
-	const artReady = loadShipArt( S, scene, { variant: 'full', params } ).then( rooms => { artRooms = rooms; for ( const m of S.statics ) if ( m.userData.matKey?.startsWith( 'art:' ) ) m.material = S.mats[ m.userData.matKey ][ S.variant || 'full' ]; return rooms; } );
+	// the Start button waits for the ship's model as well as the graphics check, showing how much of it has come, so
+	// nobody starts in the graybox and sees the ship appear round them; after a minute it lets them start anyway
+	const shipLoad = { done: false, frac: 0 };
+	let benchDone = false;
+	function startReady() {
+
+		const btn = $( 'btnStart' ), cont = $( 'btnContinue' );
+		if ( ! benchDone ) return;
+		if ( shipLoad.done ) { btn.disabled = false; cont.disabled = false; btn.textContent = 'Start'; return; }
+		btn.disabled = true; cont.disabled = true;
+		btn.textContent = `Loading the ship… ${ Math.round( 100 * shipLoad.frac ) }%`;
+
+	}
+
+	setTimeout( () => { shipLoad.done = true; startReady(); }, 60000 );
+	const artReady = loadShipArt( S, scene, { variant: 'full', params, onProgress: f => { shipLoad.frac = f; startReady(); } } ).then( rooms => { artRooms = rooms; for ( const m of S.statics ) if ( m.userData.matKey?.startsWith( 'art:' ) ) m.material = S.mats[ m.userData.matKey ][ S.variant || 'full' ]; shipLoad.done = true; startReady(); return rooms; } );
 	// the asteroid for the walk at Stop 4 comes in after the ship, in the background, on the tier in use by then
 	const surfaceReady = artReady.then( () => loadSurfaceArt( S, SF, { variant: S.variant || 'full', params } ) ).then( ok => { if ( ok ) for ( const m of S.statics ) if ( m.userData.matKey?.startsWith( 'art:asteroid' ) ) m.material = S.mats[ m.userData.matKey ][ S.variant || 'full' ]; return ok; } );
 	// and the props: the containers, the twin vial, the scoop
@@ -414,7 +429,7 @@ export async function createView3D( game, renderer, params ) {
 		}
 
 		$( 'status' ).textContent = ms === null ? `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (could not measure)` : `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ ( 1000 / ms ).toFixed( 0 ) } fps measured)`;
-		btn.disabled = false; cont.disabled = false; btn.textContent = 'Start';
+		benchDone = true; startReady();
 
 	}
 
@@ -717,7 +732,7 @@ export async function createView3D( game, renderer, params ) {
 	await setTier( startKey );
 	renderer.setAnimationLoop( frame );
 	if ( auto ) runBenchmark( true );
-	else { $( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start'; $( 'status' ).textContent = `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ params.get( 'tier' ) ? 'chosen in the URL' : 'chosen last time' })`; }
+	else { benchDone = true; startReady(); $( 'status' ).textContent = `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ params.get( 'tier' ) ? 'chosen in the URL' : 'chosen last time' })`; }
 
 	Object.assign( debug, { artReady, surfaceReady, propsReady, S, SF, sky, handCard, player, enterMode, leaveMode, fire, aim, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
 	// live values (Object.assign would copy a getter's value once, so these are defined as getters)
