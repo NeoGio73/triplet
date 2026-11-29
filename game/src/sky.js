@@ -15,7 +15,7 @@
 import * as THREE from 'three/webgpu';
 import {
 	Fn, uniform, vec2, vec3, vec4, float, mix, normalWorld, positionLocal, uv, length, smoothstep, saturate, max, dot, sin,
-	sqrt, log, clamp, texture, instancedBufferAttribute, mx_noise_float
+	sqrt, log, clamp, texture, instancedBufferAttribute, mx_noise_float, positionWorld, cameraPosition, normalize, pow
 } from 'three/tsl';
 import { makeStars, blackbodyRGB, BB_LOG_MIN, BB_LOG_MAX, WORLD_DIR as WD, STOP1, STOP2, STOP3, STOP4, STOP5, turn as turnArr } from './skygeo.js';
 
@@ -87,18 +87,36 @@ export function createSky( scene ) {
 	const toStar = uniform( new THREE.Vector3( - 0.6, 0.5, - 0.6 ).normalize() );
 	const plumeLevel = uniform( 1 );
 
-	// a self-lit sphere: albedo × (Lambert from the star + a little ambient), with an optional pattern and pale spots
-	function planetMat( { color, color2 = null, bands = 0, noise = 0, ambient = 0.02, spots = [], spotDeg = 9, spotColor = 0xeae6dc } ) {
+	// the baked worlds (art/blender/build_planets.py): each texture is wrapped round its sphere once it has loaded;
+	// until then, or if it cannot load, the sphere keeps the plain colours below
+	const PLANETS = import.meta.env.BASE_URL + 'textures/planets/';
+	const texLoader = new THREE.TextureLoader();
+	const planetTextures = {};
+	function planetTexture( name ) {
+
+		if ( planetTextures[ name ] ) return planetTextures[ name ];
+		const ready = uniform( 0 );
+		const tex = texLoader.load( `${ PLANETS }${ name }.webp`, () => { ready.value = 1; }, undefined, () => { ready.value = 0; } );
+		tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+		return ( planetTextures[ name ] = { tex, ready } );
+
+	}
+
+	// a self-lit sphere: albedo × (Lambert from the star + a little ambient), with an optional pattern and pale spots.
+	// map: one of the baked worlds. atmo: [r, g, b, strength], a rim of air lit on the day side (Earth's blue edge)
+	function planetMat( { color, color2 = null, bands = 0, noise = 0, ambient = 0.02, spots = [], spotDeg = 9, spotColor = 0xeae6dc, map = null, atmo = null } ) {
 
 		const m = new THREE.MeshBasicNodeMaterial();
 		const c1 = new THREE.Color( color ), c2 = new THREE.Color( color2 ?? color ), cs = new THREE.Color( spotColor );
 		const spotCos = Math.cos( spotDeg * Math.PI / 180 );
+		const baked = map ? planetTexture( map ) : null;
 		m.colorNode = Fn( () => {
 
 			let k = float( 0 );
 			if ( bands ) k = sin( positionLocal.y.mul( bands ) ).mul( 0.5 ).add( 0.5 );
 			if ( noise ) k = saturate( mx_noise_float( positionLocal.mul( noise ) ).mul( 1.6 ).add( 0.5 ) );
 			let albedo = mix( vec3( c1.r, c1.g, c1.b ), vec3( c2.r, c2.g, c2.b ), k );
+			if ( baked ) albedo = mix( albedo, texture( baked.tex, uv() ).rgb, baked.ready );
 			for ( const n of spots ) {
 
 				const s = smoothstep( spotCos - 0.004, spotCos + 0.004, dot( normalWorld, vec3( n[ 0 ], n[ 1 ], n[ 2 ] ) ) );
@@ -107,7 +125,17 @@ export function createSky( scene ) {
 			}
 
 			const lambert = max( dot( normalWorld, toStar ), 0 );
-			return vec4( albedo.mul( lambert.add( ambient ) ), 1 );
+			let col = albedo.mul( lambert.add( ambient ) );
+			if ( atmo ) {
+
+				const toEye = normalize( cameraPosition.sub( positionWorld ) );
+				const rim = pow( float( 1 ).sub( saturate( dot( normalWorld, toEye ) ) ), 3 );
+				const day = saturate( dot( normalWorld, toStar ).add( 0.25 ) );
+				col = col.add( vec3( atmo[ 0 ], atmo[ 1 ], atmo[ 2 ] ).mul( rim.mul( day ).mul( atmo[ 3 ] ) ) );
+
+			}
+
+			return vec4( col, 1 );
 
 		} )();
 		return m;
@@ -132,8 +160,8 @@ export function createSky( scene ) {
 
 			const g = new THREE.Group();
 			const earth = new THREE.Group(); // shrinks as the lever goes up
-			earth.add( at( sphere( 46, planetMat( { color: 0x1d4f8f, color2: 0x4f7a3a, noise: 0.06 } ) ), WORLD_DIR, 260 ) );
-			earth.add( at( sphere( 12, planetMat( { color: 0x8a8a86 } ) ), turn( WORLD_DIR, - 14, 6 ), 330 ) );
+			earth.add( at( sphere( 46, planetMat( { color: 0x1d4f8f, color2: 0x4f7a3a, noise: 0.06, map: 'earth', atmo: [ 0.3, 0.55, 1.0, 1.4 ] } ) ), WORLD_DIR, 260 ) );
+			earth.add( at( sphere( 12, planetMat( { color: 0x8a8a86, map: 'moon' } ) ), turn( WORLD_DIR, - 14, 6 ), 330 ) );
 			g.add( earth );
 			return { group: g, star: turn( WORLD_DIR, 80, 20 ), earth };
 
@@ -142,7 +170,7 @@ export function createSky( scene ) {
 
 			const g = new THREE.Group();
 			g.add( at( starMesh( STOP1.star.radius, 0xfff0d0 ), V( STOP1.star.dir ), STOP1.star.dist ) );
-			const planet = at( sphere( STOP1.planet.radius, planetMat( { color: 0x8c8172, color2: 0x6f665b, noise: 0.05, spots: STOP1.basins.map( b => b.normal ), spotDeg: STOP1.spotDeg } ) ), V( STOP1.planet.dir ), STOP1.planet.dist );
+			const planet = at( sphere( STOP1.planet.radius, planetMat( { color: 0x8c8172, color2: 0x6f665b, noise: 0.05, spots: STOP1.basins.map( b => b.normal ), spotDeg: STOP1.spotDeg, map: 'rocky', atmo: [ 0.6, 0.5, 0.4, 0.35 ] } ) ), V( STOP1.planet.dir ), STOP1.planet.dist );
 			g.add( planet );
 			return { group: g, star: V( STOP1.star.dir ), planet };
 
@@ -150,8 +178,8 @@ export function createSky( scene ) {
 		stop2: () => {
 
 			const g = new THREE.Group();
-			g.add( at( sphere( STOP2.giant.radius, planetMat( { color: 0xc9a77c, color2: 0x8f6b4a, bands: STOP2.giant.bands } ) ), V( STOP2.giant.dir ), STOP2.giant.dist ) );
-			const moon = at( sphere( STOP2.moon.radius, planetMat( { color: 0xe6edf0, ambient: 0.08 } ), 32 ), V( STOP2.moon.dir ), STOP2.moon.dist );
+			g.add( at( sphere( STOP2.giant.radius, planetMat( { color: 0xc9a77c, color2: 0x8f6b4a, bands: STOP2.giant.bands, map: 'giant', atmo: [ 0.9, 0.8, 0.6, 0.45 ] } ) ), V( STOP2.giant.dir ), STOP2.giant.dist ) );
+			const moon = at( sphere( STOP2.moon.radius, planetMat( { color: 0xe6edf0, ambient: 0.08, map: 'icymoon' } ), 32 ), V( STOP2.moon.dir ), STOP2.moon.dist );
 			g.add( moon );
 			// the plume: a pale fan of ice above the moon, as bright as the pass is strong (src/beats/stop2.js)
 			const pm = new THREE.SpriteNodeMaterial( { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } );
@@ -173,7 +201,7 @@ export function createSky( scene ) {
 		stop3: () => {
 
 			const g = new THREE.Group();
-			g.add( at( sphere( STOP3.planet.radius, planetMat( { color: 0x7d7366, color2: 0x6a6157, noise: 0.03, spots: STOP3.basins, spotDeg: STOP3.spotDeg } ), 96 ), V( STOP3.planet.dir ), STOP3.planet.dist ) );
+			g.add( at( sphere( STOP3.planet.radius, planetMat( { color: 0x7d7366, color2: 0x6a6157, noise: 0.03, spots: STOP3.basins, spotDeg: STOP3.spotDeg, map: 'rocky', atmo: [ 0.6, 0.5, 0.4, 0.35 ] } ), 96 ), V( STOP3.planet.dir ), STOP3.planet.dist ) );
 			return { group: g, star: V( STOP3.star ) };
 
 		},
@@ -182,7 +210,7 @@ export function createSky( scene ) {
 			const g = new THREE.Group();
 			g.add( at( starMesh( 4, 0xfff0d0 ), V( STOP4.star ), 820 ) );
 			g.add( at( starMesh( 1.6, 0xf3d6a8, 3 ), V( STOP4.giant ), 820 ) ); // a bright point, as far as the star
-			g.add( at( sphere( STOP4.asteroid.radius, planetMat( { color: 0x2b2826, color2: 0x47423d, noise: 0.25 } ), 48 ), V( STOP4.asteroid.dir ), STOP4.asteroid.dist ) );
+			g.add( at( sphere( STOP4.asteroid.radius, planetMat( { color: 0x2b2826, color2: 0x47423d, noise: 0.25, map: 'asteroid' } ), 48 ), V( STOP4.asteroid.dir ), STOP4.asteroid.dist ) );
 			return { group: g, star: V( STOP4.star ) };
 
 		},
@@ -221,7 +249,7 @@ export function createSky( scene ) {
 		return: () => {
 
 			const g = new THREE.Group();
-			g.add( at( sphere( 30, planetMat( { color: 0x1d4f8f, color2: 0x4f7a3a, noise: 0.06 } ) ), WORLD_DIR, 300 ) );
+			g.add( at( sphere( 30, planetMat( { color: 0x1d4f8f, color2: 0x4f7a3a, noise: 0.06, map: 'earth', atmo: [ 0.3, 0.55, 1.0, 1.4 ] } ) ), WORLD_DIR, 300 ) );
 			return { group: g, star: turn( WORLD_DIR, 75, 20 ) };
 
 		}

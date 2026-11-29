@@ -501,8 +501,9 @@ export function buildShip( scene ) {
 	sign( 'AIRLOCK', new THREE.Vector3( 3.71, 2.3, 3 ), '+x', { w: 0.9, h: 0.24 } );
 	S.spawns.airlock = { pos: new THREE.Vector3( 4.6, 1.65, 3 ), yaw: - Math.PI / 2 };
 
-	// fill light: the ship is lit, so the corners are never black
-	S.lights.hemi = new THREE.HemisphereLight( 0xdfe6f0, 0x3a3e42, 1.1 );
+	// fill light: the ship is lit, so the corners are never black. Its ground colour is the light bouncing up off the
+	// pale deck, so the ceilings, which face down, are not left grey
+	S.lights.hemi = new THREE.HemisphereLight( 0xdfe6f0, 0xa4abb2, 1.1 );
 	scene.add( S.lights.hemi );
 
 	// ---------------------------------------------------------------- starlight through the lab window, and the light shafts

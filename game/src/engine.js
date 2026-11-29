@@ -19,6 +19,7 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { ssr } from 'three/addons/tsl/display/SSRNode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+// bloom thresholds sit above the white walls' brightness (the art pass), so only lights, light strips and stars glow
 import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
 import { gaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
 import { LAYER_VOL } from './ship.js';
@@ -26,15 +27,15 @@ import { LAYER_VOL } from './ship.js';
 export const TIERS = {
 	ultra: {
 		label: 'Ultra', scale: 1.0, minScale: 0.8, maxDpr: 2, variant: 'full', shadow: 2048, volume: { steps: 16, res: 1.0 },
-		ao: 'ssgi', ssr: { quality: 0.6, res: 1.0 }, aa: 'traa', bloom: { strength: 0.6, radius: 0.5, threshold: 0.8, res: 1.0 }, stars: 1.0
+		ao: 'ssgi', ssr: { quality: 0.6, res: 1.0 }, aa: 'traa', bloom: { strength: 0.45, radius: 0.5, threshold: 1.6, res: 1.0 }, stars: 1.0
 	},
 	high: {
 		label: 'High', scale: 1.0, minScale: 0.8, maxDpr: 2, variant: 'full', shadow: 1024, volume: { steps: 10, res: 0.5 },
-		ao: 'gtao', ssr: { quality: 0.35, res: 0.5 }, aa: 'traa', bloom: { strength: 0.6, radius: 0.5, threshold: 0.8, res: 0.5 }, stars: 1.0
+		ao: 'gtao', ssr: { quality: 0.35, res: 0.5 }, aa: 'traa', bloom: { strength: 0.45, radius: 0.5, threshold: 1.6, res: 0.5 }, stars: 1.0
 	},
 	medium: {
 		label: 'Medium', scale: 0.85, minScale: 0.75, maxDpr: 1.25, variant: 'med', shadow: 512, volume: null,
-		ao: null, ssr: null, aa: 'fxaa', bloom: { strength: 0.55, radius: 0.45, threshold: 0.8, res: 0.5 }, stars: 0.5
+		ao: null, ssr: null, aa: 'fxaa', bloom: { strength: 0.4, radius: 0.45, threshold: 1.6, res: 0.5 }, stars: 0.5
 	},
 	low: {
 		label: 'Low', scale: 0.6, minScale: 0.5, maxDpr: 1, variant: 'low', shadow: 0, volume: null,

@@ -4,19 +4,19 @@
    "objects": [
     "bridge_static"
    ],
-   "faces": 6884
+   "faces": 6980
   },
   "lab": {
    "objects": [
     "lab_static"
    ],
-   "faces": 11890
+   "faces": 12050
   },
   "bay": {
    "objects": [
     "bay_static"
    ],
-   "faces": 9471
+   "faces": 9535
   },
   "airlock": {
    "objects": [
@@ -26,7 +26,7 @@
   }
  },
  "warnings": [],
- "glb_bytes": 4243996,
- "ao_bytes": 1113762,
- "seconds": 194.2
+ "glb_bytes": 4288292,
+ "ao_bytes": 1107640,
+ "seconds": 463.5
 }

@@ -76,6 +76,7 @@ PALETTE = {
 	'grille':      dict( color = ( 0.06, 0.07, 0.08 ), rough = 0.6, metal = 0.5 ),
 	'light_strip': dict( color = ( 0.92, 0.95, 1.0 ), rough = 0.5, metal = 0.0, emit = 2.2 ),
 	'light_panel': dict( color = ( 0.92, 0.95, 1.0 ), rough = 0.5, metal = 0.0, emit = 3.0 ),
+	'ceiling_light': dict( color = ( 0.92, 0.95, 1.0 ), rough = 0.5, metal = 0.0, emit = 1.6 ),
 	'indicator_green': dict( color = ( 0.2, 0.9, 0.4 ), rough = 0.4, metal = 0.0, emit = 3.0 ),
 	'indicator_amber': dict( color = ( 1.0, 0.6, 0.1 ), rough = 0.4, metal = 0.0, emit = 3.0 ),
 }
@@ -423,13 +424,24 @@ def floor_and_ceiling( B, room, lights, r ):
 		else:
 			x = ix0 + i * ( ix1 - ix0 ) / n
 			B.box( ( x - 0.06, iy0, h - 0.1 ), ( x + 0.06, iy1, h ), 'white_panel', 0.01 )
+	# the bays between the ribs: a white panel, and in each a recessed light panel, as in the references' ceilings
+	# (left out where one of the game's own light panels already is)
+	game_lights = [ ( L[ 'x' ], - L[ 'z' ], L[ 'size' ][ 0 ] / 2 + 0.15, L[ 'size' ][ 1 ] / 2 + 0.15 ) for L in lights ]
+	clash = lambda x0_, x1_, y0_, y1_: any( x0_ < gx + hw and x1_ > gx - hw and y0_ < gy + hd and y1_ > gy - hd for ( gx, gy, hw, hd ) in game_lights )
 	for i in range( n ):
 		if long_y:
 			a, b = iy0 + i * ( iy1 - iy0 ) / n + 0.07, iy0 + ( i + 1 ) * ( iy1 - iy0 ) / n - 0.07
-			B.box( ( ix0 + 0.02, a, h - 0.04 ), ( ix1 - 0.02, b, h ), 'white_soft', 0.008 )
+			B.box( ( ix0 + 0.02, a, h - 0.04 ), ( ix1 - 0.02, b, h ), 'white_panel', 0.008 )
+			cx_, half_w, half_l = ( ix0 + ix1 ) / 2, ( ix1 - ix0 ) * 0.2, ( b - a ) * 0.32
+			lx0, lx1, ly0, ly1 = cx_ - half_w, cx_ + half_w, ( a + b ) / 2 - half_l, ( a + b ) / 2 + half_l
 		else:
 			a, b = ix0 + i * ( ix1 - ix0 ) / n + 0.07, ix0 + ( i + 1 ) * ( ix1 - ix0 ) / n - 0.07
-			B.box( ( a, iy0 + 0.02, h - 0.04 ), ( b, iy1 - 0.02, h ), 'white_soft', 0.008 )
+			B.box( ( a, iy0 + 0.02, h - 0.04 ), ( b, iy1 - 0.02, h ), 'white_panel', 0.008 )
+			cy_, half_w, half_l = ( iy0 + iy1 ) / 2, ( iy1 - iy0 ) * 0.2, ( b - a ) * 0.32
+			lx0, lx1, ly0, ly1 = ( a + b ) / 2 - half_l, ( a + b ) / 2 + half_l, cy_ - half_w, cy_ + half_w
+		if not clash( lx0, lx1, ly0, ly1 ):
+			B.box( ( lx0 - 0.04, ly0 - 0.04, h - 0.05 ), ( lx1 + 0.04, ly1 + 0.04, h - 0.04 ), 'frame_alu', 0.004 )
+			B.box( ( lx0, ly0, h - 0.055 ), ( lx1, ly1, h - 0.05 ), 'ceiling_light' )
 	for L in lights:
 		cx, cy = L[ 'x' ], - L[ 'z' ]
 		w, d = L[ 'size' ]

@@ -17,6 +17,8 @@ pictures: they show the look, and nothing from them may go into the game.
 | `layout.json` | The ship as the game builds it: rooms, openings, windows, consoles, wall items, lights, furniture, spawn points. Written by `game/tools/dump-layout.mjs`. Do not edit it: change `game/src/ship.js` and run the tool again |
 | `blender/build_ship.py` | Builds the styled ship from `layout.json` into a new file, with every room's walls, floor, ceiling, windows, doors, consoles and furniture |
 | `blender/export.py` | Bakes and exports the (dressed) ship into `game/public/models/` |
+| `blender/build_planets.py` | Bakes the worlds seen through the windows (Earth, the Moon, the rocky planet, the gas giant, the icy moon, the asteroid) into `game/public/textures/planets/` |
+| `sources/` | Earth's coastlines (Natural Earth, public domain), with their source |
 | `ship_base.blend` | What `build_ship.py` makes. Not in git (`*.blend` is ignored): rebuild it with the script, or ask Claude for a copy |
 
 Both scripts are written for **Blender 5.2 LTS** and are tested with it (the `bpy` 5.2.0 module).
@@ -74,6 +76,19 @@ room):
 4. one `ship.glb`, y up. Plain materials (constant colours, image textures) go in as they are; glowing materials keep
    their glow. Lights, cameras and `GAME_MARKERS` stay out: the game lights the ship itself
 
+## The worlds through the windows
+
+`blender/build_planets.py` bakes each world from a procedural material on a sphere into an equirectangular WebP
+(longitude across, north at the top), 420 KB for all six. Earth's land comes from Natural Earth's coastlines; its colours,
+ice and clouds are procedural. The game wraps each texture round its sphere, lights it from the stop's star, and adds a
+rim of air to Earth (and a faint one to the rocky planet and the gas giant). The basins the student aims at are drawn by
+the game on top, at their exact places, so the textures carry none. Rebake after changing a material:
+
+```bash
+blender --background --python art/blender/build_planets.py           # all six
+blender --background --python art/blender/build_planets.py -- --only giant,moon
+```
+
 ## The contract with the game (`game/src/art.js`)
 
 | In the .glb | What the game does with it |
@@ -90,6 +105,5 @@ covers are hidden (`userData.art` in `game/src/ship.js` marks them).
 
 - The hull seen overhead during the walk at Stop 4, and the asteroid's surface and rocks (CC0 rocks from BlenderKit
   would suit it).
-- The planets through the windows, baked to textures (NASA imagery is public domain and can be used for Earth).
 - The small props: the cartridge, the powder cup, the canister, the NMR tube, the vials, the scoop, the beacon.
 - The recorded radio lines (Fish Audio), for which the author chooses the two voices.
