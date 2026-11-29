@@ -242,7 +242,7 @@ Until each stop is built, a card's front shows the words of `front_shows` in a d
 
 ## Controls
 
-- **Keyboard and mouse:** WASD or the arrow keys move, the mouse looks (pointer lock, or drag with the button held when an iframe blocks the lock), E uses, and Esc pauses.
+- **Keyboard and mouse:** WASD or the arrow keys move, the mouse looks (pointer lock, or drag with the button held when an iframe blocks the lock), E uses, and Esc pauses. The lock asks for raw mouse movement where the browser offers it (no operating-system acceleration), and a single movement reading far larger than the ones just before it, which Chrome sometimes reports and which used to make the view jump, is dropped.
 - **Touch:** the stick moves, a drag anywhere else looks, and the Use button uses. The controls appear on a touch screen, or the first time the screen is touched.
 - **At the throttle:** W and S, the arrow keys, or a drag up and down move the lever; E, Esc or Let go hands the controls back.
 - **At the window:** the mouse, a drag or the arrow keys aim; E, a click or the button (Take reading, Fire, Lock on) acts; Esc, Q or Leave the window steps back.

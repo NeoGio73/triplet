@@ -288,10 +288,25 @@ export async function createView3D( game, renderer, params ) {
 		player.pitch = THREE.MathUtils.clamp( player.pitch - dy * k, - 1.35, 1.35 );
 
 	};
+	// Chrome now and then reports, with the pointer locked, a movement of hundreds of pixels that never happened (most
+	// often on Windows, and on the first event after the lock), and the view jumps. One reading far larger than those
+	// just before it is dropped; a fast move is a run of large readings, and those pass from the second one on.
+	let recentMove = 0, lockedAt = 0;
+	function spike( dx, dy ) {
+
+		const m = Math.hypot( dx, dy );
+		if ( performance.now() - lockedAt < 80 || m > 600 ) return true;
+		const jump = m > 100 && m > 6 * recentMove + 40;
+		recentMove = jump ? 0.5 * recentMove + 0.5 * m : 0.8 * recentMove + 0.2 * m;
+		return jump;
+
+	}
+
 	document.addEventListener( 'mousemove', e => {
 
 		if ( ! game.active || touch.recentTouch ) return;
 		if ( ! locked && ! dragging ) return;
+		if ( locked && spike( e.movementX, e.movementY ) ) return;
 		if ( mode === 'throttle' ) moveLever( - e.movementY * 0.0015 );
 		else if ( mode === 'aim' ) { lookAim( e.movementX, e.movementY, 0.0008 ); aim.moved += Math.abs( e.movementX ) + Math.abs( e.movementY ); }
 		else look( e.movementX, e.movementY );
@@ -310,11 +325,34 @@ export async function createView3D( game, renderer, params ) {
 	// the browser can report it well after the key or the click that caused it.
 	const QUIET_MS = 1500;
 	let quietUntil = 0;
-	function lock() { if ( touch.recentTouch ) return; try { const p = canvas.requestPointerLock(); p?.catch?.( () => {} ); } catch ( e ) { /* blocked: drag to look */ } }
+	// raw mouse movement where the browser offers it (no pointer acceleration, so a quick move turns as far as a slow
+	// one); the plain lock otherwise. A browser that refuses raw movement says so a moment later, by when a console may
+	// have opened: the plain lock is asked for only if the student is still walking about.
+	let rawMouse = true;
+	function lock() {
+
+		if ( touch.recentTouch ) return;
+		const plain = () => { try { canvas.requestPointerLock()?.catch?.( () => {} ); } catch ( e ) { /* blocked: drag to look */ } };
+		if ( ! rawMouse ) { plain(); return; }
+		try {
+
+			const p = canvas.requestPointerLock( { unadjustedMovement: true } );
+			p?.catch?.( e => {
+
+				if ( e?.name !== 'NotSupportedError' ) return;   // blocked (an iframe, say): drag to look
+				rawMouse = false;
+				if ( playing && ! mode && ! panelOpen() && ! game.G.busy && performance.now() > quietUntil && document.pointerLockElement !== canvas ) plain();
+
+			} );
+
+		} catch ( e ) { rawMouse = false; plain(); }
+
+	}
 	function unlockQuiet() { quietUntil = performance.now() + QUIET_MS; if ( document.pointerLockElement ) document.exitPointerLock(); }
 	document.addEventListener( 'pointerlockchange', () => {
 
 		locked = document.pointerLockElement === canvas;
+		if ( locked ) { lockedAt = performance.now(); recentMove = 0; }
 		const quiet = performance.now() < quietUntil || performance.now() - modeLeftAt < QUIET_MS;
 		if ( ! locked && playing && ! quiet && ! panelOpen() && ! game.G.busy ) { if ( mode ) leaveMode(); else game.showPause(); }
 
