@@ -22,8 +22,24 @@ const NORMAL = { '+z': new THREE.Vector3( 0, 0, 1 ), '-z': new THREE.Vector3( 0,
 export function buildShip( scene ) {
 
 	const S = {
-		statics: [], mats: {}, walkable: [], blockers: [], interact: [], spawns: {}, rooms: {}, lights: {}, roomLights: [], windows: {}
+		statics: [], mats: {}, walkable: [], blockers: [], interact: [], spawns: {}, rooms: {}, lights: {}, roomLights: [], windows: {},
+		// the layout as plain data, for the Blender scripts in ../art (game/tools/dump-layout.mjs writes it out)
+		layout: { rooms: [], windows: [], terminals: [], wallThings: [], clocks: [], signs: [], lights: [], props: [], spawns: {} }
 	};
+	// Graybox pieces the Blender ship replaces (src/art.js hides them when it loads): 'shell' for rooms, window frames
+	// and light panels, 'console' for console bodies, 'prop' for furniture. Screens, clocks, signs, the board, the
+	// cards, the lever and the reticle have no tag: the game keeps drawing them over the art.
+	let artTag = null, artProp = null;
+	const v3 = v => [ + v.x.toFixed( 4 ), + v.y.toFixed( 4 ), + v.z.toFixed( 4 ) ];
+	/** Build a piece of furniture the art will model, recording its boxes under `name`. */
+	function prop( name, build ) {
+
+		artProp = { name, boxes: [] }; artTag = 'prop';
+		build();
+		S.layout.props.push( artProp );
+		artProp = null; artTag = null;
+
+	}
 	const { mats, statics } = S;
 
 	// ---------------------------------------------------------------- materials (three variants per surface, swapped by tier)
@@ -83,6 +99,7 @@ export function buildShip( scene ) {
 		const mesh = new THREE.Mesh( geo, mats[ key ].full );
 		mesh.castShadow = cast; mesh.receiveShadow = receive;
 		mesh.userData.matKey = key;
+		if ( artTag ) mesh.userData.art = artTag;
 		parent.add( mesh ); statics.push( mesh );
 		return mesh;
 
@@ -107,6 +124,7 @@ export function buildShip( scene ) {
 		}
 
 		geo.translate( cx, cy, cz );
+		if ( artProp ) artProp.boxes.push( { min, max, key } );
 		const mesh = addMesh( geo, key, { cast } );
 		if ( block ) S.blockers.push( { x0: min[ 0 ], x1: max[ 0 ], z0: min[ 2 ], z1: max[ 2 ] } );
 		return mesh;
@@ -128,7 +146,11 @@ export function buildShip( scene ) {
 
 		const key = 'sign:' + text + '|' + sub + '|' + w + 'x' + h;
 		if ( ! signCache[ key ] ) { pbr( key, { map: signTexture( text, sub, w, h ), roughness: 0.7 } ); signCache[ key ] = true; }
-		return plane( w, h, key, pos, face );
+		S.layout.signs.push( { text, pos: v3( pos ), face, w, h } );
+		const tag = artTag; artTag = null; // a sign is the game's, even on a piece of furniture
+		const m = plane( w, h, key, pos, face );
+		artTag = tag;
+		return m;
 
 	}
 
@@ -138,6 +160,8 @@ export function buildShip( scene ) {
 
 	function room( name, x0, x1, zN, zS, h, openings = [] ) {
 
+		S.layout.rooms.push( { name, x0, x1, zN, zS, h, openings: openings.map( o => ( { side: o.side, at: o.at, w: o.w, y0: o.y0 ?? 0, y1: o.y1 ?? 2.2 } ) ) } );
+		artTag = 'shell';
 		box( [ x0, - 0.2, zN ], [ x1, 0, zS ], 'floor', { cast: false } );
 		box( [ x0, h, zN ], [ x1, h + 0.2, zS ], 'ceil', { cast: false } );
 		const t = WALL_T;
@@ -166,6 +190,7 @@ export function buildShip( scene ) {
 
 		}
 
+		artTag = null;
 		S.walkable.push( { x0, x1, z0: zN, z1: zS, name } );
 		S.rooms[ name ] = { x0, x1, zN, zS, h };
 
@@ -192,6 +217,8 @@ export function buildShip( scene ) {
 
 		};
 
+		S.layout.windows.push( { name, center: v3( c ), w, y0, y1, face } );
+		artTag = 'shell';
 		const fr = 0.07;
 		for ( const [ a, b, ya, yb ] of [ [ - w / 2 - fr, w / 2 + fr, y0 - fr, y0 ], [ - w / 2 - fr, w / 2 + fr, y1, y1 + fr ], [ - w / 2 - fr, - w / 2, y0, y1 ], [ w / 2, w / 2 + fr, y0, y1 ] ] ) {
 
@@ -202,6 +229,7 @@ export function buildShip( scene ) {
 
 		const [ mn, mx ] = pts( - w / 2, w / 2, y0 - 0.06, y0, 0, 0.28 ); // the sill ledge
 		box( mn, mx, 'metal', { cast: false } );
+		artTag = null;
 		S.windows[ name ] = { center: c.clone().setY( ( y0 + y1 ) / 2 ), inward: n.clone(), w, h: y1 - y0 };
 
 	}
@@ -212,8 +240,9 @@ export function buildShip( scene ) {
 		const def = consoleById( id );
 		const g = new THREE.Group();
 		const add = ( geo, key, p, rx = 0 ) => { const m = new THREE.Mesh( geo, mats[ key ].full ); m.userData.matKey = key; m.castShadow = true; m.receiveShadow = true; statics.push( m ); m.position.copy( p ); m.rotation.x = rx; g.add( m ); return m; };
-		add( new THREE.BoxGeometry( 0.7, 1.0, 0.45 ), 'metal', new THREE.Vector3( 0, 0.5, 0 ) );
-		add( new THREE.BoxGeometry( 0.66, 0.44, 0.06 ), 'dark', new THREE.Vector3( 0, 1.2, 0.02 ), - 0.4 );
+		S.layout.terminals.push( { id, pos: v3( pos ), face, screen: { y: 1.2, tilt: - 0.4, w: 0.56, h: 0.36, out: 0.055 } } );
+		add( new THREE.BoxGeometry( 0.7, 1.0, 0.45 ), 'metal', new THREE.Vector3( 0, 0.5, 0 ) ).userData.art = 'console';
+		add( new THREE.BoxGeometry( 0.66, 0.44, 0.06 ), 'dark', new THREE.Vector3( 0, 1.2, 0.02 ), - 0.4 ).userData.art = 'console';
 		const screen = add( new THREE.PlaneGeometry( 0.56, 0.36 ), 'screenIdle', new THREE.Vector3( 0, 1.2, 0.055 ), - 0.4 );
 		screen.castShadow = false;
 		g.position.copy( pos );
@@ -235,6 +264,7 @@ export function buildShip( scene ) {
 
 		const def = consoleById( id );
 		const mesh = plane( w, h, key, pos, face );
+		S.layout.wallThings.push( { id, pos: v3( pos ), w, h, face } );
 		const it = { id, kind: 'wall', pos: pos.clone(), label: def.label, normal: NORMAL[ face ].clone(), mesh };
 		S.interact.push( it );
 		if ( label ) sign( def.label.toUpperCase(), pos.clone().add( new THREE.Vector3( 0, h / 2 + 0.2, 0 ) ), face, { w: Math.min( 1.6, w ), h: 0.22 } );
@@ -257,7 +287,10 @@ export function buildShip( scene ) {
 	// a ceiling light panel and its light
 	function ceilingLight( name, x, z, h, intensity = 9, size = [ 1.2, 0.5 ] ) {
 
+		S.layout.lights.push( { name, x, z, h, size, intensity } );
+		artTag = 'shell';
 		box( [ x - size[ 0 ] / 2, h - 0.03, z - size[ 1 ] / 2 ], [ x + size[ 0 ] / 2, h, z + size[ 1 ] / 2 ], 'lightPanel', { cast: false } );
+		artTag = null;
 		return point( name, 0xe8efff, intensity, new THREE.Vector3( x, h - 0.25, z ), { distance: 12 } );
 
 	}
@@ -273,6 +306,7 @@ export function buildShip( scene ) {
 	function wallClock( pos, face ) {
 
 		const m = plane( 1.6, 0.625, 'clocks', pos, face );
+		S.layout.clocks.push( { pos: v3( pos ), face, w: 1.6, h: 0.625 } );
 		S.clockMeshes.push( m );
 		return m;
 
@@ -294,7 +328,7 @@ export function buildShip( scene ) {
 	passage( 'ns', 0, - 11, 1.6 );
 	ceilingLight( 'bridgeLight', 0, - 13.5, 2.8, 12 );
 	// the throttle pedestal, just behind the window
-	box( [ - 0.35, 0, - 14.6 ], [ 0.35, 0.95, - 14.0 ], 'metal', { block: true } );
+	prop( 'throttle_pedestal', () => box( [ - 0.35, 0, - 14.6 ], [ 0.35, 0.95, - 14.0 ], 'metal', { block: true } ) );
 	// the lever turns about its foot: pulled back toward the student at rest, pushed toward the bow at 0.90 c
 	const leverPivot = new THREE.Group();
 	leverPivot.position.set( 0, 0.95, - 14.32 );
@@ -334,11 +368,15 @@ export function buildShip( scene ) {
 	terminal( 'gun', new THREE.Vector3( - 2.6, 0, - 1.45 ), '-z' );
 	terminal( 'beacon', new THREE.Vector3( 2.6, 0, - 1.45 ), '-z' );
 	// the lab bench in the middle, where samples are set down
-	box( [ - 0.9, 0, - 7.0 ], [ 0.9, 0.88, - 5.4 ], 'metal', { block: true } );
-	box( [ - 0.95, 0.88, - 7.05 ], [ 0.95, 0.92, - 5.35 ], 'bench' );
+	prop( 'bench', () => {
+
+		box( [ - 0.9, 0, - 7.0 ], [ 0.9, 0.88, - 5.4 ], 'metal', { block: true } );
+		box( [ - 0.95, 0.88, - 7.05 ], [ 0.95, 0.92, - 5.35 ], 'bench' );
+
+	} );
 	S.benchTop = new THREE.Vector3( 0, 0.92, - 6.2 );
 	// the evidence board, with the mission question across the top
-	box( [ 4.42, 0.86, - 7.95 ], [ 4.5, 2.24, - 5.05 ], 'cork', { cast: false } );
+	prop( 'board_frame', () => box( [ 4.42, 0.86, - 7.95 ], [ 4.5, 2.24, - 5.05 ], 'cork', { cast: false } ) );
 	const board = wallThing( 'board', 'board', BOARD.w, BOARD.h, new THREE.Vector3( BOARD.x, BOARD.y, BOARD.z ), '-x', { label: false } );
 	S.boardMesh = board.mesh;
 
@@ -383,9 +421,13 @@ export function buildShip( scene ) {
 	S.boardOutline.visible = false;
 	scene.add( S.boardOutline );
 	// the sample shelf beside it; the ship's twin vial is on it from the start (handoff section 6)
-	box( [ 4.05, 0, - 4.75 ], [ 4.5, 0.06, - 3.45 ], 'metal', { block: true } );
-	for ( const y of [ 0.85, 1.3, 1.75 ] ) box( [ 4.05, y - 0.03, - 4.75 ], [ 4.5, y, - 3.45 ], 'metal' );
-	for ( const z of [ - 4.75, - 3.48 ] ) box( [ 4.05, 0, z ], [ 4.5, 1.8, z + 0.03 ], 'metal' );
+	prop( 'shelf', () => {
+
+		box( [ 4.05, 0, - 4.75 ], [ 4.5, 0.06, - 3.45 ], 'metal', { block: true } );
+		for ( const y of [ 0.85, 1.3, 1.75 ] ) box( [ 4.05, y - 0.03, - 4.75 ], [ 4.5, y, - 3.45 ], 'metal' );
+		for ( const z of [ - 4.75, - 3.48 ] ) box( [ 4.05, 0, z ], [ 4.5, 1.8, z + 0.03 ], 'metal' );
+
+	} );
 	const vial = addMesh( new THREE.CylinderGeometry( 0.025, 0.025, 0.11, 16 ), 'glassVial' );
 	vial.position.set( 4.25, 1.355, - 4.3 );
 	const cap = addMesh( new THREE.CylinderGeometry( 0.028, 0.028, 0.03, 16 ), 'dark' );
@@ -402,10 +444,14 @@ export function buildShip( scene ) {
 	room( 'bay', - 3.5, 3.5, - 1, 6, 3.2, [ { side: 'n', at: 0, w: 1.6 }, { side: 'e', at: 3, w: 1.4 } ] );
 	passage( 'ns', 0, - 1, 1.6 );
 	ceilingLight( 'bayLight', 0, 2.6, 3.2, 14, [ 1.6, 0.6 ] );
-	for ( const [ x, name ] of [ [ - 2.0, 'PLUME PROBE' ], [ 0.0, 'DROP PROBE' ], [ 2.0, 'BEACON' ] ] ) {
+	for ( const [ x, name, key ] of [ [ - 2.0, 'PLUME PROBE', 'cradle_plume' ], [ 0.0, 'DROP PROBE', 'cradle_drop' ], [ 2.0, 'BEACON', 'cradle_beacon' ] ] ) {
 
-		box( [ x - 0.7, 0, 5.2 ], [ x + 0.7, 1.4, 6 ], 'dark', { block: true } );
-		box( [ x - 0.6, 1.4, 5.3 ], [ x + 0.6, 1.46, 5.9 ], 'hazard', { cast: false } );
+		prop( key, () => {
+
+			box( [ x - 0.7, 0, 5.2 ], [ x + 0.7, 1.4, 6 ], 'dark', { block: true } );
+			box( [ x - 0.6, 1.4, 5.3 ], [ x + 0.6, 1.46, 5.9 ], 'hazard', { cast: false } );
+
+		} );
 		sign( name, new THREE.Vector3( x, 1.7, 5.99 ), '-z', { w: 1.2, h: 0.22 } );
 
 	}
@@ -437,7 +483,7 @@ export function buildShip( scene ) {
 		}
 
 	};
-	box( [ - 0.5, 0, 3.1 ], [ 0.5, 0.05, 4.1 ], 'hazard', { cast: false } );
+	prop( 'drop_mark', () => box( [ - 0.5, 0, 3.1 ], [ 0.5, 0.05, 4.1 ], 'hazard', { cast: false } ) );
 	wallClock( new THREE.Vector3( - 3.49, 2.2, 3.6 ), '+x' );
 	sign( 'PROBE BAY', new THREE.Vector3( 0, 2.6, - 0.79 ), '+z', { w: 1.2, h: 0.26 } );
 	S.spawns.bay = { pos: new THREE.Vector3( 0, 1.65, 1.0 ), yaw: Math.PI };
@@ -446,7 +492,7 @@ export function buildShip( scene ) {
 	room( 'airlock', 3.5, 6.5, 1, 5, 2.6, [ { side: 'w', at: 3, w: 1.4 } ] );
 	passage( 'ew', 3, 3.5, 1.4 );
 	ceilingLight( 'airlockLight', 5, 3, 2.6, 8, [ 0.8, 0.5 ] );
-	box( [ 6.28, 0, 2.2 ], [ 6.5, 2.2, 3.8 ], 'hazard' ); // the outer hatch, closed
+	prop( 'outer_hatch', () => box( [ 6.28, 0, 2.2 ], [ 6.5, 2.2, 3.8 ], 'hazard' ) ); // the outer hatch, closed
 	sign( 'OUTER HATCH', new THREE.Vector3( 6.27, 2.36, 3 ), '-x', { w: 1.2, h: 0.22 } );
 	const ac = wallThing( 'airlock', 'screenIdle', 0.4, 0.3, new THREE.Vector3( 6.27, 1.4, 1.65 ), '-x', { label: false } );
 	ac.mesh.userData.matKey = 'screenIdle';
@@ -503,6 +549,9 @@ export function buildShip( scene ) {
 	};
 
 	// ---------------------------------------------------------------- tier variants
+
+	for ( const [ k, sp ] of Object.entries( S.spawns ) ) S.layout.spawns[ k ] = { pos: v3( sp.pos ), yaw: sp.yaw };
+	S.layout.interact = S.interact.map( it => ( { id: it.id, kind: it.kind, pos: v3( it.pos ), normal: it.normal ? v3( it.normal ) : null } ) );
 
 	S.applyVariant = variant => {
 

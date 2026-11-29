@@ -11,6 +11,7 @@ import { createTouch } from './touch.js';
 import { $, panelOpen } from './ui.js';
 import { STOP1, STOP2, STOP3, STOP5, WORLD_DIR } from './skygeo.js';
 import { buildSurface } from './surface.js';
+import { loadShipArt } from './art.js';
 import { throttleReadout } from './beats/departure.js';
 import { FEEDBACK, K } from './data.js';
 
@@ -48,6 +49,9 @@ export async function createView3D( game, renderer, params ) {
 	let outside = false;
 
 	const { pipeline, U, build } = createPipeline( renderer, scene, camera, S );
+	// the Blender ship, over the graybox, when there is one (build step 9; staged: the graybox is playable meanwhile)
+	let artRooms = [];
+	const artReady = loadShipArt( S, scene, { variant: 'full', params } ).then( rooms => { artRooms = rooms; for ( const m of S.statics ) if ( m.userData.matKey?.startsWith( 'art:' ) ) m.material = S.mats[ m.userData.matKey ][ S.variant || 'full' ]; return rooms; } );
 
 	// the card in the student's hand, between finishing a stop and pinning its card (lower right of the view)
 	scene.add( camera );
@@ -709,9 +713,9 @@ export async function createView3D( game, renderer, params ) {
 	if ( auto ) runBenchmark( true );
 	else { $( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start'; $( 'status' ).textContent = `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ params.get( 'tier' ) ? 'chosen in the URL' : 'chosen last time' })`; }
 
-	Object.assign( debug, { S, SF, sky, handCard, player, enterMode, leaveMode, fire, aim, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
+	Object.assign( debug, { artReady, S, SF, sky, handCard, player, enterMode, leaveMode, fire, aim, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
 	// live values (Object.assign would copy a getter's value once, so these are defined as getters)
-	Object.defineProperties( debug, { tier: { get: () => tierKey }, auto: { get: () => auto }, target: { get: () => target }, mode: { get: () => mode } } );
+	Object.defineProperties( debug, { art: { get: () => artRooms }, tier: { get: () => tierKey }, auto: { get: () => auto }, target: { get: () => target }, mode: { get: () => mode } } );
 	view.debug = debug;
 	return view;
 

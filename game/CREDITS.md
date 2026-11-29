@@ -15,11 +15,13 @@ Every third-party model, texture, sound, font or piece of code in the game is li
 
 ## Assets
 
-The game so far has no model, texture, image, sound or font files.
+The ship's model and its baked lighting are the only model and image files so far, and both are original to this project.
 
 | Kind | What is used | Source | License |
 | --- | --- | --- | --- |
 | Models | The ship's rooms, consoles, bench, shelf, board, probe bays and hatch | Built from three.js boxes and planes in `src/ship.js` | Original to this project |
+| Models | The styled ship (`public/models/ship.glb`): rack-panel walls, handrails, floors, ceilings, window and door frames, consoles, bench, shelf, board frame, probe cradles and probes, the outer hatch | Built for this project in Blender by `../art/blender/build_ship.py` from the game's own layout | Original to this project |
+| Textures | Baked ambient occlusion, one per room (`public/models/ao/*.webp`) | Rendered for this project in Blender (Cycles) from the model above by `../art/blender/export.py`; greyscale only | Original to this project |
 | Worlds | Earth, the Moon, the planets, the gas giant, the asteroid and the stars | Plain spheres and points in `src/sky.js` | Original to this project |
 | Textures | Wall panels, deck plates, hazard stripes, signs, the clocks, the reserve gauge, the board | Drawn in code in `src/ship.js` | Original to this project |
 | Sounds | Ship hum, vents, footsteps, chime, switch, engine rumble, radio filter | Synthesized with the Web Audio API in `src/audio.js` and `src/voice.js` | Original to this project |
