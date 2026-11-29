@@ -151,7 +151,7 @@ try {
 		// the drop probe and the cup
 		await page.evaluate( () => window.__game.game.use( 'probes' ) );
 		await page.click( '#panel [data-act="drop"]' ); await sleep( 300 );
-		ok( 'the drop probe goes down', ( await st( page ) ).dropSent && ( await text( page, '#toast' ) ) === F.stop3.drop.sent );
+		ok( 'the drop probe goes down', ( await st( page ) ).dropSent && ( await logOf( page ) ).some( e => e.text === 'Sent the drop probe to the basin' ) );
 		await page.evaluate( () => window.__game.game.use( 'gcms' ) );
 		ok( 'the GC-MS waits for the cup', ( await text( page, '#panelBody' ) ) === F.stop3.objective.carry );
 		await page.keyboard.press( 'Escape' );
