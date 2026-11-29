@@ -8,6 +8,7 @@ A browser game for Organic Chemistry 2 (CHM 2211, Daytona State College). The st
 
 - `HANDOFF.md`: the full build brief, with every task, answer and accepted range.
 - `game/`: the game itself. Every beat is played, from the throttle at Departure to the verdict and the completion code, in 3D and in Flat mode for devices without 3D, with touch controls. Each student flies their own numbers from a seed. It is in the last step of the handoff's build order, the art pass: the ship is modelled in Blender (a bright, ISS-like interior with baked lighting), the signs are spacecraft placards, the worlds seen through the windows are baked textures, the asteroid for the walk at Stop 4 and the props are modelled, the ship is dressed with CC0 models from BlenderKit, and mission control's radio lines are recorded (Fish Audio). See `game/README.md`.
+- `game/public/prelab/`: the pre-flight briefing, a review page to read before playing, dressed as the ship: the chemistry behind each stop with an interactive explorer for each, and an ungraded self-check. It is online at https://neogio73.github.io/triplet/prelab/, and the title screen links to it.
 - `art/`: the Blender scripts that build, dress, bake and export the ship, the asteroid, the props and the worlds. See `art/README.md`.
 - `data/`: spectra as number tables, atomic lines, links, constants, the script and cards, the consoles' feedback (`feedback.json`), and the expected numbers for four test seeds.
 - `docs/script.md`: the radio script, mission cards and evidence cards, written out for reading.

@@ -52,6 +52,7 @@ This runs every check but the links, each of which can also be run on its own:
 | `npm run test:step5` | Build step 5 in headless Chromium (160 checks): Stops 3, 4 and 5 played by hand in 3D at seed 0 with the mistakes of handoff 7.2, and in Flat mode at seeds 42 and 2211 with this student's numbers and the hands-on actions left to finish by themselves |
 | `npm run test:step6` | Build step 6 in headless Chromium (36 checks): the Return in 3D at seed 0 with wrong vials, the verdict "life" and the wrong cards, the log, B1 and B2, the code checked against Daughter's code function and kept after a reload; and in Flat mode at seed 42 |
 | `npm run test:playthrough` | Build step 8, the checks of handoff section 13 (26 checks): whole missions from the title to the code in Flat mode, at seeds 0, 1 and 42 with every answer from `../data/seed_vectors.json`, at seed 2211 with a reload and Continue at the start of every beat, and at seed 0 with every answer wrong, the reserve at 0 and every impactor missed. Also every caption, and no controller |
+| `npm run test:prelab` | The pre-flight briefing (`public/prelab/`) in headless Chromium (99 checks) on a desktop, a 375 px phone and with reduced motion: every explorer driven to a known answer, every citation numbered and pointing to a source, the self-check answered, both "Board the ship" buttons and the title screen's link, nothing wider than the screen, no file fetched but the page, and no errors |
 | `npm run test:links` | Every link in `../data/nasa_links.json` still opens. It needs the open internet, so it is not part of `npm test`. JPL's site refuses automated requests, so its six links are listed to open in a browser. Last run 2026-11-29: all 19 work (13 by the script, the six JPL pages by hand) |
 
 The two browser checks start their own dev server and drive Chromium through Playwright (`test/lib.mjs`). `test/shell.mjs` checks, among other things:
@@ -77,6 +78,23 @@ The two browser checks start their own dev server and drive Chromium through Pla
 - the Flat twins
 
 Headless Chromium has no WebGPU, so the High and Ultra tiers still need a check in a real browser, as Daughter's did.
+
+## The pre-flight briefing (`public/prelab/`)
+
+`public/prelab/index.html` is a page to read before playing, built like Daughter's pre-game review (`daughter/prelab/` in `NeoGio73/CHM1025`) but dressed as the ship: the mission patch, a hazard stripe, section headers drawn as the consoles' placards (module colour, pictogram and equipment code), explorers drawn as the game's console panels, and "On the ship" notes as yellow floor markings. It is one self-contained file: system fonts, no images, no scripts from elsewhere.
+
+It opens with a recorded message from the flight director and the route, then has one section for each stop, each with an explorer:
+
+- **Stop 1, infrared spectroscopy** (Chapters 12, 19, 20, 21): the IR band table, and an explorer that draws each family's spectrum from the textbook's band positions, then shows an unknown to name, saying why each wrong family is ruled out.
+- **Stop 2, mass spectrometry** (Chapters 12, 15, 21, 24): the molecular ion, the nitrogen rule, the base peak, α cleavage and the McLafferty rearrangement, and a bond cutter for hexane, pentan-2-one and *N*-ethylpropylamine that marks where each ion lands.
+- **Stop 3, alkanes and carboxylic acids** (Chapters 12 and 20): 14*n* + 2, the Henderson–Hasselbalch equation with an explorer, and counting carbons when CO₂ leaves.
+- **Stop 4, NMR, sugars and mirror images** (Chapters 13 and 25; 23 and 26 as an overview): chemical shift, area and the *n* + 1 rule with a splitting explorer (neighbours, *J* and field strength), anomers and mutarotation, and a polarimeter to turn until the field goes dark, with a racemic sample.
+- **Stop 5, a spectrum that moved** (Chapter 12): every band multiplied by one factor, with an explorer to move a spectrum or find the factor.
+- **The trip home, two vials and two clocks** (Chapter 22 as an overview): keto–enol tautomerism, racemization through the flat enol, and the enantiomeric excess in two vials aged on two clocks.
+
+Then "Before you launch" (mistakes and the reserve, points, each student's own numbers, keys, the physics on the consoles, what the game needs) and 15 ungraded self-check questions. Every fact is cited to a section of the course textbook (McMurry, *Organic Chemistry*, OpenStax) or to NASA; the citations number themselves in the order they appear. All 24 OpenStax links opened on 2026-11-29, and the six NASA and JPL pages are among the game's own links (`npm run test:links`). The page gives the method for each stop, not its answers.
+
+On GitHub Pages it is at https://neogio73.github.io/triplet/prelab/, and its "Board the ship" buttons go to `../`, the game. The title screen links to it (`#prelabLink` in `index.html`, `prelab/index.html` in a new tab, so the game stays open; the file name is spelled out because the dev server would answer `prelab/` with the game).
 
 ## Departure (handoff section 8)
 

@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test/seed.mjs && node test/shell.mjs && node test/step2.mjs && node test/step3.mjs && node test/step4.mjs && node test/step5.mjs && node test/step6.mjs && node test/playthrough.mjs",
+    "test": "node test/seed.mjs && node test/shell.mjs && node test/step2.mjs && node test/step3.mjs && node test/step4.mjs && node test/step5.mjs && node test/step6.mjs && node test/playthrough.mjs && node test/prelab.mjs",
     "test:seed": "node test/seed.mjs",
     "test:shell": "node test/shell.mjs",
     "test:step2": "node test/step2.mjs",
@@ -15,6 +15,7 @@
     "test:step5": "node test/step5.mjs",
     "test:step6": "node test/step6.mjs",
     "test:playthrough": "node test/playthrough.mjs",
+    "test:prelab": "node test/prelab.mjs",
     "test:links": "node test/links.mjs"
   },
   "license": "UNLICENSED",
