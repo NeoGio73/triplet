@@ -121,7 +121,9 @@ try {
 		ok( 'a shot on a pale basin hits', s.hit && s.shots === 3 );
 		ok( 'the hit is a bright flash', await page.evaluate( () => window.__game.view.debug.sky.lastFlash?.strength ) === 1 );
 		ok( 'the objective moves on to the lines', ( await text( page, '#objective' ) ) === F.stop3.objective.lines );
-		await page.keyboard.press( 'Escape' ); await sleep( 300 );
+		// the window lets go by itself once the reading it was needed for is in (an Esc now would pause the game)
+		await page.waitForFunction( () => window.__game.view.debug.mode === null, null, { timeout: 8000 } );
+		ok( 'after the hit the window steps back by itself', true );
 
 		// the lines
 		await page.evaluate( () => window.__game.game.use( 'vis' ) ); await sleep( 300 );
