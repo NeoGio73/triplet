@@ -14,15 +14,17 @@ pictures: they show the look, and nothing from them may go into the game.
 
 | File | What it is |
 | --- | --- |
-| `layout.json` | The ship as the game builds it: rooms, openings, windows, consoles, wall items, lights, furniture, spawn points. Written by `game/tools/dump-layout.mjs`. Do not edit it: change `game/src/ship.js` and run the tool again |
+| `layout.json` | The ship as the game builds it: rooms, openings, windows, consoles, wall items, lights, furniture, spawn points, and the walk at Stop 4 (its path, its craters and samples of its ground). Written by `game/tools/dump-layout.mjs`. Do not edit it: change `game/src/ship.js` and run the tool again |
 | `blender/build_ship.py` | Builds the styled ship from `layout.json` into a new file, with every room's walls, floor, ceiling, windows, doors, consoles and furniture |
 | `blender/export.py` | Bakes and exports the (dressed) ship into `game/public/models/` |
+| `blender/build_asteroid.py` | Builds, bakes and exports the asteroid for the walk at Stop 4: the regolith ground, boulders and pebbles, the ship overhead and the tether's anchor, into `game/public/models/asteroid.glb` |
+| `blender/build_props.py` | Builds and exports the small things the student handles: the collector cartridge, the powder cup, the grain canister, the tube rack, the twin vial, the scoop and the probe bay's carrier tray, into `game/public/models/props.glb` |
 | `blender/build_planets.py` | Bakes the worlds seen through the windows (Earth, the Moon, the rocky planet, the gas giant, the icy moon, the asteroid) into `game/public/textures/planets/` |
 | `sources/` | Earth's coastlines (Natural Earth, public domain), with their source |
 | `fonts/` | The Inter subset the sign placards are lettered in (SIL Open Font License, in `fonts/OFL.txt`). Used by `game/tools/build-signs.mjs` only; it never ships with the game |
 | `ship_base.blend` | What `build_ship.py` makes. Not in git (`*.blend` is ignored): rebuild it with the script, or ask Claude for a copy |
 
-Both scripts are written for **Blender 5.2 LTS** and are tested with it (the `bpy` 5.2.0 module).
+All the scripts are written for **Blender 5.2 LTS** and are tested with it (the `bpy` 5.2.0 module).
 
 ## The workflow
 
@@ -120,8 +122,35 @@ blender --background --python art/blender/build_planets.py -- --only giant,moon
 When the model loads, the graybox walls, floors, ceilings, window frames, console bodies and furniture in the rooms it
 covers are hidden (`userData.art` in `game/src/ship.js` marks them).
 
-## Still to come
+## The walk at Stop 4
 
-- The hull seen overhead during the walk at Stop 4, and the asteroid's surface and rocks (CC0 rocks from BlenderKit
-  would suit it).
-- The small props: the cartridge, the powder cup, the canister, the NMR tube, the vials, the scoop, the beacon.
+`blender/build_asteroid.py` makes the Trojan asteroid in one run (about four minutes on a CPU; `-- --draft` for a quick
+look, `-- --render <dir>` for preview stills):
+
+```bash
+blender --background --python art/blender/build_asteroid.py
+```
+
+- **The ground** follows the game's own ground (`groundHeight()` in `game/src/surface.js`) wherever the student can
+  stand: the lit path, 3.2 m either side of it, and the circle round the tether's anchor. The script checks its copy of
+  that function against samples the game writes into `layout.json`, and stops if they differ. Away from the path it adds
+  small craters, rubble, rolling ground and far ridges, and the asteroid's curve.
+- **One material**, regolith, for the ground and every rock: a tileable colour and normal texture of dark grains,
+  pebbles and pale flecks (baked here and packed into the .glb), times a colour
+  per vertex that carries the large-scale tone and the baked ambient occlusion.
+- **Rocks:** boulders kept off the path, two in three within 16 m of it, and pebbles along it, each set joined into one
+  mesh so the game draws them in one go.
+- **The ship overhead** and **the anchor** where the tether meets the ground. The tether itself, the path's marker
+  stakes, the survey posts at the stations and the falling scoop are the game's.
+
+To dress it with CC0 rocks from BlenderKit, keep them more than 3.5 m from the path's centre line (the game does not
+block the student on the asteroid, so anything on the path would be walked through), and export with the same command
+as the script's `export()`.
+
+## The props
+
+`blender/build_props.py` makes the small things at their real sizes, each standing on its base at the origin and named
+as the game looks for it (`cartridge`, `powder_cup`, `canister`, `tube_rack`, `vial`, `scoop`, `carrier`). The game
+puts the container a probe brings back in its carrier tray on the probe bay's drop mark, sets each container on the
+sample shelf after its stop (the handoff's section 6), stands the twin vial on the shelf from the start, and drops the
+scoop in the drop test. Replace a prop by keeping its name, its base at the origin and roughly its size.

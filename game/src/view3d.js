@@ -11,7 +11,7 @@ import { createTouch } from './touch.js';
 import { $, panelOpen } from './ui.js';
 import { STOP1, STOP2, STOP3, STOP5, WORLD_DIR } from './skygeo.js';
 import { buildSurface } from './surface.js';
-import { loadShipArt } from './art.js';
+import { loadShipArt, loadSurfaceArt, loadPropsArt } from './art.js';
 import { throttleReadout } from './beats/departure.js';
 import { FEEDBACK, K } from './data.js';
 
@@ -52,6 +52,10 @@ export async function createView3D( game, renderer, params ) {
 	// the Blender ship, over the graybox, when there is one (build step 9; staged: the graybox is playable meanwhile)
 	let artRooms = [];
 	const artReady = loadShipArt( S, scene, { variant: 'full', params } ).then( rooms => { artRooms = rooms; for ( const m of S.statics ) if ( m.userData.matKey?.startsWith( 'art:' ) ) m.material = S.mats[ m.userData.matKey ][ S.variant || 'full' ]; return rooms; } );
+	// the asteroid for the walk at Stop 4 comes in after the ship, in the background, on the tier in use by then
+	const surfaceReady = artReady.then( () => loadSurfaceArt( S, SF, { variant: S.variant || 'full', params } ) ).then( ok => { if ( ok ) for ( const m of S.statics ) if ( m.userData.matKey?.startsWith( 'art:asteroid' ) ) m.material = S.mats[ m.userData.matKey ][ S.variant || 'full' ]; return ok; } );
+	// and the props: the containers, the twin vial, the scoop
+	const propsReady = artReady.then( () => loadPropsArt( S, SF, { variant: S.variant || 'full', params } ) ).then( ok => { for ( const m of S.statics ) if ( m.userData.matKey?.startsWith( 'art:props' ) ) m.material = S.mats[ m.userData.matKey ][ S.variant || 'full' ]; return ok; } );
 
 	// the card in the student's hand, between finishing a stop and pinning its card (lower right of the view)
 	scene.add( camera );
@@ -74,6 +78,7 @@ export async function createView3D( game, renderer, params ) {
 		renderScale = T.scale;
 		S.applyVariant( T.variant );
 		S.setShadows( T.shadow );
+		SF.sun.castShadow = T.shadow > 0;
 		S.volume.visible = !! T.volume;
 		sky.setStarDensity( T.stars );
 		applySize();
@@ -630,6 +635,7 @@ export async function createView3D( game, renderer, params ) {
 			if ( w ) S.setStarlight( w.star );
 			S.lights.bridgeLight.intensity = S.lights.bridgeLight.userData.base * ( key === 'departure' ? 0.35 : 1 ); // lights low at departure
 			spawnAt( spawn );
+			S.beat = key; S.setShelf( key );
 
 		},
 		// the throttle and the sky at speed (Departure), and the window as the instrument (Stop 1)
@@ -713,7 +719,7 @@ export async function createView3D( game, renderer, params ) {
 	if ( auto ) runBenchmark( true );
 	else { $( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start'; $( 'status' ).textContent = `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ params.get( 'tier' ) ? 'chosen in the URL' : 'chosen last time' })`; }
 
-	Object.assign( debug, { artReady, S, SF, sky, handCard, player, enterMode, leaveMode, fire, aim, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
+	Object.assign( debug, { artReady, surfaceReady, propsReady, S, SF, sky, handCard, player, enterMode, leaveMode, fire, aim, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
 	// live values (Object.assign would copy a getter's value once, so these are defined as getters)
 	Object.defineProperties( debug, { art: { get: () => artRooms }, tier: { get: () => tierKey }, auto: { get: () => auto }, target: { get: () => target }, mode: { get: () => mode } } );
 	view.debug = debug;

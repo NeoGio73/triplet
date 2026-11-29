@@ -1,6 +1,6 @@
 # Triplet: the game
 
-Build steps 1 to 8 of `HANDOFF.md` section 14, and most of step 9: the Blender ship with its signs, the worlds through the windows, and the recorded radio lines. Still to come in step 9: the author's dressing of the ship, the asteroid's surface and the ship's hull for the walk at Stop 4, and the small props (`../art/README.md`).
+Build steps 1 to 8 of `HANDOFF.md` section 14, and most of step 9: the Blender ship with its signs, the worlds through the windows, and the recorded radio lines. Also in: the asteroid for the walk at Stop 4 and the props (the containers, the twin vial, the scoop), each filling the shelf after its stop. Still to come in step 9: the author's dressing of the ship with CC0 assets (`../art/README.md`).
 
 - **Step 1:** the shell from Daughter boots with the quality tiers, a graybox ship, the two clocks from Miller's Planet Lab, and saving at the start of every stop. There is no controller code.
 - **Step 2:** the seed function, which gives each student their own numbers from the name typed on the title screen, the reserve, the mission log and the evidence board.
@@ -198,6 +198,13 @@ every device and no font ships. `src/ship.js` records what each sign says (`sign
 `PLACARD` tables) and swaps the image in when it loads; a plain canvas stands in until then, or if an image is missing.
 Over each doorway a module plate names where the door leads. After changing a sign:
 `node tools/dump-layout.mjs && node tools/build-signs.mjs`.
+
+After the ship, two more models load in the background (`src/art.js`): the asteroid for the walk at Stop 4
+(`public/models/asteroid.glb`, `loadSurfaceArt`), whose ground keeps to `groundHeight()` in `src/surface.js` wherever
+the student can stand, and the props (`public/models/props.glb`, `loadPropsArt`). The probe bay then shows the container
+a probe brings back in its carrier tray, the sample shelf fills with each stop's container after the stop (cartridge,
+powder cup, canister, tubes) beside the twin vial, and the drop test drops the real scoop. Without either file the
+graybox ones stay.
 
 ## The radio voices
 
