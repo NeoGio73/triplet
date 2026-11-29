@@ -15,7 +15,7 @@ Every third-party model, texture, sound, font or piece of code in the game is li
 
 ## Assets
 
-Every model and image file in the game is original to this project. The lettering on the signs is Inter, rendered into the images; no font file ships.
+Every model and image file in the game is original to this project. The lettering on the signs is Inter, rendered into the images; no font file ships. The radio voices are AI speech made with Fish Audio, credited below.
 
 | Kind | What is used | Source | License |
 | --- | --- | --- | --- |
@@ -28,4 +28,6 @@ Every model and image file in the game is original to this project. The letterin
 | Textures | Wall panels, deck plates, hazard stripes, the signs' plain stand-ins, the clocks, the reserve gauge, the board | Drawn in code in `src/ship.js` | Original to this project |
 | Textures | The signs (`public/textures/signs/*.webp`): placards with their pictograms | Rendered for this project by `tools/build-signs.mjs`; the pictograms are drawn there | Original to this project. The lettering is Inter (The Inter Project Authors, https://github.com/rsms/inter), SIL Open Font License 1.1; the subset used to render the placards is in `../art/fonts/` with its license, and is not part of the game |
 | Sounds | Ship hum, vents, footsteps, chime, switch, engine rumble, radio filter | Synthesized with the Web Audio API in `src/audio.js` and `src/voice.js` | Original to this project |
+| Voice | The flight director's seven radio lines, A1 to A7 (`public/audio/radio/A*.mp3`) | AI-generated speech: Fish Audio text-to-speech API, model `s2.1-pro` (paid), "Wise Professor", a voice the author trained on Fish Audio (id 99ae0fc334dd4331bd7ec75b6f6f2b30); generated 2026-11-29 on the author's account by `tools/record-radio.mjs`. The radio sound is added in the game (`src/voice.js`) | The author's own voice model, used under Fish Audio's terms (https://fish.audio/terms/) |
+| Voice | Mission control on the return: line B1, once for each of the 41 leg lengths (`B1-100.mp3` to `B1-140.mp3`), and line B2 | AI-generated speech: Fish Audio text-to-speech API, model `s2.1-pro` (paid), voice "Exceptionally Deep Bass Narrator" by K. V. Hagen, a Fish Audio licensed voice (id f09bb6b7e2404b39849082708a3d0b75); generated 2026-11-29 on the author's account by `tools/record-radio.mjs` | Used under Fish Audio's terms for paid use (https://fish.audio/terms/) |
 | Fonts | The interface uses the player's system fonts; none is downloaded or shipped. Inter appears only as lettering inside the sign images | | Not redistributed |

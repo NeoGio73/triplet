@@ -1,0 +1,737 @@
+{
+ "A1.mp3": {
+  "voice": "99ae0fc334dd4331bd7ec75b6f6f2b30",
+  "text": "Triplet, Mission Control. You are go for departure. One question goes with you. Is that system's organic chemistry the work of life, or of chemistry alone? Bring us a verdict.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "A2.mp3": {
+  "voice": "99ae0fc334dd4331bd7ec75b6f6f2b30",
+  "text": "Triplet, Mission Control. This is our last live call. From here a reply takes years each way, so every decision is yours. Check each instrument before you trust it. Good flight.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "A3.mp3": {
+  "voice": "99ae0fc334dd4331bd7ec75b6f6f2b30",
+  "text": "Triplet, Mission Control. If you are hearing this, you have arrived, and this message is older than your whole flight felt to you. We cannot advise you in time. Decide, and then tell us what you decided.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "A4.mp3": {
+  "voice": "99ae0fc334dd4331bd7ec75b6f6f2b30",
+  "text": "Briefing for the gas giant, recorded before launch. If one of its moons has a plume, fly the probe through it, as Cassini did at Enceladus. There, the plume is strongest when the moon is farthest from its planet. Expect the same here, and work out the orbit before you book the pass.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "A5.mp3": {
+  "voice": "99ae0fc334dd4331bd7ec75b6f6f2b30",
+  "text": "Briefing for the dry lake beds, recorded before launch. You carry two impactors. A flash tells you which elements are in the ground. It cannot tell you which molecules. For those, send the drop probe and heat what it drills, as Curiosity does on Mars.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "A6.mp3": {
+  "voice": "99ae0fc334dd4331bd7ec75b6f6f2b30",
+  "text": "Briefing for the Trojan asteroid, recorded before launch. This is your one walk outside. Collect the grains by hand and bring them back to the lab. Before you read the sample in the polarimeter, read the reference tube, so you know the instrument is honest.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "A7.mp3": {
+  "voice": "99ae0fc334dd4331bd7ec75b6f6f2b30",
+  "text": "Briefing for the dark companion, recorded before launch. It gives off no light, so find it by what it does to the stars behind it. Do not go close. Drop the beacon and read what it sends. Its film is polystyrene, so you know what its spectrum should be.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-100.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 9.7 years. Ours says 22.2. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-101.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 9.8 years. Ours says 22.4. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-102.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 9.9 years. Ours says 22.7. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-103.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.0 years. Ours says 22.9. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-104.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.1 years. Ours says 23.1. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-105.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.2 years. Ours says 23.3. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-106.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.3 years. Ours says 23.6. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-107.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.4 years. Ours says 23.8. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-108.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.5 years. Ours says 24.0. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-109.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.6 years. Ours says 24.2. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-110.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.7 years. Ours says 24.4. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-111.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.8 years. Ours says 24.7. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-112.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.8 years. Ours says 24.9. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-113.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 10.9 years. Ours says 25.1. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-114.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.0 years. Ours says 25.3. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-115.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.1 years. Ours says 25.6. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-116.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.2 years. Ours says 25.8. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-117.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.3 years. Ours says 26.0. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-118.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.4 years. Ours says 26.2. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-119.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.5 years. Ours says 26.4. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-120.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.6 years. Ours says 26.7. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-121.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.7 years. Ours says 26.9. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-122.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.8 years. Ours says 27.1. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-123.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.9 years. Ours says 27.3. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-124.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.0 years. Ours says 27.6. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-125.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.1 years. Ours says 27.8. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-126.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.2 years. Ours says 28.0. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-127.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.3 years. Ours says 28.2. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-128.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.4 years. Ours says 28.4. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-129.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.5 years. Ours says 28.7. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-130.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.6 years. Ours says 28.9. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-131.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.7 years. Ours says 29.1. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-132.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.8 years. Ours says 29.3. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-133.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 12.9 years. Ours says 29.6. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-134.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 13.0 years. Ours says 29.8. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-135.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 13.1 years. Ours says 30.0. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-136.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 13.2 years. Ours says 30.2. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-137.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 13.3 years. Ours says 30.4. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-138.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 13.4 years. Ours says 30.7. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-139.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 13.5 years. Ours says 30.9. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B1-140.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 13.6 years. Ours says 31.1. Welcome home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ },
+ "B2.mp3": {
+  "voice": "f09bb6b7e2404b39849082708a3d0b75",
+  "text": "Triplet, Mission Control. Your verdict and your evidence are in the log. Your completion code is on the screen. Thank you for bringing the samples home.",
+  "settings": {
+   "model": "s2.1-pro",
+   "format": "mp3",
+   "mp3_bitrate": 64,
+   "normalize": true,
+   "latency": "normal",
+   "prosody": {
+    "speed": 0.95,
+    "volume": 0
+   }
+  }
+ }
+}

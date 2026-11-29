@@ -125,4 +125,3 @@ covers are hidden (`userData.art` in `game/src/ship.js` marks them).
 - The hull seen overhead during the walk at Stop 4, and the asteroid's surface and rocks (CC0 rocks from BlenderKit
   would suit it).
 - The small props: the cartridge, the powder cup, the canister, the NMR tube, the vials, the scoop, the beacon.
-- The recorded radio lines (Fish Audio), for which the author chooses the two voices.

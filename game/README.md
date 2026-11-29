@@ -1,6 +1,6 @@
 # Triplet: the game
 
-Build steps 1 to 8 of `HANDOFF.md` section 14. Step 9, the Blender art and the Fish Audio recordings, needs the author.
+Build steps 1 to 8 of `HANDOFF.md` section 14, and most of step 9: the Blender ship with its signs, the worlds through the windows, and the recorded radio lines. Still to come in step 9: the author's dressing of the ship, the asteroid's surface and the ship's hull for the walk at Stop 4, and the small props (`../art/README.md`).
 
 - **Step 1:** the shell from Daughter boots with the quality tiers, a graybox ship, the two clocks from Miller's Planet Lab, and saving at the start of every stop. There is no controller code.
 - **Step 2:** the seed function, which gives each student their own numbers from the name typed on the title screen, the reserve, the mission log and the evidence board.
@@ -199,6 +199,18 @@ every device and no font ships. `src/ship.js` records what each sign says (`sign
 Over each doorway a module plate names where the door leads. After changing a sign:
 `node tools/dump-layout.mjs && node tools/build-signs.mjs`.
 
+## The radio voices
+
+Mission control's nine lines (`../data/script.json`, "radio") are AI speech from Fish Audio, model `s2.1-pro`, MP3 at
+64 kbps, made by `tools/record-radio.mjs` into `public/audio/radio/`. The flight director (A1 to A7) is the author's
+trained voice "Wise Professor"; mission control on the return (B1, B2) is a different, deeper and older voice, the
+licensed "Exceptionally Deep Bass Narrator". B1 says this student's two clocks, which depend only on the leg, so it is
+recorded once for each of the 41 leg lengths (`B1-100.mp3` to `B1-140.mp3`); a student downloads only their own. The
+game adds the radio sound as it plays them (`src/voice.js`), and any line without a clip is a caption only.
+
+After rewording a line, run the tool again: `public/audio/radio/radio.json` keeps the words of every clip, so only the
+changed lines are recorded again (`--dry` lists them first and spends nothing). It reads the key from `FISH_API_KEY`.
+
 ## Each student's mission (handoff 7.3)
 
 The title screen turns the name or ID into a seed (FNV-1a), and shows it as it is typed. With no name, the student flies seed 0, the storyboard run. `src/mission.js` turns the seed into every displayed number and accepted range. It is a line-for-line port of `tools/mission_values.py`, and `npm run test:seed` holds the two to the last digit. Card text and radio lines fill their `{section.name|d}` placeholders from it exactly as `tools/render_script.py` does. Line B1 has its own clip for each leg length: `public/audio/radio/B1-<leg in tenths of a light-year>.mp3`, for example `B1-120.mp3` at 12.0 light-years.
@@ -252,6 +264,7 @@ Both clocks hang on a wall in every room and also sit in the corner of the scree
 | `src/art.js` | Loads the Blender ship over the graybox, with its baked AO on Medium and Low, and `BLOCK_` boxes as walls |
 | `tools/dump-layout.mjs` | Writes the ship's layout to `../art/layout.json` for the Blender scripts |
 | `tools/build-signs.mjs` | Renders every sign in `../art/layout.json` as a placard into `public/textures/signs/` (`--sheet <file.png>` for a contact sheet) |
+| `tools/record-radio.mjs` | Records mission control's radio lines with Fish Audio into `public/audio/radio/` (only new or reworded lines; `--dry`, `--only A1,B2`, `--force`) |
 | `src/code.js`, `src/config.js` | The completion code (Daughter's, unchanged), and its prefix and secret, registered in the private checker |
 | `src/surface.js` | The asteroid's surface for the walk at Stop 4: the ground, the path, the posts, the falling scoop |
 | `src/lagrange.js` | The Lagrange sandbox: the restricted three-body problem, integrated live |
