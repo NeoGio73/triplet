@@ -179,4 +179,6 @@ These are not data. They live in `data/constants.json`.
 
 Trip of 12.0 light-years at 0.90 c; closing speed 0.0116 c; frost at 150 K; moon orbit 250,000 km around a giant of 6.0 × 10²⁶ kg; orbital speed 3.4 km/s; flash peak 725 nm; lake pH 8.0 and acid pKₐ 4.8; black hole of 10 solar masses; enantiomeric-excess half-life 4.00 yr; polarimeter reading 0.00°.
 
+Added while building the game: the probe camera's grain count, 340 grains on a clean pass and 24 on a thin one (Stop 2).
+
 Added by the play addendum: asteroid radius 50 km and density 1,000 kg/m³; walking speed 1.5 m/s; ship's orbit at 10,000 rₛ; strobe at 550 nm every 5.00 ms; replay 100 times slower; reserve of 6 units; the per-student ranges above; a noise floor of 10% of the tallest peak after a thin-plume pass; three GC peaks of similar size at Stop 3.

@@ -152,3 +152,61 @@ export function visChart( host, opts ) {
 	};
 
 }
+
+/**
+ * A mass spectrum as sticks, from [[m/z, percent of the tallest], ...] (Dragonfly Field Lab's MS chart): the tallest
+ * peaks are labelled, and the hover readout gives the m/z and height of the nearest peak.
+ * opts.noiseFloor (percent): a thin-plume pass. Every peak under it is lost, and a ragged floor of noise up to it is
+ * drawn instead, so what is lost cannot be read (handoff 7.2).
+ */
+export function msChart( host, { peaks, label = 'Mass spectrum', noiseFloor = 0, seed = 1, hi = null } ) {
+
+	const shown = noiseFloor ? peaks.filter( p => p[ 1 ] >= noiseFloor ) : peaks;
+	const top = Math.max( ...peaks.map( p => p[ 0 ] ) );
+	const lo = 10, xhi = hi ?? Math.ceil( ( top + 12 ) / 10 ) * 10;
+	const W = 620, H = 230, m = { l: 42, r: 12, t: 22, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+	const X = v => m.l + ( v - lo ) / ( xhi - lo ) * pw, Xinv = px => lo + ( px - m.l ) / pw * ( xhi - lo );
+	const Y = p => m.t + ( 1 - p / 108 ) * ph;
+	host.classList.add( 'chart' );
+	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( label ) }" preserveAspectRatio="xMidYMid meet">`;
+	const step = niceStep( xhi - lo, 10 );
+	for ( let t = Math.ceil( lo / step ) * step; t <= xhi; t += step ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/><text x="${ x }" y="${ m.t + ph + 15 }" text-anchor="middle">${ t }</text>`; }
+	for ( const T of [ 0, 50, 100 ] ) s += `<line class="gr" x1="${ m.l }" x2="${ m.l + pw }" y1="${ Y( T ) }" y2="${ Y( T ) }"/><text x="${ m.l - 6 }" y="${ Y( T ) + 4 }" text-anchor="end">${ T }</text>`;
+	s += `<text x="${ m.l + pw / 2 }" y="${ H - 4 }" text-anchor="middle">m/z (no unit)</text>`;
+	s += `<text x="12" y="${ m.t + ph / 2 }" text-anchor="middle" transform="rotate(-90 12 ${ m.t + ph / 2 })">% of the tallest peak</text>`;
+	s += `<line class="ax" x1="${ m.l }" x2="${ m.l + pw }" y1="${ m.t + ph }" y2="${ m.t + ph }"/><line class="ax" x1="${ m.l }" x2="${ m.l }" y1="${ m.t }" y2="${ m.t + ph }"/>`;
+	if ( noiseFloor ) {
+
+		// a ragged floor at every m/z, the same each time for this spectrum
+		let a = seed >>> 0;
+		const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul( a ^ a >>> 15, 1 | a ); t = t + Math.imul( t ^ t >>> 7, 61 | t ) ^ t; return ( ( t ^ t >>> 14 ) >>> 0 ) / 4294967296; };
+		for ( let mz = lo; mz <= xhi; mz ++ ) { const h = noiseFloor * ( 0.25 + 0.75 * r() ) * ( r() < 0.35 ? 1 : 0.5 ); s += `<line class="noise" x1="${ X( mz ).toFixed( 1 ) }" x2="${ X( mz ).toFixed( 1 ) }" y1="${ m.t + ph }" y2="${ Y( h ).toFixed( 1 ) }"/>`; }
+
+	}
+
+	const placed = [];
+	for ( const p of [ ...shown ].sort( ( a, b ) => b[ 1 ] - a[ 1 ] ) ) {
+
+		const x = X( p[ 0 ] );
+		s += `<line class="st" x1="${ x.toFixed( 1 ) }" x2="${ x.toFixed( 1 ) }" y1="${ m.t + ph }" y2="${ Y( p[ 1 ] ).toFixed( 1 ) }"/>`;
+		if ( p[ 1 ] >= 15 && ! placed.some( q => Math.abs( q - x ) < 19 ) ) { placed.push( x ); s += `<text class="lab" x="${ x.toFixed( 1 ) }" y="${ ( Y( p[ 1 ] ) - 5 ).toFixed( 1 ) }" text-anchor="middle">${ p[ 0 ] }</text>`; }
+
+	}
+
+	s += `<line class="cross" x1="0" x2="0" y1="${ m.t }" y2="${ m.t + ph }" visibility="hidden"/><text class="read" x="${ m.l + 4 }" y="13"></text></svg>`;
+	host.innerHTML = s;
+	const svg = host.firstChild, cx = svg.querySelector( '.cross' ), rd = svg.querySelector( '.read' );
+	svg.addEventListener( 'pointermove', e => {
+
+		const r = svg.getBoundingClientRect(), px = ( e.clientX - r.left ) * W / r.width, v = Xinv( px );
+		let best = null;
+		for ( const p of shown ) if ( ! best || Math.abs( p[ 0 ] - v ) < Math.abs( best[ 0 ] - v ) ) best = p;
+		let x = Math.max( m.l, Math.min( m.l + pw, px ) ), txt = `m/z ${ Math.round( v ) }`;
+		if ( best && Math.abs( best[ 0 ] - v ) <= 1.5 ) { x = X( best[ 0 ] ); txt = `m/z ${ best[ 0 ] } · ${ best[ 1 ] }%`; }
+		cx.setAttribute( 'x1', x ); cx.setAttribute( 'x2', x ); cx.setAttribute( 'visibility', 'visible' ); rd.textContent = txt;
+
+	} );
+	svg.addEventListener( 'pointerleave', () => { cx.setAttribute( 'visibility', 'hidden' ); rd.textContent = ''; } );
+	return { shown };
+
+}

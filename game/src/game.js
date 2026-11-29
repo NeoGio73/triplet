@@ -20,9 +20,12 @@ import { AudioRig } from './audio.js';
 import { createRadio } from './voice.js';
 import { createDeparture } from './beats/departure.js';
 import { createStop1 } from './beats/stop1.js';
+import { createStop2 } from './beats/stop2.js';
 
-// the beats that have their tasks; the others are still graybox (build steps 4 to 6)
-const CONTROLLERS = { departure: createDeparture, stop1: createStop1 };
+// the beats that have their tasks; the others are still graybox (build steps 5 and 6)
+const CONTROLLERS = { departure: createDeparture, stop1: createStop1, stop2: createStop2 };
+// the instruments a container could be put in by mistake
+const INSTRUMENTS = [ 'vis', 'ir', 'gcms', 'nmr', 'polarimeter' ];
 
 const SAVE_VERSION = 2;
 // An aimed or hands-on action: after 20 s without success the target is outlined; after 30 s it completes itself
@@ -52,6 +55,7 @@ export function createGame( { params } ) {
 		flags: {},          // small answers to keep, such as the light question on the back of card 4
 		cardReady: null,    // the stop whose card is in the student's hand, waiting to be pinned
 		heard: [],          // the radio lines played in this beat, for the comms console
+		sample: null,       // a container on its way from where it arrives to the instrument that reads it
 		clocks: createClocks(),
 		tier: saved?.tier || null, // { key, auto } from the 3D view; Flat mode leaves it as it was
 		// kept from the saved game, so saving a preference on the title screen never loses it
@@ -160,6 +164,64 @@ export function createGame( { params } ) {
 
 	}
 
+	// ---------------------------------------------------------------- carrying a sample (handoff 7.4: pick up, walk, set down)
+	// A container arrives (the probe bay, or the airlock at Stop 4); the student picks it up, carries it to the
+	// instrument that reads it and loads it. It is a hands-on action: outlined after 20 s, done by itself after 30 s.
+	// In Flat mode it is one "Load sample" button (handoff section 5).
+
+	const carryWords = () => ( { item: G.sample.item, dest: G.sample.destName, where: G.sample.where } );
+	const C = key => say( FEEDBACK.carry[ key ], G.fctx, carryWords() );
+
+	function sampleArrives( { item, dest, destName, where = 'probe bay', at = 'bay', onLoaded } ) {
+
+		G.sample = { item, dest, destName, where, at, onLoaded };
+		view.showSample( at, item );
+		startHandsOn( 'carry', () => loadSample( true ) );
+		audio.rumble( 1.0, 0.18 );
+		toast( C( 'arrived' ), 4500 );
+		refresh();
+
+	}
+
+	function pickUp() {
+
+		if ( ! G.sample || G.sample.at === 'hand' ) return;
+		G.sample.at = 'hand';
+		view.showSample( 'hand', G.sample.item );
+		audio.switchClick();
+		toast( C( 'taken' ), 4000 );
+		refresh();
+
+	}
+
+	function loadSample( auto = false ) {
+
+		const smp = G.sample;
+		if ( ! smp ) return;
+		stopHandsOn( 'carry' );
+		G.sample = null;
+		view.showSample( null );
+		log( 'note', auto ? `The ${ smp.item } was loaded after 30 s` : `Loaded the ${ smp.item } into the ${ smp.destName }` );
+		audio.chime( true );
+		toast( say( FEEDBACK.carry[ auto ? 'auto' : 'loaded' ], G.fctx, { item: smp.item, dest: smp.destName, where: smp.where } ), 4000 );
+		smp.onLoaded?.( auto );
+		refresh();
+
+	}
+
+	/** Using a console while a container is about: take it, load it, or say where it goes. True if that was all. */
+	function carryUse( id ) {
+
+		const smp = G.sample;
+		if ( ! smp ) return false;
+		if ( smp.at !== 'hand' && ( ( smp.at === 'bay' && id === 'probes' ) || ( smp.at === 'airlock' && id === 'airlock' ) ) ) { pickUp(); return true; }
+		if ( smp.at === 'hand' && id === smp.dest ) { loadSample( false ); return true; }
+		if ( smp.at === 'hand' && INSTRUMENTS.includes( id ) ) { toast( C( 'not_here' ) ); return true; }
+		if ( smp.at !== 'hand' && id === smp.dest ) { toast( C( 'empty' ) ); return true; }
+		return false;
+
+	}
+
 	// ---------------------------------------------------------------- the evidence board (handoff 7.1)
 
 	const cardsList = () => G.cards.map( s => cardFor( s, G.m ) );
@@ -235,11 +297,12 @@ export function createGame( { params } ) {
 
 		G.beat = key;
 		G.clocks.beta = 0;
-		G.cardReady = null; stopHandsOn(); flipped.clear(); G.heard = [];
+		G.cardReady = null; stopHandsOn(); flipped.clear(); G.heard = []; G.sample = null;
 		if ( ! resumed ) log( 'beat', `Start of ${ beatName( key ) }` );
 		takeCheckpoint();
 		view.showBeat( key, spawnFor( key ) );
 		view.holdCard( null );
+		view.showSample( null );
 		view.showCards( cardsList(), {} );
 		beat = CONTROLLERS[ key ]?.( ctx ) || null;
 		beat?.start?.();
@@ -353,6 +416,7 @@ export function createGame( { params } ) {
 		const def = consoleById( id );
 		if ( ! def ) return;
 		audio.switchClick();
+		if ( carryUse( id ) ) return;
 		const H = beat?.handlers?.[ id ] || HANDLERS[ id ];
 		if ( H ) H( def ); else stub( def );
 
@@ -452,9 +516,14 @@ export function createGame( { params } ) {
 		get view() { return view; },
 		get fctx() { return G.fctx; },
 		fill: text => say( text, G.fctx ),
+		scriptLine: id => SCRIPT.console_lines.find( l => l.id === id ).text,
 		refresh: () => refresh(),
 		advance: () => advance(),
 		leg: () => flyLeg( true ),
+		sampleArrives,
+		get sample() { return G.sample; },
+		/** a wait on both clocks (the ship at rest): `hours` of story time, shown as the clocks spinning */
+		wait: hours => spin( hours / ( 365.25 * 24 ), 2500 ),
 		next: () => nextAfterLeg(),
 		handsOnOutlined: target => !! handsOn.get( target )?.outlined
 	};
@@ -479,6 +548,7 @@ export function createGame( { params } ) {
 
 		if ( ! G.beat ) return '';
 		if ( G.cardReady ) return `Pin card ${ G.cardReady } to the evidence board in the lab.`;
+		if ( G.sample ) return G.sample.at === 'hand' ? C( 'taken' ) : C( 'arrived' );
 		if ( beat?.objective ) return beat.objective();
 		const stop = stopNumber( G.beat );
 		if ( stop && ! G.cards.includes( stop ) ) return `Graybox: Stop ${ stop }'s tasks arrive in build steps 3 to 5. The navigation console on the bridge finishes the stop.`;
@@ -631,6 +701,8 @@ export function createGame( { params } ) {
 		use, advance, showPause, hidePause, tick, refresh, radio, mistake, answer, cardReady, pinCard, missionCard,
 		// the hands-on actions the views drive: the throttle at Departure, an aim through the window at Stop 1
 		lever: beta => beat?.lever?.( beta ),
+		// Flat mode's twin of carrying a sample: take it and load it in one go
+		loadNow() { if ( G.sample ) { pickUp(); loadSample( false ); } },
 		get leverValue() { return beat?.leverValue ?? 0; },
 		aim: dir => beat?.aim?.( dir ) ?? null,
 		get beat() { return beat; },

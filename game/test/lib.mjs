@@ -24,7 +24,8 @@ export function checker() {
 
 export async function startBrowser() {
 
-	const server = await createServer( { root: ROOT, logLevel: 'error', server: { port: 5199, strictPort: false, host: '127.0.0.1' } } );
+	// no file watching and no hot reload: an edit made while the tests run must not reload the page under them
+	const server = await createServer( { root: ROOT, logLevel: 'error', server: { port: 5199, strictPort: false, host: '127.0.0.1', hmr: false, watch: { ignored: [ '**/*' ] } } } );
 	await server.listen();
 	const base = server.resolvedUrls.local[ 0 ];
 	const browser = await chromium.launch( { args: [ '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist' ] } );
@@ -62,6 +63,9 @@ export const saved = page => page.evaluate( () => { try { return JSON.parse( loc
 export const text = ( page, sel ) => page.$eval( sel, e => e.textContent.trim() );
 export const visible = ( page, sel ) => page.$eval( sel, e => ! e.hidden && getComputedStyle( e ).display !== 'none' );
 
+// the stops whose tasks are built: the tests of other steps play them through with the right answers
+export const PLAYED = { stop1: 1, stop2: 2 };
+
 /** Open the navigation console and return which graybox button it offers: 'finish' (a stop's card) or 'go'. */
 export async function navAction( page ) {
 
@@ -74,7 +78,7 @@ export async function navAction( page ) {
 /** Finish the current stop through the graybox button: its card comes out into the student's hand. */
 export async function finishStop( page ) {
 
-	if ( ( await G( page ) ).beat === 'stop1' ) { // Stop 1 has its tasks: play them through
+	if ( PLAYED[ ( await G( page ) ).beat ] ) { // a stop with its tasks: play them through
 		await page.evaluate( () => window.__game.game.beat.debug.solve() );
 		await page.waitForFunction( () => window.__game.G.cardReady !== null, null, { timeout: 30000 } );
 		return;
@@ -100,11 +104,12 @@ export async function advance( page, { factor = null } = {} ) {
 
 	}
 
-	if ( beat === 'stop1' && ! ( await G( page ) ).cards.includes( 1 ) ) {
+	const stop = PLAYED[ beat ];
+	if ( stop && ! ( await G( page ) ).cards.includes( stop ) ) {
 
 		await page.evaluate( f => window.__game.game.beat.debug.solve( { factor: f } ), factor );
-		await page.waitForFunction( () => window.__game.G.cardReady === 1, null, { timeout: 30000 } );
-		await page.evaluate( () => window.__game.game.use( 'board' ) ); // pins card 1; the Webb card opens
+		await page.waitForFunction( s => window.__game.G.cardReady === s, stop, { timeout: 30000 } );
+		await page.evaluate( () => window.__game.game.use( 'board' ) ); // pins the card; its mission card opens
 		await page.waitForFunction( () => window.__game.G.cardReady === null );
 
 	}

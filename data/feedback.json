@@ -4,14 +4,15 @@
     "placeholders": "As in data/script.json: {section.name|d} is replaced with the student's value from tools/mission_values.py, shown with d decimals; a comma after d adds thousands separators. Two more sources: {derived.name|d} reads the unrounded values of mission_values.derive() (for example the Earth time 13.33 yr and the clock rate 0.4359 in a worked answer), and {atomic.name|d} reads data/atomic_lines.json. {{value}} is the number the student typed.",
     "added": "Lines marked with an entry in 'added_by_build' were not worded in the storyboard and were written while building, from facts already in the handoff. The author should check them."
   },
-
   "added_by_build": [
     "stop1.first_look.reasons for Ketone, Aldehyde and Carboxylic acid (the storyboard words only the ester answer)",
     "departure.objective, stop1.objective, departure.throttle and stop1.aim lines (instructions for the hands-on actions)",
     "stop1.vis.reference_note (the reference card's one line)",
-    "stop1.speed.kms"
+    "stop1.speed.kms",
+    "stop2 (all of it except the compound reasons, which follow the storyboard's table): the period prompt, the aim, the pass, the carry, the three prompts for each grain and their feedback",
+    "carry (taking a container from where it arrives to the instrument that reads it)",
+    "stop3: the objectives, the gun's lines, the line-matching prompts, the alkane and acid choices and their feedback (except the storyboard's 'Count again' line), and the drop probe"
   ],
-
   "departure": {
     "objective": {
       "throttle": "Push the throttle on the bridge to the cruise speed, 0.90 c.",
@@ -43,7 +44,6 @@
       "cruise": "Cruise at {departure.cruise_speed_c|2} c: {departure.leg_light_years|1} light-years."
     }
   },
-
   "stop1": {
     "objective": {
       "comms": "Messages from Earth are waiting on the comms console, on the bridge.",
@@ -70,7 +70,12 @@
     },
     "first_look": {
       "prompt": "The strongest band sits at {stop1.raw_band_cm-1|0} cm⁻¹. Which functional group does it point to?",
-      "choices": [ "Ketone", "Aldehyde", "Ester", "Carboxylic acid" ],
+      "choices": [
+        "Ketone",
+        "Aldehyde",
+        "Ester",
+        "Carboxylic acid"
+      ],
       "reasons": {
         "Ester": "That is what the raw band says. Check the star's sodium lines before you trust it.",
         "Ketone": "A ketone C=O sits near 1715 cm⁻¹, lower than this band. Check the star's sodium lines before you trust any band.",
@@ -125,6 +130,187 @@
       "lopsided": "The insertion burn used a factor of {{value}} (no unit). The orbit is lopsided: the planet swells and shrinks in the window.",
       "correction": "A correction burn, with the factor from the sodium lines: {stop1.sodium_rest_nm.0|2} nm ÷ {stop1.sodium_seen_nm.0|2} nm = {stop1.factor_from_readouts|4} (no unit).",
       "recovery": "A correction burn"
+    }
+  },
+  "stop2": {
+    "objective": {
+      "period": "Work out the moon's orbital period on the navigation console, to book the probe's pass.",
+      "aim": "Aim the probe at the small moon, through the observation window in the lab.",
+      "pass": "Watch the pass on the probe console, in the probe bay.",
+      "choose": "The plume was thin: choose on the probe console, in the probe bay.",
+      "carry": "Take the collector cartridge from the probe bay to the GC-MS in the lab.",
+      "grains": "Read the three grains on the GC-MS.",
+      "pin": "Pin card 2 to the evidence board.",
+      "transfer": "Burn back to the rocky planet: the navigation console on the bridge."
+    },
+    "period": {
+      "prompt": "The plume is strongest once per orbit, when the moon is farthest from the giant. To book the next pass, what is the moon's orbital period?",
+      "note": "Orbit radius a = {stop2.moon_orbit_radius_km|0,} km. Giant's mass M = {{giant}} kg. G = {{G}} m³/(kg·s²). Kepler's third law: T = 2π √(a³ ÷ GM).",
+      "unit": "h",
+      "seconds": "Give the period in hours: divide the seconds by 3,600.",
+      "logged": "Pass booked with a period of {{value}} h. Now aim the probe at the moon, through the observation window.",
+      "worked": "T = 2π √(a³ ÷ GM) = {stop2.period_s|0,} s = {stop2.period_h|1} h."
+    },
+    "aim": {
+      "hint": "Put the reticle on the small moon and press E or click to send the probe. Esc leaves the window.",
+      "touch": "Drag to aim at the small moon, then tap Take reading to send the probe. Tap Leave to step back.",
+      "moon": "Probe away, to meet the plume.",
+      "giant": "That is the gas giant. Aim at the small moon beside it.",
+      "nothing": "Nothing there. Aim at the small moon beside the gas giant.",
+      "need_period": "Book the pass first: work out the moon's period on the navigation console.",
+      "again": "The probe is already on its way.",
+      "auto": "The probe locked onto the moon and went."
+    },
+    "pass": {
+      "title": "Probe camera",
+      "watching": "The probe's own camera, live, as it crosses the plume.",
+      "count": "Grains collected",
+      "unit": "grains",
+      "clean": "A clean pass through the full plume. The probe is on its way home with the cartridge.",
+      "read_noisy": "Read these spectra",
+      "wait": "Wait one orbit ({stop2.wait_one_orbit_h|1} h) for a clean pass: 1 unit",
+      "recovery_noisy": "Read the noisy spectra",
+      "recovery_wait": "Waited one orbit for a clean pass",
+      "waiting": "Waiting one orbit: {stop2.wait_one_orbit_h|1} h on both clocks."
+    },
+    "grains": {
+      "noisy": "Thin-plume pass: peaks under 10% of the tallest are lost in the noise.",
+      "ion_prompt": "Find the molecular ion. At what m/z is it?",
+      "ion_not_visible": "Not visible",
+      "ion_feedback": "The molecular ion is the peak at the highest m/z that belongs to the whole molecule. It is often small.",
+      "ion_worked": "M⁺ is at m/z {{M}} ({{pct}}% of the tallest peak).",
+      "ion_worked_lost": "M⁺ would be at m/z {{M}}, but at {{pct}}% of the tallest peak it is lost in the noise: not visible.",
+      "ion_right_lost": "Right: at {{pct}}% of the tallest peak the molecular ion is lost in the noise.",
+      "parity_prompt": "Is its mass odd or even?",
+      "parity": [
+        "Odd",
+        "Even",
+        "Cannot tell"
+      ],
+      "parity_reasons": {
+        "Odd": "Odd: by the nitrogen rule, the molecule has an odd number of nitrogen atoms.",
+        "Even": "Even: by the nitrogen rule, no nitrogen or an even number of nitrogen atoms.",
+        "Cannot tell": "With the molecular ion lost in the noise, its mass cannot be read from this spectrum.",
+        "wrong_odd": "{{M}} is even.",
+        "wrong_even": "{{M}} is odd.",
+        "wrong_cannot": "The molecular ion is visible at {{M}}, so its mass can be read."
+      },
+      "tallest_prompt": "Name the tallest peak. At what m/z is it?",
+      "tallest_feedback": "The tallest peak is the one at 100%: every other peak is a percentage of it.",
+      "tallest_worked": "The tallest peak is at m/z {{tallest}}.",
+      "compound_prompt": "Which compound is grain {{grain}}? All four have mass {{M}}.",
+      "recovery": "Re-run the grain",
+      "reasons": {
+        "methyl_butanoate": "Methyl butanoate: 74 ({ms.methyl_butanoate.peak.74|0}%) from the McLafferty rearrangement, 71 ({ms.methyl_butanoate.peak.71|0}%) from the loss of OCH₃, and 59 ({ms.methyl_butanoate.peak.59|0}%).",
+        "ethyl_propanoate": "Ethyl propanoate's tallest peak is at 29, with 57 next. Here the tallest is 43, with 74 and 71 strong.",
+        "pentanoic_acid": "Pentanoic acid's tallest peak is at 60. There is no peak at 60 here.",
+        "propyl_ethanoate": "Propyl ethanoate also peaks at 43, with 61 and 73, but its 74 is only 0.5% and it has no 71. Here 74 is {ms.methyl_butanoate.peak.74|0}% and 71 is {ms.methyl_butanoate.peak.71|0}%.",
+        "propylbenzene": "Propylbenzene: 91 (100%) is C₇H₇⁺, left when C₂H₅ breaks off. M⁺ is at 120.",
+        "isopropylbenzene": "Isopropylbenzene loses CH₃ instead, so its tallest peak is at 105. Here the tallest is 91.",
+        "1,3,5-trimethylbenzene": "1,3,5-Trimethylbenzene loses CH₃, so its tallest peak is at 105. Here the tallest is 91.",
+        "1-ethyl-4-methylbenzene": "1-Ethyl-4-methylbenzene loses CH₃, so its tallest peak is at 105. Here the tallest is 91.",
+        "butan-1-amine": "Butan-1-amine: an odd molecular mass, 73, means one nitrogen, and 30 (100%) is CH₂=NH₂⁺.",
+        "N-ethylethanamine": "N-Ethylethanamine's tallest peak is at 58, with 30 at {ms.N-ethylethanamine.peak.30|0}%. Here the tallest is 30, and there is no 58.",
+        "2-methylpropan-2-amine": "2-Methylpropan-2-amine's tallest peak is at 58. Here the tallest is 30.",
+        "butan-2-amine": "Butan-2-amine's tallest peak is at 44. Here the tallest is 30."
+      },
+      "done": "All three grains named.",
+      "ion_right": "Right: M⁺ is at m/z {{M}}.",
+      "ion_visible": "The molecular ion is visible here: look at the highest m/z."
+    },
+    "sample": {
+      "item": "collector cartridge",
+      "dest": "GC-MS inlet",
+      "where": "probe bay",
+      "seated": "The spectra of three grains appear."
+    }
+  },
+  "carry": {
+    "arrived": "The probe is back. Its {{item}} is in the probe bay.",
+    "take": "Take the {{item}}",
+    "taken": "You have the {{item}}. Load it into the {{dest}}, in the lab.",
+    "empty": "The {{dest}} is empty. The {{item}} is in the {{where}}.",
+    "not_here": "The {{item}} goes in the {{dest}}.",
+    "loaded": "The {{item}} is in the {{dest}}.",
+    "auto": "The {{item}} was loaded into the {{dest}} for you after 30 s.",
+    "flat": "Load sample: the {{item}}"
+  },
+  "stop3": {
+    "objective": {
+      "gun": "Fire the impactor gun at a pale basin: aim through the observation window in the lab.",
+      "lines": "Match the flash's bright lines to their elements, on the visible spectrograph.",
+      "wien": "Work out the flash's temperature from its glow, on the visible spectrograph.",
+      "drop": "Send the drop probe, from the probe console in the probe bay.",
+      "drilling": "The drop probe is drilling the mudstone.",
+      "carry": "Take the powder cup from the probe bay to the GC-MS oven in the lab.",
+      "alkanes": "Name the three compounds on the GC-MS, and what each was before the oven.",
+      "pin": "Pin card 3 to the evidence board.",
+      "transfer": "Burn for the gas giant's Trojan point: the navigation console on the bridge."
+    },
+    "gun": {
+      "status": "Impactors on board: {{left}}.",
+      "hint": "Put the reticle on a pale basin and press E or click to fire. Esc leaves the window.",
+      "touch": "Drag to aim at a pale basin, then tap Fire. Tap Leave to step back.",
+      "button": "Fire",
+      "hit": "A bright flash on the basin. Its light is on the visible spectrograph.",
+      "nothing": "Nothing to hit there. Aim at the planet below.",
+      "free": "The second impactor is free.",
+      "extra": "A third impactor",
+      "locked": "After three misses the gun locks on: the next shot hits.",
+      "auto": "The gun locked onto a basin and fired after 30 s.",
+      "done": "The basin's flash is already on the visible spectrograph."
+    },
+    "lines": {
+      "title": "The flash's bright lines",
+      "no_flash": "No flash yet. Fire the impactor gun at a pale basin, through the observation window.",
+      "doppler": "No Doppler correction is needed this time: at an orbital speed of {{speed}} km/s the sodium line moves by only {{shift}} nm.",
+      "prompt": "Which element gives the line at {{lines}} nm?",
+      "elements": [
+        "Calcium",
+        "Sodium",
+        "Potassium"
+      ],
+      "right": "Right: {{element}}, as on the reference card.",
+      "wrong": "{{element}}'s lines are at {{at}} nm on the reference card."
+    },
+    "wien": {
+      "prompt": "The glow under the lines peaks at {stop3.flash_peak_nm|0} nm. What is the flash's temperature?",
+      "unit": "K",
+      "feedback": "Wien's law: T = {{wien}} nm·K ÷ the peak wavelength in nm.",
+      "worked": "T = {{wien}} nm·K ÷ {stop3.flash_peak_nm|0} nm = {stop3.flash_temperature_K|0,} K.",
+      "right": "Right: about {stop3.flash_temperature_K|0,} K.",
+      "meaning": "At {stop3.flash_temperature_K|0,} K molecules are torn into atoms, so the gun reports elements only. Sodium, potassium and calcium mean salts left behind when water dried up. To find compounds, a probe has to go down."
+    },
+    "drop": {
+      "launch": "Send the drop probe to the basin",
+      "sent": "The drop probe is on its way down to the basin.",
+      "drilling": "It has landed and is drilling the mudstone.",
+      "need_flash": "Read the flash first: the drop probe goes to the basin the gun hit."
+    },
+    "sample": {
+      "item": "powder cup",
+      "dest": "GC-MS oven",
+      "where": "probe bay",
+      "loaded": "The oven heats the powder. The GC separates three compounds."
+    },
+    "alkanes": {
+      "chromatogram": "Three peaks of similar size. Each is one compound, with its own mass spectrum below.",
+      "name_prompt": "Which compound is peak {{n}}?",
+      "names": [
+        "Nonane",
+        "Decane",
+        "Undecane",
+        "Dodecane",
+        "Tridecane"
+      ],
+      "name_right": "Right: M⁺ at {{M}} is 14n + 2 with n = {{carbons}}, and the run of peaks 14 apart (43, 57, 71, 85) is an alkane chain.",
+      "name_wrong": "{{name}}, C{{c}}H{{h}}, has mass 14 × {{c}} + 2 = {{mass}}. This one's molecular ion is at {{M}}.",
+      "acid_prompt": "Alkanes this size would have evaporated from the lake bed long ago. What was {{alkane}} before the oven?",
+      "acid_right": "Right: {{acid}} lost CO₂ when it was heated, which left {{alkane}}.",
+      "acid_same": "Count again. The CO₂ that left took one carbon with it.",
+      "acid_fewer": "Losing CO₂ removes a carbon; it never adds one. {{acid}} has fewer carbons than {{alkane}}.",
+      "acid_two": "Losing CO₂ removes one carbon, not two.",
+      "recovery": "Re-run"
     }
   }
 }

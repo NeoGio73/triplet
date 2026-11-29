@@ -132,3 +132,83 @@ export const STOP1 = ( () => {
 	};
 
 } )();
+
+// Stop 2: the gas giant fills the window and a small moon crosses in front of it, its plume rising above it.
+export const STOP2 = ( () => {
+
+	const giant = { dir: WORLD_DIR, dist: 420, radius: 95, bands: 0.18 };
+	const moon = { dir: turn( WORLD_DIR, 8, - 5 ), dist: 300, radius: 4 };
+	const star = turn( WORLD_DIR, 80, 20 );
+	const giantAngDeg = Math.asin( giant.radius / giant.dist ) * 180 / Math.PI;
+	return {
+		giant, moon, star, giantAngDeg,
+		hit( dir ) {
+
+			if ( angleDeg( dir, moon.dir ) < 2.0 ) return 'moon';
+			if ( angleDeg( dir, giant.dir ) < giantAngDeg ) return 'giant';
+			return null;
+
+		}
+	};
+
+} )();
+
+/** What the window shows at a stop, for Flat mode's still: where it looks, and what to draw. */
+export const STILLS = {
+	stop1: {
+		center: norm( add( STOP1.star.dir, STOP1.planet.dir ) ), halfFovDeg: 32,
+		star: STOP1.star.dir,
+		bodies: [ { dir: STOP1.planet.dir, angDeg: STOP1.planetAngDeg, toStar: STOP1.star.dir, albedo: [ 0.62, 0.57, 0.5 ], spots: STOP1.basins.map( b => b.normal ), spotDeg: STOP1.spotDeg, spotDirs: STOP1.basins.map( b => b.dir ) } ],
+		marks: { star: STOP1.star.dir, basin: STOP1.basins[ 0 ].dir }
+	},
+	stop2: {
+		center: STOP2.giant.dir, halfFovDeg: 24,
+		bodies: [
+			{ dir: STOP2.giant.dir, angDeg: STOP2.giantAngDeg, toStar: STOP2.star, albedo: [ 0.79, 0.65, 0.49 ], albedo2: [ 0.56, 0.42, 0.29 ], bands: STOP2.giant.bands * STOP2.giant.radius },
+			{ dir: STOP2.moon.dir, angDeg: Math.asin( STOP2.moon.radius / STOP2.moon.dist ) * 180 / Math.PI, toStar: STOP2.star, albedo: [ 0.9, 0.93, 0.94 ], plume: true }
+		],
+		marks: { moon: STOP2.moon.dir }
+	}
+};
+
+// Stop 3: in orbit over the cold planet, which fills the window below; pale basins (dry lake beds) on its lit face.
+// A shot is judged where the ray meets the planet: on a basin, on bare ground, or past the planet into the sky.
+export const STOP3 = ( () => {
+
+	const planet = { dir: turn( WORLD_DIR, 0, - 12 ), dist: 230, radius: 150 };
+	const star = turn( WORLD_DIR, 70, 35 );
+	const toViewer = scale( planet.dir, - 1 );
+	const mid = norm( add( scale( toViewer, 1.6 ), star ) );
+	const basins = [ [ 0, 0 ], [ 14, 6 ], [ - 12, - 7 ] ].map( ( [ a, b ] ) => norm( rotate( rotate( mid, [ 0, 1, 0 ], a ), norm( cross( mid, [ 0, 1, 0 ] ) ), b ) ) );
+	const spotDeg = 5;
+	const C = scale( planet.dir, planet.dist );
+	const angDeg = Math.asin( planet.radius / planet.dist ) * 180 / Math.PI;
+	// where a ray from the ship along d meets the planet: the surface normal there, or null
+	function surface( d ) {
+
+		const b = dot( d, C ), disc = b * b - ( dot( C, C ) - planet.radius * planet.radius );
+		if ( disc < 0 ) return null;
+		const t = b - Math.sqrt( disc );
+		return norm( add( scale( d, t ), scale( C, - 1 ) ) );
+
+	}
+
+	const basinDirs = basins.map( n => norm( add( C, scale( n, planet.radius ) ) ) );
+	return {
+		planet, star, basins, basinDirs, spotDeg, angDeg,
+		hit( d ) {
+
+			const n = surface( norm( d ) );
+			if ( ! n ) return null;
+			return basins.some( b => dot( n, b ) > Math.cos( spotDeg * Math.PI / 180 ) ) ? 'basin' : 'ground';
+
+		}
+	};
+
+} )();
+
+STILLS.stop3 = {
+	center: norm( add( STOP3.planet.dir, [ 0, 0.25, 0 ] ) ), halfFovDeg: 44,
+	bodies: [ { dir: STOP3.planet.dir, angDeg: STOP3.angDeg, toStar: STOP3.star, albedo: [ 0.49, 0.45, 0.4 ], spots: STOP3.basins, spotDeg: STOP3.spotDeg } ],
+	marks: { basin3: STOP3.basinDirs[ 0 ] }
+};

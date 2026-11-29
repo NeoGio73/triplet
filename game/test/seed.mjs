@@ -23,7 +23,9 @@ const SCRIPT = read( 'data/script.json' );
 const FEEDBACK = read( 'data/feedback.json' );
 const ATOMIC = read( 'data/atomic_lines.json' );
 const atomicCtx = { na_air: ATOMIC.lines.filter( l => l.element === 'Na' ).map( l => l.air_nm ) };
-const ctxFor = m => ( { ...m, derived: M.derive( m.base ), atomic: atomicCtx } ); // as src/data.js fillContext
+const MSDATA = read( 'data/mass_spectra.json' ).compounds;
+const msCtx = Object.fromEntries( Object.entries( MSDATA ).map( ( [ k, c ] ) => [ k, { ...c, peak: Object.fromEntries( c.peaks ) } ] ) );
+const ctxFor = m => ( { ...m, derived: M.derive( m.base ), atomic: atomicCtx, ms: msCtx } ); // as src/data.js fillContext
 const M = createMissions( K );
 
 let pass = 0, fail = 0;
@@ -95,7 +97,7 @@ def ffill(text, ctx):
     def one(match):
         v = ctx
         for part in match.group(1).split("."):
-            v = v[int(part)] if isinstance(v, list) else v[part]
+            v = v[int(part)] if isinstance(v, list) else v[part]  # keys of 'peak' are m/z as strings
         d = int(match.group(2))
         return f"{v:,.{d}f}" if match.group(3) else f"{v:.{d}f}"
     return rs.PLACEHOLDER.sub(one, text)
@@ -106,7 +108,7 @@ for s in args["seeds"]:
     out["derived"][str(s)] = mv.derive(mv.base_values(s))
     if s in args["fill_seeds"]:
         out["filled"][str(s)] = [rs.fill(t, m) for t in texts]
-        ctx = dict(m, derived=out["derived"][str(s)], atomic=args["atomic"])
+        ctx = dict(m, derived=out["derived"][str(s)], atomic=args["atomic"], ms=args["ms"])
         out["ffilled"][str(s)] = [ffill(t, ctx) for t in ftexts]
 for n in args["names"]:
     out["names"][n] = mv.seed_from_text(n)
@@ -136,7 +138,7 @@ const ftexts = [];
 let py = null;
 try {
 
-	py = JSON.parse( execFileSync( 'python3', [ '-c', PY ], { input: JSON.stringify( { seeds: [ ...new Set( [ ...seeds, ...fillSeeds ] ) ], names, texts, ftexts, atomic: atomicCtx, fill_seeds: fillSeeds } ), maxBuffer: 1 << 28 } ).toString() );
+	py = JSON.parse( execFileSync( 'python3', [ '-c', PY ], { input: JSON.stringify( { seeds: [ ...new Set( [ ...seeds, ...fillSeeds ] ) ], names, texts, ftexts, atomic: atomicCtx, ms: msCtx, fill_seeds: fillSeeds } ), maxBuffer: 1 << 28 } ).toString() );
 
 } catch ( e ) {
 

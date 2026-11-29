@@ -8,7 +8,7 @@
 // Numbers are compared with data/seed_vectors.json and words with data/feedback.json and data/script.json.
 
 import { readData, checker, startBrowser, open as openPage, G, text, visible, advance } from './lib.mjs';
-import { STOP1, norm, add, cross, dot } from '../src/skygeo.js';
+import { STOP1, STILLS, norm, cross, dot } from '../src/skygeo.js';
 
 const V = readData( 'seed_vectors.json' );
 const F = readData( 'feedback.json' );
@@ -213,7 +213,7 @@ try {
 		// the aim: click the star on the still; the basin finds itself after 30 s
 		await page.click( '#flat [data-console="window"]' );
 		const box = await page.$eval( '#panel canvas.still', c => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cw: c.width, ch: c.height }; } );
-		const f = norm( add( STOP1.star.dir, STOP1.planet.dir ) ), r = norm( cross( f, [ 0, 1, 0 ] ) ), u = cross( r, f ), focal = ( box.cw / 2 ) / Math.tan( 32 * Math.PI / 180 );
+		const f = STILLS.stop1.center, r = norm( cross( f, [ 0, 1, 0 ] ) ), u = cross( r, f ), focal = ( box.cw / 2 ) / Math.tan( STILLS.stop1.halfFovDeg * Math.PI / 180 );
 		const at = d => { const z = dot( d, f ); return [ box.x + ( box.cw / 2 + dot( d, r ) / z * focal ) * box.w / box.cw, box.y + ( box.ch / 2 - dot( d, u ) / z * focal ) * box.h / box.ch ]; };
 		await page.mouse.click( ...at( STOP1.star.dir ) ); await sleep( 200 );
 		ok( 'Flat: clicking the star on the still takes its light', ( await st( page ) ).star );

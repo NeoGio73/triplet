@@ -277,6 +277,7 @@ export function createStop1( ctx ) {
 	return {
 		start() { ctx.view.setSpeed( 0 ); nextAim(); },
 		aim,
+		get aimDone() { return st.star && st.basin; },
 		objective,
 		// for the automated tests of later steps: play Stop 1 through with the right answers (the factor may be wrong)
 		debug: {

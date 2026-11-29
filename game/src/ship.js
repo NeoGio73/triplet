@@ -412,6 +412,31 @@ export function buildShip( scene ) {
 
 	terminal( 'probes', new THREE.Vector3( - 2.85, 0, 1.6 ), '+x' );
 	S.bayDrop = new THREE.Vector3( 0, 0.06, 3.6 ); // where a returned container is set down
+	// the container a probe brings back, on the drop mark until the student takes it (Stops 2 and 3)
+	const bayItem = new THREE.Group();
+	bayItem.position.copy( S.bayDrop );
+	const can = addMesh( new THREE.CylinderGeometry( 0.1, 0.1, 0.3, 24 ), 'metal', { parent: bayItem } );
+	can.position.y = 0.15;
+	const band = addMesh( new THREE.CylinderGeometry( 0.103, 0.103, 0.05, 24 ), 'hazard', { parent: bayItem } );
+	band.position.y = 0.22;
+	bayItem.visible = false;
+	scene.add( bayItem );
+	const bayPickup = { id: 'probes', kind: 'pickup', pos: S.bayDrop.clone().add( new THREE.Vector3( 0, 0.4, 0 ) ), label: 'Returned sample', enabled: false };
+	S.interact.push( bayPickup );
+	S.setBayItem = label => { bayItem.visible = !! label; bayPickup.enabled = !! label; if ( label ) bayPickup.label = `Take the ${ label }`; };
+	// an outline in place of a thing's own colour: the container, or the screen of the console it goes in
+	S.outlineThing = ( what, on ) => {
+
+		const meshes = what === 'bayItem' ? [ can ] : S.interact.filter( i => i.id === what && i.screen ).map( i => i.screen );
+		for ( const mesh of meshes ) {
+
+			mesh.userData.baseKey ??= mesh.userData.matKey;
+			mesh.userData.matKey = on ? 'outline' : mesh.userData.baseKey;
+			mesh.material = mats[ mesh.userData.matKey ][ S.variant || 'full' ];
+
+		}
+
+	};
 	box( [ - 0.5, 0, 3.1 ], [ 0.5, 0.05, 4.1 ], 'hazard', { cast: false } );
 	wallClock( new THREE.Vector3( - 3.49, 2.2, 3.6 ), '+x' );
 	sign( 'PROBE BAY', new THREE.Vector3( 0, 2.6, - 0.79 ), '+z', { w: 1.2, h: 0.26 } );

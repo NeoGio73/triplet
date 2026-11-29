@@ -9,7 +9,7 @@ import { buildShip, drawClocks, drawGauge, drawBoard, drawCard } from './ship.js
 import { createSky } from './sky.js';
 import { createTouch } from './touch.js';
 import { $, panelOpen } from './ui.js';
-import { STOP1, WORLD_DIR } from './skygeo.js';
+import { STOP1, STOP2, WORLD_DIR } from './skygeo.js';
 import { throttleReadout } from './beats/departure.js';
 import { FEEDBACK, K } from './data.js';
 
@@ -173,13 +173,14 @@ export async function createView3D( game, renderer, params ) {
 		$( 'modeAct' ).textContent = 'Take reading';
 		$( 'modeLeave' ).textContent = m === 'aim' ? 'Leave the window' : 'Let go';
 		$( 'modeTitle' ).textContent = m === 'aim' ? 'Observation window' : tF.title;
-		$( 'modeHint' ).textContent = m === 'aim' ? ( touch.usingTouch ? aF.touch : aF.hint ) : `${ tF.prompt } ${ touch.usingTouch ? tF.touch : tF.keys }`;
+		const aimWords = game.beat?.aimWords || aF;
+		$( 'modeHint' ).textContent = m === 'aim' ? ( touch.usingTouch ? aimWords.touch : aimWords.hint ) : `${ tF.prompt } ${ touch.usingTouch ? tF.touch : tF.keys }`;
 		$( 'modeRead' ).textContent = '';
 		touch.setUse( null ); touch.setStick( false );
 		document.body.classList.add( 'inmode' );
 		if ( m === 'aim' ) {
 
-			const d = WORLD_DIR; // start looking at the planet
+			const d = game.beat?.aimStart || WORLD_DIR; // start looking at the world
 			aim.yaw = Math.atan2( - d[ 0 ], - d[ 2 ] ); aim.pitch = Math.asin( d[ 1 ] );
 			camera.fov = 32; camera.updateProjectionMatrix();
 
@@ -219,8 +220,7 @@ export async function createView3D( game, renderer, params ) {
 		const r = $( 'aimRet' );
 		r.className = hit === 'star' || hit === 'basin' ? 'good' : 'bad';
 		setTimeout( () => { r.className = ''; }, 500 );
-		const b = game.beat?.state;
-		if ( b && b.star && b.basin ) setTimeout( leaveMode, 1400 ); // both readings are in
+		if ( game.beat?.aimDone ) setTimeout( leaveMode, 1400 ); // the readings this window was needed for are in
 
 	}
 
@@ -517,6 +517,19 @@ export async function createView3D( game, renderer, params ) {
 
 	}
 
+	// a container in the hand: its name on a tag
+	function drawSampleLabel( canvas, label ) {
+
+		const x = canvas.getContext( '2d' ), W = canvas.width, H = canvas.height;
+		x.clearRect( 0, 0, W, H );
+		x.fillStyle = '#5a6168'; x.fillRect( W * 0.2, H * 0.12, W * 0.6, H * 0.62 );
+		x.fillStyle = '#c9a23a'; x.fillRect( W * 0.2, H * 0.3, W * 0.6, H * 0.08 );
+		x.fillStyle = '#f3efe4'; x.fillRect( 0, H * 0.78, W, H * 0.22 );
+		x.fillStyle = '#1d2226'; x.textAlign = 'center'; x.font = '600 40px sans-serif';
+		x.fillText( label.toUpperCase(), W / 2, H * 0.9, W - 20 );
+
+	}
+
 	// ---------------------------------------------------------------- the view interface (src/game.js)
 
 	let markFor = null;
@@ -537,6 +550,7 @@ export async function createView3D( game, renderer, params ) {
 		throttleDone() { setTimeout( () => { if ( mode === 'throttle' ) leaveMode(); }, 1300 ); },
 		aim() { if ( playing ) enterMode( 'aim' ); },
 		burn( goal ) { sky.burn( goal ); },
+		setPlume( v ) { sky.setPlume( v ); },
 		setPulse( v ) { sky.setPulse( v ); },
 		prepare( key ) { sky.prepare( key ); },
 		drawClocks( text ) { drawClocks( S.clockCanvas, text ); S.clockTex.needsUpdate = true; },
@@ -563,12 +577,22 @@ export async function createView3D( game, renderer, params ) {
 			if ( card ) { drawCard( handCanvas, card, 'front' ); handTex.needsUpdate = true; }
 
 		},
+		// a container: on the probe bay's drop mark, in the student's hand, or put away (null)
+		showSample( at, label ) {
+
+			S.setBayItem( at === 'bay' ? label : null );
+			S.outlineThing( 'bayItem', false );
+			if ( at === 'hand' ) { drawSampleLabel( handCanvas, label ); handTex.needsUpdate = true; handCard.visible = true; } else if ( ! game.G.cardReady ) handCard.visible = false;
+
+		},
 		flipCard( stop, back ) { const c = S.cards[ stop ]; if ( c ) c.flipGoal = back ? 1 : 0; },
 		outline( target, on ) {
 
 			if ( target === 'board' ) S.boardOutline.visible = on;
 			if ( target === 'throttle' ) S.outlineLever( on );
-			if ( target === 'star' || target === 'basin' ) { if ( on ) { sky.mark( target === 'star' ? STOP1.star.dir : STOP1.basins[ 0 ].dir, target === 'star' ? 2.6 : 2 ); markFor = target; } else if ( markFor === target ) { sky.mark( null ); markFor = null; } }
+			if ( target === 'carry' ) { const smp = game.G.sample; S.outlineThing( 'bayItem', on && smp?.at === 'bay' ); if ( smp?.dest ) S.outlineThing( smp.dest, on && smp.at === 'hand' ); if ( ! on ) for ( const id of [ 'gcms', 'nmr', 'polarimeter' ] ) S.outlineThing( id, false ); }
+			const MARKS = { star: [ STOP1.star.dir, 2.6 ], basin: [ STOP1.basins[ 0 ].dir, 2 ], moon: [ STOP2.moon.dir, 2.2 ] };
+			if ( MARKS[ target ] ) { if ( on ) { sky.mark( ...MARKS[ target ] ); markFor = target; } else if ( markFor === target ) { sky.mark( null ); markFor = null; } }
 
 		},
 		fade( to, s ) { return tween( v => { U.fade.value = v; }, U.fade.value, to, s * 1000 ); },

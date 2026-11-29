@@ -17,7 +17,7 @@ export function multipleChoice( body, { prompt, choices, answer, reasons = {}, s
 		const b = el( 'button', { class: 'choice', type: 'button', text: c } );
 		const crossed = state.crossed.includes( c );
 		if ( crossed ) { b.classList.add( 'wrong' ); b.disabled = true; b.setAttribute( 'aria-label', `${ c } (ruled out)` ); }
-		if ( state.solved && c === answer ) b.classList.add( 'right' );
+		if ( state.solved && c === ( state.picked ?? answer ) ) b.classList.add( 'right' );
 		if ( state.solved ) b.disabled = true;
 		b.addEventListener( 'click', () => pick( c ) );
 		list.append( b );
@@ -26,16 +26,17 @@ export function multipleChoice( body, { prompt, choices, answer, reasons = {}, s
 	} );
 	wrap.append( list );
 	body.append( wrap );
-	if ( state.solved ) feedback( wrap, solvedText || reasons[ answer ] || 'Correct.', true );
+	const answers = [].concat( answer );
+	if ( state.solved ) feedback( wrap, solvedText || reasons[ state.picked ?? answers[ 0 ] ] || 'Correct.', true );
 
 	function pick( c ) {
 
 		if ( state.solved || state.crossed.includes( c ) ) return;
-		const ok = c === answer;
+		const ok = answers.includes( c );
 		const b = buttons[ choices.indexOf( c ) ];
 		if ( ok ) {
 
-			state.solved = true;
+			state.solved = true; state.picked = c;
 			b.classList.add( 'right' );
 			for ( const x of buttons ) x.disabled = true;
 			feedback( wrap, reasons[ c ] || solvedText || 'Correct.', true );
@@ -74,7 +75,7 @@ export function readNumber( raw ) {
  * (the factor at Stop 1, which is judged later by the insertion burn).
  * state: { misses, done, value } is kept by the caller.
  */
-export function numberQuestion( body, { prompt, note = '', unit = '', state, judge, worked = '', rightText = '', once = false, onMiss, onDone } ) {
+export function numberQuestion( body, { prompt, note = '', unit = '', state, judge, worked = '', rightText = '', once = false, alt = null, onMiss, onDone } ) {
 
 	state.misses ??= 0;
 	const wrap = el( 'div', { class: 'numq' } );
@@ -82,10 +83,12 @@ export function numberQuestion( body, { prompt, note = '', unit = '', state, jud
 	if ( note ) wrap.append( el( 'p', { class: 'hint', text: note } ) );
 	const input = el( 'input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', class: 'num wide', 'aria-label': prompt || 'Your answer' } );
 	const btn = el( 'button', { class: 'primary', type: 'button', text: 'Check' } );
-	wrap.append( el( 'div', { class: 'numrow' }, input, unit ? el( 'span', { class: 'unitlbl', text: unit } ) : null, btn ) );
+	// alt: a second answer that is not a number ("Not visible"), with its own judge
+	const altBtn = alt ? el( 'button', { class: 'choice sm', type: 'button', text: alt.label } ) : null;
+	wrap.append( el( 'div', { class: 'numrow' }, input, unit ? el( 'span', { class: 'unitlbl', text: unit } ) : null, btn, altBtn ) );
 	body.append( wrap );
 
-	function finish() { input.disabled = true; btn.disabled = true; if ( state.value !== undefined ) input.value = String( state.value ); }
+	function finish() { input.disabled = true; btn.disabled = true; if ( altBtn ) altBtn.disabled = true; if ( state.value !== undefined && typeof state.value === 'number' ) input.value = String( state.value ); }
 	if ( state.done ) { finish(); feedback( wrap, state.finalText || '', state.finalOk !== false ); }
 
 	function check() {
@@ -93,10 +96,22 @@ export function numberQuestion( body, { prompt, note = '', unit = '', state, jud
 		if ( state.done ) return;
 		const v = readNumber( input.value );
 		if ( ! Number.isFinite( v ) ) { feedback( wrap, 'Type a number.', false ); return; }
-		if ( once ) { state.done = true; state.value = v; state.finalOk = true; state.finalText = onDone?.( v, true ) || ''; finish(); feedback( wrap, state.finalText, true ); return; }
-		const r = judge( v );
+		if ( once ) {
+
+			const r0 = judge?.( v );
+			if ( r0?.retry ) { feedback( wrap, r0.retry, false ); return; }
+			state.done = true; state.value = v; state.finalOk = true; state.finalText = onDone?.( v, true ) || ''; finish(); feedback( wrap, state.finalText, true ); return;
+
+		}
+
+		settle( v, judge( v ) );
+
+	}
+
+	function settle( v, r ) {
+
 		if ( r.retry ) { feedback( wrap, r.retry, false ); return; }
-		if ( r.ok ) { state.done = true; state.value = v; state.finalOk = true; state.finalText = rightText; onDone?.( v, true ); finish(); feedback( wrap, rightText, true ); return; }
+		if ( r.ok ) { state.done = true; state.value = v; state.finalOk = true; state.finalText = r.rightText || rightText; onDone?.( v, true ); finish(); feedback( wrap, state.finalText, true ); return; }
 		state.misses ++;
 		onMiss?.( v, state.misses );
 		if ( state.misses >= 2 ) { state.done = true; state.value = v; state.finalOk = false; state.finalText = worked; onDone?.( v, false ); finish(); feedback( wrap, worked, false ); return; }
@@ -106,6 +121,7 @@ export function numberQuestion( body, { prompt, note = '', unit = '', state, jud
 	}
 
 	btn.addEventListener( 'click', check );
+	altBtn?.addEventListener( 'click', () => { if ( ! state.done ) settle( alt.label, alt.judge() ); } );
 	input.addEventListener( 'keydown', e => { if ( e.key === 'Enter' ) { e.preventDefault(); check(); } } );
 	return { input, check };
 

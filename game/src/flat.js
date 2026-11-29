@@ -15,6 +15,7 @@ import { beatByKey } from './beats.js';
 import { SCRIPT, K, FEEDBACK } from './data.js';
 import { $, el, openPanel, panelId } from './ui.js';
 import { bowView, windowStill, stillDirAt } from './flatviews.js';
+import { STILLS } from './skygeo.js';
 import { throttleReadout } from './beats/departure.js';
 
 export function createFlatView( game, { reason = '' } = {} ) {
@@ -34,6 +35,8 @@ export function createFlatView( game, { reason = '' } = {} ) {
 
 			// the Flat twin of carrying a card to the board and pinning it: one button (handoff section 5)
 			col.append( el( 'button', { class: 'primary', type: 'button', id: 'flatPin', hidden: 'hidden', onclick: () => game.use( 'board' ) } ) );
+			// the twin of carrying a container to its instrument: one Load sample button
+			col.append( el( 'button', { class: 'primary', type: 'button', id: 'flatLoad', hidden: 'hidden', onclick: () => game.loadNow() } ) );
 			col.append( el( 'ul', { class: 'note', id: 'flatBoard' } ) );
 
 		}
@@ -88,14 +91,17 @@ export function createFlatView( game, { reason = '' } = {} ) {
 
 	function aim() {
 
+		const spec = STILLS[ game.G.beat ];
+		if ( ! spec ) return;
 		openPanel( 'Observation window', b => {
 
 			b.append( el( 'p', { class: 'hint', text: 'Click or tap the target on the picture.' } ) );
 			still = el( 'canvas', { width: '640', height: '400', class: 'still aimable', 'aria-label': 'The view out of the observation window' } );
+			still.dataset.beat = game.G.beat;
 			still.addEventListener( 'click', e => {
 
 				const r = still.getBoundingClientRect();
-				const dir = stillDirAt( still, ( e.clientX - r.left ) * still.width / r.width, ( e.clientY - r.top ) * still.height / r.height );
+				const dir = stillDirAt( spec, still, ( e.clientX - r.left ) * still.width / r.width, ( e.clientY - r.top ) * still.height / r.height );
 				game.aim( dir );
 				drawStill();
 
@@ -107,7 +113,8 @@ export function createFlatView( game, { reason = '' } = {} ) {
 
 	}
 
-	const drawStill = () => { if ( still ) windowStill( still, { marks } ); };
+	let plumeStrength = 1;
+	const drawStill = () => { if ( still && STILLS[ still.dataset.beat ] ) windowStill( still, STILLS[ still.dataset.beat ], { marks, plume: plumeStrength } ); };
 
 	let last = performance.now();
 	const loop = now => { game.tick( Math.min( 0.1, ( now - last ) / 1000 ) ); last = now; requestAnimationFrame( loop ); };
@@ -138,11 +145,19 @@ export function createFlatView( game, { reason = '' } = {} ) {
 
 		},
 		flipCard() {}, // the board panel shows the back; Flat mode has no card object to turn
+		showSample( at, label ) {
+
+			const b = $( 'flatLoad' );
+			b.hidden = ! at;
+			if ( at ) b.textContent = FEEDBACK.carry.flat.replace( '{{item}}', label ); else b.classList.remove( 'outlined' );
+
+		},
 		outline( target, on ) {
 
 			if ( target === 'board' ) $( 'flatPin' ).classList.toggle( 'outlined', on );
+			if ( target === 'carry' ) $( 'flatLoad' ).classList.toggle( 'outlined', on );
 			if ( target === 'throttle' ) { document.querySelector( '#flat [data-console="throttle"]' )?.classList.toggle( 'outlined', on ); slider?.classList.toggle( 'outlined', on ); }
-			if ( target === 'star' || target === 'basin' ) { marks[ target ] = on; document.querySelector( '#flat [data-console="window"]' )?.classList.toggle( 'outlined', on ); drawStill(); }
+			if ( [ 'star', 'basin', 'moon' ].includes( target ) ) { marks[ target ] = on; document.querySelector( '#flat [data-console="window"]' )?.classList.toggle( 'outlined', on ); drawStill(); }
 
 		},
 		// the throttle and the window (Departure and Stop 1)
@@ -150,6 +165,7 @@ export function createFlatView( game, { reason = '' } = {} ) {
 		throttle,
 		throttleDone() {},
 		aim,
+		setPlume( v ) { plumeStrength = v; drawStill(); },
 		burn( goal ) { if ( goal ) $( 'flatWindow' ).textContent = 'Through the window: the planet, close now: the ship is in orbit.'; },
 		setPulse( v ) { $( 'flatWindow' ).textContent = v ? 'Through the window: the planet swells and shrinks: the orbit is lopsided.' : 'Through the window: the planet, close now: the ship is in orbit.'; },
 		fade( to, s ) { root.style.transition = `opacity ${ s }s`; root.style.opacity = String( Math.max( 0.15, to ) ); return new Promise( r => setTimeout( r, s * 1000 ) ); },

@@ -6,11 +6,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test/seed.mjs && node test/shell.mjs && node test/step2.mjs && node test/step3.mjs",
+    "test": "node test/seed.mjs && node test/shell.mjs && node test/step2.mjs && node test/step3.mjs && node test/step4.mjs",
     "test:seed": "node test/seed.mjs",
     "test:shell": "node test/shell.mjs",
     "test:step2": "node test/step2.mjs",
-    "test:step3": "node test/step3.mjs"
+    "test:step3": "node test/step3.mjs",
+    "test:step4": "node test/step4.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",

@@ -1,12 +1,13 @@
 # Triplet: the game
 
-Build steps 1 to 3 of `HANDOFF.md` section 14.
+Build steps 1 to 4 of `HANDOFF.md` section 14.
 
 - **Step 1:** the shell from Daughter boots with the quality tiers, a graybox ship, the two clocks from Miller's Planet Lab, and saving at the start of every stop. There is no controller code.
 - **Step 2:** the seed function, which gives each student their own numbers from the name typed on the title screen, the reserve, the mission log and the evidence board.
 - **Step 3:** Departure, with the throttle and the sky at speed, and Stop 1, with the aim through the window and the drag of the sodium lines. Both are played in full, in 3D and in Flat mode.
+- **Step 4:** Stop 2, the plume moon: the period books the pass, the probe camera, the cartridge carried to the GC-MS, and three grains read from their mass spectra. Departure to the end of Stop 2 is the handoff's testing milestone, about 19 minutes of play.
 
-Stops 2 to 5 have no tasks yet. Their consoles open stubs that name the build step that brings each task. A graybox button on the navigation console finishes such a stop, hands the student its evidence card to pin, and goes on to the next stop.
+Stops 3 to 5 have no tasks yet. Their consoles open stubs that name the build step that brings each task. A graybox button on the navigation console finishes such a stop, hands the student its evidence card to pin, and goes on to the next stop.
 
 ## Run it
 
@@ -42,6 +43,7 @@ This runs three checks, each of which can also be run on its own:
 | `npm run test:seed` | The seed function in `src/mission.js` against `../data/seed_vectors.json` (seeds 0, 1, 42 and 2211, the generator and the name hash), then against `../tools/mission_values.py` itself for 600 more seeds, 14 names (accents, other scripts, spaces), every script and feedback line with a number, and both vial readings for all 861 leg and half-life pairs. Node only, about a second |
 | `npm run test:shell` | Build step 1 in headless Chromium (88 checks) |
 | `npm run test:step2` | Build step 2 in headless Chromium (63 checks), with the game's numbers compared with `../data/seed_vectors.json`, not with the game's own function |
+| `npm run test:step4` | Build step 4 in headless Chromium (55 checks): Stop 2 in 3D with a wrong period and the wait of one orbit, in Flat mode with the noisy spectra (all three grains still named), and with the carry left to finish by itself |
 | `npm run test:step3` | Build step 3 in headless Chromium (76 checks): Departure and Stop 1 played by hand in 3D (seed 0, with the mistakes of handoff 7.2) and in Flat mode (seed 42, with every hands-on action left to finish by itself) |
 
 The two browser checks start their own dev server and drive Chromium through Playwright (`test/lib.mjs`). `test/shell.mjs` checks, among other things:
@@ -94,6 +96,17 @@ The throttle, both aims and the drag follow handoff 7.2: after 20 s without succ
 
 The prompts, feedback, worked answers and reasons are in `../data/feedback.json`, filled with each student's numbers like `script.json`. It can also name `derive()`'s unrounded values (13.33 yr and 0.4359 in the Departure worked answer) and `atomic_lines.json`. Its `added_by_build` list names the lines the storyboard did not word, for the author to check.
 
+## Stop 2 (handoff section 8)
+
+- **The period:** Kepler's third law, with a, M and G on the console. The number is taken once and books the pass (a period in seconds is turned back). Out of its range, the pass comes at the wrong time.
+- **The aim:** through the window at the small moon in front of the giant (the giant itself is not the target). It sends the probe. The plume in the window is full or thin with the booking.
+- **The pass:** on the probe console's camera, about 20 s, with a grain counter (`src/probecam.js`, a 2D canvas shared with Flat mode). After a thin pass the console offers the two recoveries of handoff 7.2: read the noisy spectra (no cost), or wait one orbit (1 unit, and one period on both clocks) for a clean pass.
+- **The carry:** the collector cartridge waits on the probe bay's drop mark. E takes it into the hand, and the GC-MS seats it (another instrument says where it goes). It is outlined after 20 s and loads itself after 30 s. In Flat mode it is one Load sample button. The same code carries the containers at Stops 3 and 4.
+- **The grains:** three, in this student's order, each with its mass spectrum (`msChart`, from Dragonfly Field Lab's MS chart). For each: the molecular ion (a number, or "Not visible"), odd or even, the tallest peak, then the compound from four. A wrong compound shows the peak that rules it out and costs 1 unit (re-run the grain). After a thin pass, every peak under 10% is lost in a drawn noise floor; "not visible" and "cannot tell" are right for grains A and C, whose molecular ions are lost.
+- **The end:** card 2, the Cassini card, and the burn back to the rocky planet.
+
+The probe camera's grain counts (340 on a clean pass, 24 on a thin one) are invented and are in `../data/constants.json`, with a line in the check log.
+
 ## Each student's mission (handoff 7.3)
 
 The title screen turns the name or ID into a seed (FNV-1a), and shows it as it is typed. With no name, the student flies seed 0, the storyboard run. `src/mission.js` turns the seed into every displayed number and accepted range. It is a line-for-line port of `tools/mission_values.py`, and `npm run test:seed` holds the two to the last digit. Card text and radio lines fill their `{section.name|d}` placeholders from it exactly as `tools/render_script.py` does. Line B1 has its own clip for each leg length: `public/audio/radio/B1-<leg in tenths of a light-year>.mp3`, for example `B1-120.mp3` at 12.0 light-years.
@@ -142,7 +155,8 @@ Both clocks hang on a wall in every room and also sit in the corner of the scree
 | `src/log.js` | The reserve, the rating and the mission log |
 | `src/board.js` | The evidence cards, with each student's numbers, and the board panel |
 | `src/widgets.js` | Multiple choice with wrong choices crossed out, a typed number with the two-miss rule, and a single pick (handoff 7.2) |
-| `src/beats/departure.js`, `src/beats/stop1.js` | Departure and Stop 1: each beat's consoles, answers, mistakes and ending |
+| `src/beats/departure.js`, `src/beats/stop1.js`, `src/beats/stop2.js` | Departure, Stop 1 and Stop 2: each beat's consoles, answers, mistakes and ending |
+| `src/probecam.js` | The probe camera's pass, on a 2D canvas |
 | `src/skygeo.js` | The sky as plain numbers: the stars, aberration and Doppler colour, the throttle readouts, and Stop 1's targets |
 | `src/spectra.js` | IR and visible spectra as SVG, with the drag (from Dragonfly Field Lab's charts) |
 | `src/flatviews.js` | Flat mode's pictures: the sky ahead at speed, and the window still to click on |

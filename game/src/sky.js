@@ -17,7 +17,7 @@ import {
 	Fn, uniform, vec2, vec3, vec4, float, mix, normalWorld, positionLocal, uv, length, smoothstep, saturate, max, dot, sin,
 	sqrt, log, clamp, texture, instancedBufferAttribute, mx_noise_float
 } from 'three/tsl';
-import { makeStars, blackbodyRGB, BB_LOG_MIN, BB_LOG_MAX, WORLD_DIR as WD, STOP1, turn as turnArr } from './skygeo.js';
+import { makeStars, blackbodyRGB, BB_LOG_MIN, BB_LOG_MAX, WORLD_DIR as WD, STOP1, STOP2, turn as turnArr } from './skygeo.js';
 
 const STAR_R = 900; // stars sit on this sphere around the camera (the camera's far plane is beyond it)
 
@@ -85,6 +85,7 @@ export function createSky( scene ) {
 	// ---------------------------------------------------------------- planets
 
 	const toStar = uniform( new THREE.Vector3( - 0.6, 0.5, - 0.6 ).normalize() );
+	const plumeLevel = uniform( 1 );
 
 	// a self-lit sphere: albedo × (Lambert from the star + a little ambient), with an optional pattern and pale spots
 	function planetMat( { color, color2 = null, bands = 0, noise = 0, ambient = 0.02, spots = [], spotDeg = 9, spotColor = 0xeae6dc } ) {
@@ -149,9 +150,24 @@ export function createSky( scene ) {
 		stop2: () => {
 
 			const g = new THREE.Group();
-			g.add( at( sphere( 95, planetMat( { color: 0xc9a77c, color2: 0x8f6b4a, bands: 0.18 } ) ), WORLD_DIR, 420 ) );
-			g.add( at( sphere( 4, planetMat( { color: 0xe6edf0 } ) ), turn( WORLD_DIR, 6, - 3 ), 300 ) );
-			return { group: g, star: turn( WORLD_DIR, 80, 20 ) };
+			g.add( at( sphere( STOP2.giant.radius, planetMat( { color: 0xc9a77c, color2: 0x8f6b4a, bands: STOP2.giant.bands } ) ), V( STOP2.giant.dir ), STOP2.giant.dist ) );
+			const moon = at( sphere( STOP2.moon.radius, planetMat( { color: 0xe6edf0, ambient: 0.08 } ), 32 ), V( STOP2.moon.dir ), STOP2.moon.dist );
+			g.add( moon );
+			// the plume: a pale fan of ice above the moon, as bright as the pass is strong (src/beats/stop2.js)
+			const pm = new THREE.SpriteNodeMaterial( { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } );
+			pm.colorNode = Fn( () => {
+
+				const p = uv().sub( vec2( 0.5, 0 ) );
+				const fan = smoothstep( 0.5, 0.1, p.x.abs().div( p.y.mul( 0.8 ).add( 0.08 ) ) ).mul( smoothstep( 1, 0.2, p.y ) ).mul( smoothstep( 0, 0.06, p.y ) );
+				return vec4( vec3( 0.85, 0.92, 1.0 ).mul( fan ).mul( plumeLevel ), 1 );
+
+			} )();
+			const plume = new THREE.Sprite( pm );
+			plume.center.set( 0.5, 0 );
+			plume.position.copy( moon.position ).add( new THREE.Vector3( 0, STOP2.moon.radius * 0.6, 0 ) );
+			plume.scale.set( STOP2.moon.radius * 7, STOP2.moon.radius * 9, 1 );
+			g.add( plume );
+			return { group: g, star: V( STOP2.star ) };
 
 		},
 		stop3: () => {
@@ -239,6 +255,8 @@ export function createSky( scene ) {
 		/** the orbit insertion: the planet comes closer (1); with a lopsided orbit it swells and shrinks (pulse 1) */
 		burn( goal ) { approachGoal = goal; },
 		setPulse( v ) { pulse = v; },
+		setPlume( v ) { plumeLevel.value = v; },
+		get plume() { return plumeLevel.value; },
 		update( dt, t, camera ) {
 
 			group.position.copy( camera.position );
