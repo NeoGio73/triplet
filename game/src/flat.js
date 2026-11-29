@@ -157,7 +157,7 @@ export function createFlatView( game, { reason = '' } = {} ) {
 			if ( target === 'board' ) $( 'flatPin' ).classList.toggle( 'outlined', on );
 			if ( target === 'carry' ) $( 'flatLoad' ).classList.toggle( 'outlined', on );
 			if ( target === 'throttle' ) { document.querySelector( '#flat [data-console="throttle"]' )?.classList.toggle( 'outlined', on ); slider?.classList.toggle( 'outlined', on ); }
-			if ( [ 'star', 'basin', 'moon' ].includes( target ) ) { marks[ target ] = on; document.querySelector( '#flat [data-console="window"]' )?.classList.toggle( 'outlined', on ); drawStill(); }
+			if ( [ 'star', 'basin', 'moon', 'basin3' ].includes( target ) ) { marks[ target ] = on; document.querySelector( '#flat [data-console="window"]' )?.classList.toggle( 'outlined', on ); drawStill(); }
 
 		},
 		// the throttle and the window (Departure and Stop 1)
@@ -166,6 +166,7 @@ export function createFlatView( game, { reason = '' } = {} ) {
 		throttleDone() {},
 		aim,
 		setPlume( v ) { plumeStrength = v; drawStill(); },
+		flash() {},
 		burn( goal ) { if ( goal ) $( 'flatWindow' ).textContent = 'Through the window: the planet, close now: the ship is in orbit.'; },
 		setPulse( v ) { $( 'flatWindow' ).textContent = v ? 'Through the window: the planet swells and shrinks: the orbit is lopsided.' : 'Through the window: the planet, close now: the ship is in orbit.'; },
 		fade( to, s ) { root.style.transition = `opacity ${ s }s`; root.style.opacity = String( Math.max( 0.15, to ) ); return new Promise( r => setTimeout( r, s * 1000 ) ); },

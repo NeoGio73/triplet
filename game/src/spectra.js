@@ -210,3 +210,49 @@ export function msChart( host, { peaks, label = 'Mass spectrum', noiseFloor = 0,
 	return { shown };
 
 }
+
+/**
+ * The impact flash on the visible spectrograph (Stop 3): the glow of a hot body, peaking at `peakNm`, with bright
+ * atomic lines on it. The glow is Planck's law at the temperature Wien's law gives for that peak, so the drawn
+ * curve really peaks there. lines: [{ nm, label }]. Without `peakNm` the flash is faint and has no lines (a miss).
+ */
+export function flashChart( host, { lines = [], peakNm = null, wien = 2.897771955e6, label = 'The flash\'s spectrum' } ) {
+
+	const lo = 380, hi = 900, W = 620, H = 230, m = { l: 14, r: 14, t: 30, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+	const X = nm => m.l + ( nm - lo ) / ( hi - lo ) * pw;
+	host.classList.add( 'chart' );
+	const T = peakNm ? wien / peakNm : 2500;
+	const planck = nm => { const l = nm * 1e-9; return 1 / ( l ** 5 * ( Math.exp( 0.0143877735 / ( l * T ) ) - 1 ) ); };
+	const top = peakNm ? planck( peakNm ) : planck( hi ) * 3;
+	const glow = nm => planck( nm ) / top * ( peakNm ? 0.42 : 0.08 );
+	const line = nm => { let a = 0; for ( const L of lines ) { const q = ( nm - L.nm ) / 0.6; a += 0.55 / ( 1 + q * q ); } return a; };
+	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( label ) }" preserveAspectRatio="xMidYMid meet">`;
+	for ( let t = 400; t <= hi; t += 50 ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/>${ t % 100 ? '' : `<text x="${ x }" y="${ m.t + ph + 15 }" text-anchor="middle">${ t }</text>` }`; }
+	s += `<text x="${ m.l + pw / 2 }" y="${ H - 4 }" text-anchor="middle">wavelength / nm (vacuum)</text>`;
+	s += `<line class="ax" x1="${ m.l }" x2="${ m.l + pw }" y1="${ m.t + ph }" y2="${ m.t + ph }"/>`;
+	const pts = [];
+	for ( let i = 0; i <= pw * 3; i ++ ) { const nm = lo + ( hi - lo ) * i / ( pw * 3 ); pts.push( `${ X( nm ).toFixed( 2 ) },${ ( m.t + ph - Math.min( 1.05, glow( nm ) + line( nm ) ) * ph * 0.92 ).toFixed( 2 ) }` ); }
+	s += `<polyline class="tr" points="${ pts.join( ' ' ) }"/>`;
+	const placed = [];
+	for ( const L of lines ) { const x = X( L.nm ); const dy = placed.filter( p => Math.abs( p - x ) < 40 ).length * 12; placed.push( x ); s += `<text class="lab" x="${ x.toFixed( 1 ) }" y="${ m.t - 8 - dy }" text-anchor="middle">${ L.label }</text>`; }
+	s += `</svg>`;
+	host.innerHTML = s;
+
+}
+
+/** A gas chromatogram: one peak per compound, in order, of the given relative sizes (Stop 3: three of similar size). */
+export function chromatogram( host, { sizes, label = 'Gas chromatogram' } ) {
+
+	const W = 620, H = 150, m = { l: 14, r: 14, t: 14, b: 30 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+	host.classList.add( 'chart' );
+	const at = sizes.map( ( _, i ) => 0.25 + 0.5 * i / Math.max( 1, sizes.length - 1 ) );
+	const y = f => { let a = 0.02; sizes.forEach( ( h, i ) => { const q = ( f - at[ i ] ) / 0.018; a += h * Math.exp( - q * q / 2 ); } ); return a; };
+	const pts = [];
+	for ( let i = 0; i <= pw; i ++ ) { const f = i / pw; pts.push( `${ ( m.l + f * pw ).toFixed( 1 ) },${ ( m.t + ph - Math.min( 1, y( f ) ) * ph * 0.9 ).toFixed( 1 ) }` ); }
+	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( label ) }" preserveAspectRatio="xMidYMid meet">`;
+	s += `<line class="ax" x1="${ m.l }" x2="${ m.l + pw }" y1="${ m.t + ph }" y2="${ m.t + ph }"/><polyline class="tr" points="${ pts.join( ' ' ) }"/>`;
+	at.forEach( ( f, i ) => { s += `<text class="lab gcpeak" x="${ ( m.l + f * pw ).toFixed( 1 ) }" y="${ ( m.t + ph - sizes[ i ] * ph * 0.9 - 6 ).toFixed( 1 ) }" text-anchor="middle">${ i + 1 }</text>`; } );
+	s += `<text x="${ m.l + pw / 2 }" y="${ H - 6 }" text-anchor="middle">retention time →</text></svg>`;
+	host.innerHTML = s;
+
+}

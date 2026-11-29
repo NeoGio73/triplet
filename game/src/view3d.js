@@ -9,7 +9,7 @@ import { buildShip, drawClocks, drawGauge, drawBoard, drawCard } from './ship.js
 import { createSky } from './sky.js';
 import { createTouch } from './touch.js';
 import { $, panelOpen } from './ui.js';
-import { STOP1, STOP2, WORLD_DIR } from './skygeo.js';
+import { STOP1, STOP2, STOP3, WORLD_DIR } from './skygeo.js';
 import { throttleReadout } from './beats/departure.js';
 import { FEEDBACK, K } from './data.js';
 
@@ -170,7 +170,7 @@ export async function createView3D( game, renderer, params ) {
 		$( 'cross' ).hidden = m === 'aim';
 		$( 'aimRet' ).hidden = m !== 'aim';
 		$( 'modeAct' ).hidden = m !== 'aim';
-		$( 'modeAct' ).textContent = 'Take reading';
+		$( 'modeAct' ).textContent = game.beat?.aimWords?.button || 'Take reading';
 		$( 'modeLeave' ).textContent = m === 'aim' ? 'Leave the window' : 'Let go';
 		$( 'modeTitle' ).textContent = m === 'aim' ? 'Observation window' : tF.title;
 		const aimWords = game.beat?.aimWords || aF;
@@ -551,6 +551,7 @@ export async function createView3D( game, renderer, params ) {
 		aim() { if ( playing ) enterMode( 'aim' ); },
 		burn( goal ) { sky.burn( goal ); },
 		setPlume( v ) { sky.setPlume( v ); },
+		flash( dirArr, dist, strength ) { sky.flash( dirArr, dist, strength ); },
 		setPulse( v ) { sky.setPulse( v ); },
 		prepare( key ) { sky.prepare( key ); },
 		drawClocks( text ) { drawClocks( S.clockCanvas, text ); S.clockTex.needsUpdate = true; },
@@ -591,7 +592,7 @@ export async function createView3D( game, renderer, params ) {
 			if ( target === 'board' ) S.boardOutline.visible = on;
 			if ( target === 'throttle' ) S.outlineLever( on );
 			if ( target === 'carry' ) { const smp = game.G.sample; S.outlineThing( 'bayItem', on && smp?.at === 'bay' ); if ( smp?.dest ) S.outlineThing( smp.dest, on && smp.at === 'hand' ); if ( ! on ) for ( const id of [ 'gcms', 'nmr', 'polarimeter' ] ) S.outlineThing( id, false ); }
-			const MARKS = { star: [ STOP1.star.dir, 2.6 ], basin: [ STOP1.basins[ 0 ].dir, 2 ], moon: [ STOP2.moon.dir, 2.2 ] };
+			const MARKS = { star: [ STOP1.star.dir, 2.6 ], basin: [ STOP1.basins[ 0 ].dir, 2 ], moon: [ STOP2.moon.dir, 2.2 ], basin3: [ STOP3.basinDirs[ 0 ], 4 ] };
 			if ( MARKS[ target ] ) { if ( on ) { sky.mark( ...MARKS[ target ] ); markFor = target; } else if ( markFor === target ) { sky.mark( null ); markFor = null; } }
 
 		},

@@ -296,13 +296,6 @@
     "alkanes": {
       "chromatogram": "Three peaks of similar size. Each is one compound, with its own mass spectrum below.",
       "name_prompt": "Which compound is peak {{n}}?",
-      "names": [
-        "Nonane",
-        "Decane",
-        "Undecane",
-        "Dodecane",
-        "Tridecane"
-      ],
       "name_right": "Right: M⁺ at {{M}} is 14n + 2 with n = {{carbons}}, and the run of peaks 14 apart (43, 57, 71, 85) is an alkane chain.",
       "name_wrong": "{{name}}, C{{c}}H{{h}}, has mass 14 × {{c}} + 2 = {{mass}}. This one's molecular ion is at {{M}}.",
       "acid_prompt": "Alkanes this size would have evaporated from the lake bed long ago. What was {{alkane}} before the oven?",
@@ -310,7 +303,23 @@
       "acid_same": "Count again. The CO₂ that left took one carbon with it.",
       "acid_fewer": "Losing CO₂ removes a carbon; it never adds one. {{acid}} has fewer carbons than {{alkane}}.",
       "acid_two": "Losing CO₂ removes one carbon, not two.",
-      "recovery": "Re-run"
+      "recovery": "Re-run",
+      "alkane_names": {
+        "9": "Nonane",
+        "10": "Decane",
+        "11": "Undecane",
+        "12": "Dodecane",
+        "13": "Tridecane",
+        "14": "Tetradecane"
+      },
+      "acid_names": {
+        "9": "Nonanoic acid",
+        "10": "Decanoic acid",
+        "11": "Undecanoic acid",
+        "12": "Dodecanoic acid",
+        "13": "Tridecanoic acid",
+        "14": "Tetradecanoic acid"
+      }
     }
   }
 }

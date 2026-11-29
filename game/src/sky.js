@@ -17,7 +17,7 @@ import {
 	Fn, uniform, vec2, vec3, vec4, float, mix, normalWorld, positionLocal, uv, length, smoothstep, saturate, max, dot, sin,
 	sqrt, log, clamp, texture, instancedBufferAttribute, mx_noise_float
 } from 'three/tsl';
-import { makeStars, blackbodyRGB, BB_LOG_MIN, BB_LOG_MAX, WORLD_DIR as WD, STOP1, STOP2, turn as turnArr } from './skygeo.js';
+import { makeStars, blackbodyRGB, BB_LOG_MIN, BB_LOG_MAX, WORLD_DIR as WD, STOP1, STOP2, STOP3, turn as turnArr } from './skygeo.js';
 
 const STAR_R = 900; // stars sit on this sphere around the camera (the camera's far plane is beyond it)
 
@@ -173,8 +173,8 @@ export function createSky( scene ) {
 		stop3: () => {
 
 			const g = new THREE.Group();
-			g.add( at( sphere( 150, planetMat( { color: 0x7d7366, color2: 0xe3ddcf, noise: 0.03 } ) ), WORLD_DIR, 230 ) );
-			return { group: g, star: turn( WORLD_DIR, 85, 25 ) };
+			g.add( at( sphere( STOP3.planet.radius, planetMat( { color: 0x7d7366, color2: 0x6a6157, noise: 0.03, spots: STOP3.basins, spotDeg: STOP3.spotDeg } ), 96 ), V( STOP3.planet.dir ), STOP3.planet.dist ) );
+			return { group: g, star: V( STOP3.star ) };
 
 		},
 		stop4: () => {
@@ -225,6 +225,14 @@ export function createSky( scene ) {
 	const ringLevel = uniform( 2 );
 	ringMat.colorNode = vec4( vec3( 1.0, 0.83, 0.54 ).mul( ringLevel ), 1 );
 	const ring = new THREE.Mesh( new THREE.RingGeometry( 0.9, 1.0, 64 ), ringMat );
+	// an impact flash where a shot lands (Stop 3): bright on a basin, faint on bare ground
+	const flashMat = new THREE.SpriteNodeMaterial( { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } );
+	const flashLevel = uniform( 0 );
+	flashMat.colorNode = Fn( () => { const d = length( uv().sub( 0.5 ) ).mul( 2 ); return vec4( vec3( 1.0, 0.86, 0.62 ).mul( smoothstep( 1, 0, d ).pow( 2 ) ).mul( flashLevel ), 1 ); } )();
+	const flash = new THREE.Sprite( flashMat );
+	flash.visible = false; flash.renderOrder = 25;
+	group.add( flash );
+	let flashT = 0, flashPeak = 0;
 	ring.visible = false; ring.renderOrder = 30;
 	group.add( ring );
 
@@ -256,11 +264,15 @@ export function createSky( scene ) {
 		burn( goal ) { approachGoal = goal; },
 		setPulse( v ) { pulse = v; },
 		setPlume( v ) { plumeLevel.value = v; },
+		/** an impact flash `dist` along dir, bright or faint */
+		flash( dirArr, dist, strength ) { flash.position.set( dirArr[ 0 ] * dist, dirArr[ 1 ] * dist, dirArr[ 2 ] * dist ); flash.scale.setScalar( dist * 0.08 ); flash.visible = true; flashT = 0; flashPeak = strength; this.lastFlash = { strength }; },
+		lastFlash: null,
 		get plume() { return plumeLevel.value; },
 		update( dt, t, camera ) {
 
 			group.position.copy( camera.position );
 			if ( ring.visible ) { ringLevel.value = 1.5 + Math.sin( t * 5 ) * 0.8; ring.quaternion.copy( camera.quaternion ); }
+			if ( flash.visible ) { flashT += dt; flashLevel.value = flashPeak * 12 * Math.exp( - flashT * 2.2 ); if ( flashT > 3 ) flash.visible = false; }
 			const w = built[ current ];
 			if ( w?.planet ) {
 

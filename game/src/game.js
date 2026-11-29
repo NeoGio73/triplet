@@ -21,9 +21,10 @@ import { createRadio } from './voice.js';
 import { createDeparture } from './beats/departure.js';
 import { createStop1 } from './beats/stop1.js';
 import { createStop2 } from './beats/stop2.js';
+import { createStop3 } from './beats/stop3.js';
 
 // the beats that have their tasks; the others are still graybox (build steps 5 and 6)
-const CONTROLLERS = { departure: createDeparture, stop1: createStop1, stop2: createStop2 };
+const CONTROLLERS = { departure: createDeparture, stop1: createStop1, stop2: createStop2, stop3: createStop3 };
 // the instruments a container could be put in by mistake
 const INSTRUMENTS = [ 'vis', 'ir', 'gcms', 'nmr', 'polarimeter' ];
 
@@ -32,7 +33,7 @@ const SAVE_VERSION = 2;
 // (handoff 7.2). Counted only while the student is playing, not while paused or reading another console.
 const HANDS_ON = { outlineAfterS: 20, completesAfterS: 30 };
 // the console where each hands-on action happens in Flat mode
-const ACTION_PANEL = { throttle: 'throttle', star: 'window', basin: 'window' };
+const ACTION_PANEL = { throttle: 'throttle', star: 'window', basin: 'window', moon: 'window', basin3: 'window' };
 // the radio line that plays on arrival at each beat (handoff section 10); A3 plays at the comms console (build step 3)
 const ARRIVAL_RADIO = { departure: 'A1', stop2: 'A4', stop3: 'A5', stop4: 'A6', stop5: 'A7', return: 'B1' };
 const stopNumber = key => { const m = /^stop(\d)$/.exec( key || '' ); return m ? + m[ 1 ] : null; };
