@@ -17,7 +17,7 @@ import {
 	Fn, uniform, vec2, vec3, vec4, float, mix, normalWorld, positionLocal, uv, length, smoothstep, saturate, max, dot, sin,
 	sqrt, log, clamp, texture, instancedBufferAttribute, mx_noise_float
 } from 'three/tsl';
-import { makeStars, blackbodyRGB, BB_LOG_MIN, BB_LOG_MAX, WORLD_DIR as WD, STOP1, STOP2, STOP3, turn as turnArr } from './skygeo.js';
+import { makeStars, blackbodyRGB, BB_LOG_MIN, BB_LOG_MAX, WORLD_DIR as WD, STOP1, STOP2, STOP3, STOP4, STOP5, turn as turnArr } from './skygeo.js';
 
 const STAR_R = 900; // stars sit on this sphere around the camera (the camera's far plane is beyond it)
 
@@ -180,14 +180,44 @@ export function createSky( scene ) {
 		stop4: () => {
 
 			const g = new THREE.Group();
-			const star = turn( WORLD_DIR, 35, 10 ), giant = turn( WORLD_DIR, - 25, 8 ); // 60° apart, as seen from L4
-			g.add( at( starMesh( 4, 0xfff0d0 ), star, 820 ) );
-			g.add( at( starMesh( 1.6, 0xf3d6a8, 3 ), giant, 820 ) );
-			g.add( at( sphere( 22, planetMat( { color: 0x2b2826, color2: 0x47423d, noise: 0.25 } ), 32 ), WORLD_DIR, 120 ) );
-			return { group: g, star };
+			g.add( at( starMesh( 4, 0xfff0d0 ), V( STOP4.star ), 820 ) );
+			g.add( at( starMesh( 1.6, 0xf3d6a8, 3 ), V( STOP4.giant ), 820 ) ); // a bright point, as far as the star
+			g.add( at( sphere( STOP4.asteroid.radius, planetMat( { color: 0x2b2826, color2: 0x47423d, noise: 0.25 } ), 48 ), V( STOP4.asteroid.dir ), STOP4.asteroid.dist ) );
+			return { group: g, star: V( STOP4.star ) };
 
 		},
-		stop5: () => ( { group: new THREE.Group(), star: turn( WORLD_DIR, 120, 30 ) } ),
+		// outside, on the asteroid: a small, sharp star and the gas giant as a point, in the walk's frame (y up)
+		stop4out: () => {
+
+			const g = new THREE.Group();
+			g.add( at( starMesh( 2.6, 0xfff4e0, 14 ), V( STOP4.out.star ), 820 ) );
+			g.add( at( starMesh( 1.4, 0xf3d6a8, 4 ), V( STOP4.out.giant ), 820 ) );
+			return { group: g, star: V( STOP4.out.star ) };
+
+		},
+		// the dark companion: no disc and no glow, only the background stars smeared into arcs around it
+		stop5: () => {
+
+			const g = new THREE.Group();
+			const am = new THREE.SpriteNodeMaterial( { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending } );
+			am.colorNode = Fn( () => {
+
+				const p = uv().sub( 0.5 ).mul( 2 );
+				const r = length( p );
+				const ang = p.y.atan( p.x );
+				// two broken rings of smeared starlight, brighter in a few arcs
+				const ring1 = smoothstep( 0.05, 0.0, r.sub( 0.62 ).abs() ).mul( sin( ang.mul( 3 ).add( 0.7 ) ).mul( 0.5 ).add( 0.5 ).pow( 3 ) );
+				const ring2 = smoothstep( 0.035, 0.0, r.sub( 0.4 ).abs() ).mul( sin( ang.mul( 2 ).add( 2.4 ) ).mul( 0.5 ).add( 0.5 ).pow( 4 ) ).mul( 0.7 );
+				return vec4( vec3( 0.85, 0.9, 1.0 ).mul( ring1.add( ring2 ) ).mul( 1.6 ), 1 );
+
+			} )();
+			const arcs = new THREE.Sprite( am );
+			const d = 800, size = 2 * d * Math.tan( STOP5.ringDeg / 0.62 * Math.PI / 180 );
+			at( arcs, V( STOP5.hole ), d ).scale.set( size, size, 1 );
+			g.add( arcs );
+			return { group: g, star: V( STOP5.star ) };
+
+		},
 		return: () => {
 
 			const g = new THREE.Group();

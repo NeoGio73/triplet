@@ -9,7 +9,8 @@ import { buildShip, drawClocks, drawGauge, drawBoard, drawCard } from './ship.js
 import { createSky } from './sky.js';
 import { createTouch } from './touch.js';
 import { $, panelOpen } from './ui.js';
-import { STOP1, STOP2, STOP3, WORLD_DIR } from './skygeo.js';
+import { STOP1, STOP2, STOP3, STOP5, WORLD_DIR } from './skygeo.js';
+import { buildSurface } from './surface.js';
 import { throttleReadout } from './beats/departure.js';
 import { FEEDBACK, K } from './data.js';
 
@@ -43,6 +44,8 @@ export async function createView3D( game, renderer, params ) {
 	const S = buildShip( scene );
 	const sky = createSky( scene );
 	sky.show( 'departure' ); // the title backdrop
+	const SF = buildSurface( scene ); // the asteroid's surface, for the walk at Stop 4
+	let outside = false;
 
 	const { pipeline, U, build } = createPipeline( renderer, scene, camera, S );
 
@@ -130,6 +133,7 @@ export async function createView3D( game, renderer, params ) {
 
 	function walkable( x, z ) {
 
+		if ( outside ) return SF.walkable( x, z );
 		const r = 0.3;
 		if ( ! S.walkable.some( w => x > w.x0 + r && x < w.x1 - r && z > w.z0 + r && z < w.z1 - r ) ) return false;
 		for ( const b of S.blockers ) if ( ! b.disabled && x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r ) return false;
@@ -158,7 +162,8 @@ export async function createView3D( game, renderer, params ) {
 	// mode stands at the observation window with a narrow view and a reticle, and takes a reading where it points.
 
 	let mode = null;
-	const aim = { yaw: 0, pitch: 0, pos: new THREE.Vector3( - 4.12, 1.6, - 6.0 ), downX: 0, downY: 0, moved: 0 };
+	const AIM_WINDOW = new THREE.Vector3( - 4.12, 1.6, - 6.0 );
+	const aim = { yaw: 0, pitch: 0, pos: AIM_WINDOW.clone(), downX: 0, downY: 0, moved: 0 };
 	const CRUISE = K.game.cruise_speed_c;
 	const tF = FEEDBACK.departure.throttle, aF = FEEDBACK.stop1.aim;
 
@@ -171,8 +176,8 @@ export async function createView3D( game, renderer, params ) {
 		$( 'aimRet' ).hidden = m !== 'aim';
 		$( 'modeAct' ).hidden = m !== 'aim';
 		$( 'modeAct' ).textContent = game.beat?.aimWords?.button || 'Take reading';
-		$( 'modeLeave' ).textContent = m === 'aim' ? 'Leave the window' : 'Let go';
-		$( 'modeTitle' ).textContent = m === 'aim' ? 'Observation window' : tF.title;
+		$( 'modeLeave' ).textContent = m === 'aim' ? ( game.beat?.aimWords?.leave || 'Leave the window' ) : 'Let go';
+		$( 'modeTitle' ).textContent = m === 'aim' ? ( game.beat?.aimWords?.title || 'Observation window' ) : tF.title;
 		const aimWords = game.beat?.aimWords || aF;
 		$( 'modeHint' ).textContent = m === 'aim' ? ( touch.usingTouch ? aimWords.touch : aimWords.hint ) : `${ tF.prompt } ${ touch.usingTouch ? tF.touch : tF.keys }`;
 		$( 'modeRead' ).textContent = '';
@@ -182,6 +187,7 @@ export async function createView3D( game, renderer, params ) {
 
 			const d = game.beat?.aimStart || WORLD_DIR; // start looking at the world
 			aim.yaw = Math.atan2( - d[ 0 ], - d[ 2 ] ); aim.pitch = Math.asin( d[ 1 ] );
+			aim.pos.copy( outside ? player.pos : AIM_WINDOW ); // outside, the sighting tool is in the visor
 			camera.fov = 32; camera.updateProjectionMatrix();
 
 		} else tweenLook( 0, 0 );
@@ -208,8 +214,8 @@ export async function createView3D( game, renderer, params ) {
 
 	function lookAim( dx, dy, k ) {
 
-		aim.yaw = THREE.MathUtils.clamp( aim.yaw - dx * k, Math.PI / 2 - 1.3, Math.PI / 2 + 1.3 );
-		aim.pitch = THREE.MathUtils.clamp( aim.pitch - dy * k, - 1.0, 1.0 );
+		aim.yaw = outside ? aim.yaw - dx * k : THREE.MathUtils.clamp( aim.yaw - dx * k, Math.PI / 2 - 1.3, Math.PI / 2 + 1.3 );
+		aim.pitch = THREE.MathUtils.clamp( aim.pitch - dy * k, outside ? - 0.3 : - 1.0, outside ? 1.45 : 1.0 );
 
 	}
 
@@ -218,7 +224,7 @@ export async function createView3D( game, renderer, params ) {
 		const d = new THREE.Vector3(); camera.getWorldDirection( d );
 		const hit = game.aim( d.toArray() );
 		const r = $( 'aimRet' );
-		r.className = hit === 'star' || hit === 'basin' ? 'good' : 'bad';
+		r.className = [ 'star', 'basin', 'moon', 'giant', 'arcs' ].includes( hit ) ? 'good' : 'bad';
 		setTimeout( () => { r.className = ''; }, 500 );
 		if ( game.beat?.aimDone ) setTimeout( leaveMode, 1400 ); // the readings this window was needed for are in
 
@@ -311,12 +317,12 @@ export async function createView3D( game, renderer, params ) {
 
 		camera.getWorldDirection( camDir );
 		let best = null, bestScore = Infinity;
-		for ( const it of S.interact ) {
+		for ( const it of outside ? SF.interact : S.interact ) {
 
 			if ( it.enabled === false ) continue;
 			toIt.subVectors( it.pos, camera.position );
 			const d = toIt.length();
-			if ( d > ( it.kind === 'window' ? 3.4 : 2.3 ) ) continue;
+			if ( d > ( it.kind === 'window' ? 3.4 : it.kind === 'post' ? 3.0 : 2.3 ) ) continue;
 			toIt.divideScalar( d );
 			const ang = Math.acos( THREE.MathUtils.clamp( toIt.dot( camDir ), - 1, 1 ) );
 			if ( ang > 0.5 ) continue;
@@ -330,7 +336,7 @@ export async function createView3D( game, renderer, params ) {
 
 	}
 
-	function useTarget() { if ( target && game.active ) game.use( target.id ); }
+	function useTarget() { if ( target && game.active ) { if ( target.walk ) game.walk( target.id ); else game.use( target.id ); } }
 
 	// ---------------------------------------------------------------- fades
 
@@ -440,9 +446,11 @@ export async function createView3D( game, renderer, params ) {
 
 			const k = Math.min( 1, len ) / len; mx *= k; mz *= k;
 			const s = Math.sin( player.yaw ), c = Math.cos( player.yaw );
-			const dx = ( mx * c + mz * s ) * player.speed * dt, dz = ( - mx * s + mz * c ) * player.speed * dt;
+			const speed = outside ? WALK_OUT : player.speed; // outside, the suit's thrusters hold a steady 1.5 m/s
+			const dx = ( mx * c + mz * s ) * speed * dt, dz = ( - mx * s + mz * c ) * speed * dt;
 			const p = player.pos;
 			if ( walkable( p.x + dx, p.z + dz ) ) { p.x += dx; p.z += dz; } else if ( walkable( p.x + dx, p.z ) ) p.x += dx; else if ( walkable( p.x, p.z + dz ) ) p.z += dz;
+			if ( outside ) p.y = SF.eye( p.x, p.z );
 			const before = Math.floor( stepPhase / Math.PI );
 			stepPhase += dt * 7.2 * Math.min( 1, len );
 			if ( Math.floor( stepPhase / Math.PI ) !== before ) game.audio.footstep( 0.8 + Math.random() * 0.4 );
@@ -464,6 +472,7 @@ export async function createView3D( game, renderer, params ) {
 		camera.quaternion.setFromEuler( e );
 		camera.updateMatrixWorld();
 		sky.update( dt, t, camera );
+		if ( outside ) { SF.update( t, game.options.motion ); drawSight(); }
 		if ( mode === 'throttle' ) $( 'modeRead' ).innerHTML = throttleReadout( game.leverValue ).map( ( [ k, v ] ) => `<div><span class="lbl">${ k }</span> ${ v }</div>` ).join( '' );
 		S.reticle.visible = mode !== 'aim'; // at the glass the screen's reticle takes over
 		S.reticle.scale.setScalar( 1 + ( game.options.motion ? 0 : 0.04 * Math.sin( t * 3 ) ) );
@@ -514,6 +523,77 @@ export async function createView3D( game, renderer, params ) {
 			$( 'perfInfo' ).textContent = `${ fpsShow.toFixed( 0 ) } fps · scale ${ renderScale.toFixed( 2 ) }`;
 
 		}
+
+	}
+
+	// ---------------------------------------------------------------- outside (Stop 4): the visor and the sighting marks
+
+	const WALK_OUT = K.game.stop4.walk_speed_m_per_s;
+	let sight = []; // the sighting tool's marks: [{ dir: [x, y, z], label }]
+	const svgNS = 'http://www.w3.org/2000/svg', sightSvg = $( 'sightSvg' ), pv = new THREE.Vector3(), cdir = new THREE.Vector3();
+	function screenOf( d ) {
+
+		camera.getWorldDirection( cdir );
+		if ( cdir.x * d[ 0 ] + cdir.y * d[ 1 ] + cdir.z * d[ 2 ] < 0.05 ) return null;
+		pv.set( d[ 0 ], d[ 1 ], d[ 2 ] ).multiplyScalar( 500 ).add( camera.position ).project( camera );
+		return [ ( pv.x + 1 ) / 2 * innerWidth, ( 1 - pv.y ) / 2 * innerHeight ];
+
+	}
+
+	function drawSight() {
+
+		if ( ! sight.length ) { if ( sightSvg.childElementCount ) sightSvg.replaceChildren(); return; }
+		const parts = [];
+		if ( sight.length === 2 ) {
+
+			// the arc between the marks, drawn through the directions between them
+			const a = new THREE.Vector3( ...sight[ 0 ].dir ), b = new THREE.Vector3( ...sight[ 1 ].dir ), pts = [];
+			for ( let i = 0; i <= 24; i ++ ) { const d = a.clone().lerp( b, i / 24 ).normalize(); const p = screenOf( d.toArray() ); if ( p ) pts.push( p.map( v => v.toFixed( 1 ) ).join( ',' ) ); }
+			if ( pts.length > 1 ) parts.push( `<polyline points="${ pts.join( ' ' ) }" fill="none" stroke="rgba(255,211,138,.85)" stroke-width="2" stroke-dasharray="7 5"/>` );
+
+		}
+
+		for ( const m of sight ) {
+
+			const p = screenOf( m.dir );
+			if ( p ) parts.push( `<circle cx="${ p[ 0 ].toFixed( 1 ) }" cy="${ p[ 1 ].toFixed( 1 ) }" r="16" fill="none" stroke="#ffd38a" stroke-width="2"/><text x="${ ( p[ 0 ] + 20 ).toFixed( 1 ) }" y="${ ( p[ 1 ] - 12 ).toFixed( 1 ) }" fill="#ffd38a" font-size="14">${ m.label }</text>` );
+
+		}
+
+		sightSvg.innerHTML = parts.join( '' );
+
+	}
+
+	const hemiBase = S.lights.hemi.intensity;
+	async function goOutside() {
+
+		await view.fade( 0, 0.6 );
+		leaveMode();
+		outside = true;
+		SF.group.visible = true;
+		sky.show( 'stop4out' );
+		S.lights.hemi.intensity = 0.04; // no air to scatter light: the shadows are black
+		S.lights.sun.visible = false;
+		player.pos.copy( SF.spawn.pos ); player.yaw = SF.spawn.yaw; player.pitch = 0.05;
+		$( 'visor' ).hidden = false;
+		await view.fade( 1, 0.9 );
+
+	}
+
+	async function comeInside() {
+
+		await view.fade( 0, 0.6 );
+		leaveMode();
+		outside = false;
+		SF.group.visible = false;
+		SF.hideScoop();
+		sight = []; drawSight();
+		const w = sky.show( game.G.beat );
+		if ( w ) S.setStarlight( w.star );
+		S.lights.hemi.intensity = hemiBase;
+		$( 'visor' ).hidden = true;
+		spawnAt( 'airlock' );
+		await view.fade( 1, 0.9 );
 
 	}
 
@@ -592,11 +672,20 @@ export async function createView3D( game, renderer, params ) {
 			if ( target === 'board' ) S.boardOutline.visible = on;
 			if ( target === 'throttle' ) S.outlineLever( on );
 			if ( target === 'carry' ) { const smp = game.G.sample; S.outlineThing( 'bayItem', on && smp?.at === 'bay' ); if ( smp?.dest ) S.outlineThing( smp.dest, on && smp.at === 'hand' ); if ( ! on ) for ( const id of [ 'gcms', 'nmr', 'polarimeter' ] ) S.outlineThing( id, false ); }
-			const MARKS = { star: [ STOP1.star.dir, 2.6 ], basin: [ STOP1.basins[ 0 ].dir, 2 ], moon: [ STOP2.moon.dir, 2.2 ], basin3: [ STOP3.basinDirs[ 0 ], 4 ] };
+			const MARKS = { star: [ STOP1.star.dir, 2.6 ], basin: [ STOP1.basins[ 0 ].dir, 2 ], moon: [ STOP2.moon.dir, 2.2 ], basin3: [ STOP3.basinDirs[ 0 ], 4 ], arcs: [ STOP5.hole, 3 ] };
 			if ( MARKS[ target ] ) { if ( on ) { sky.mark( ...MARKS[ target ] ); markFor = target; } else if ( markFor === target ) { sky.mark( null ); markFor = null; } }
 
 		},
 		fade( to, s ) { return tween( v => { U.fade.value = v; }, U.fade.value, to, s * 1000 ); },
+		// the walk at Stop 4
+		goOutside, comeInside,
+		get outside() { return outside; },
+		visor( text ) { $( 'visorText' ).textContent = text || ''; },
+		setStation( id, state ) { SF.setStation( id, state ); },
+		dropScoop( seconds, height ) { SF.dropScoop( seconds, height ); },
+		/** the suit's thrusters carry the student to a post (a hands-on action left for 30 s) */
+		async moveTo( id ) { await view.fade( 0, 0.4 ); player.pos.copy( SF.stationPos( id ) ); player.pitch = - 0.2; await view.fade( 1, 0.5 ); },
+		sightMarks( list ) { sight = list; drawSight(); },
 		enter() { playing = true; touch.show( true ); lock(); },
 		leave() { leaveMode(); unlockQuiet(); touch.show( false ); touch.reset(); for ( const k in keys ) keys[ k ] = false; },
 		hud( on ) { for ( const id of [ 'hudTR', 'cross' ] ) $( id ).hidden = ! on; if ( ! on ) $( 'prompt' ).style.display = 'none'; },
@@ -616,7 +705,7 @@ export async function createView3D( game, renderer, params ) {
 	if ( auto ) runBenchmark( true );
 	else { $( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start'; $( 'status' ).textContent = `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ params.get( 'tier' ) ? 'chosen in the URL' : 'chosen last time' })`; }
 
-	Object.assign( debug, { S, sky, handCard, player, enterMode, leaveMode, fire, aim, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
+	Object.assign( debug, { S, SF, sky, handCard, player, enterMode, leaveMode, fire, aim, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
 	// live values (Object.assign would copy a getter's value once, so these are defined as getters)
 	Object.defineProperties( debug, { tier: { get: () => tierKey }, auto: { get: () => auto }, target: { get: () => target }, mode: { get: () => mode } } );
 	view.debug = debug;

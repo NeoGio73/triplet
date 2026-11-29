@@ -22,9 +22,12 @@ import { createDeparture } from './beats/departure.js';
 import { createStop1 } from './beats/stop1.js';
 import { createStop2 } from './beats/stop2.js';
 import { createStop3 } from './beats/stop3.js';
+import { createStop4 } from './beats/stop4.js';
+import { createStop5 } from './beats/stop5.js';
+import { createReturn } from './beats/return.js';
 
 // the beats that have their tasks; the others are still graybox (build steps 5 and 6)
-const CONTROLLERS = { departure: createDeparture, stop1: createStop1, stop2: createStop2, stop3: createStop3 };
+const CONTROLLERS = { departure: createDeparture, stop1: createStop1, stop2: createStop2, stop3: createStop3, stop4: createStop4, stop5: createStop5, return: createReturn };
 // the instruments a container could be put in by mistake
 const INSTRUMENTS = [ 'vis', 'ir', 'gcms', 'nmr', 'polarimeter' ];
 
@@ -33,7 +36,7 @@ const SAVE_VERSION = 2;
 // (handoff 7.2). Counted only while the student is playing, not while paused or reading another console.
 const HANDS_ON = { outlineAfterS: 20, completesAfterS: 30 };
 // the console where each hands-on action happens in Flat mode
-const ACTION_PANEL = { throttle: 'throttle', star: 'window', basin: 'window', moon: 'window', basin3: 'window' };
+const ACTION_PANEL = { throttle: 'throttle', star: 'window', basin: 'window', moon: 'window', basin3: 'window', arcs: 'window', walk: 'walk', sight: 'walk' };
 // the radio line that plays on arrival at each beat (handoff section 10); A3 plays at the comms console (build step 3)
 const ARRIVAL_RADIO = { departure: 'A1', stop2: 'A4', stop3: 'A5', stop4: 'A6', stop5: 'A7', return: 'B1' };
 const stopNumber = key => { const m = /^stop(\d)$/.exec( key || '' ); return m ? + m[ 1 ] : null; };
@@ -178,8 +181,8 @@ export function createGame( { params } ) {
 		G.sample = { item, dest, destName, where, at, onLoaded };
 		view.showSample( at, item );
 		startHandsOn( 'carry', () => loadSample( true ) );
-		audio.rumble( 1.0, 0.18 );
-		toast( C( 'arrived' ), 4500 );
+		if ( at !== 'hand' ) audio.rumble( 1.0, 0.18 );
+		toast( C( at === 'hand' ? 'taken' : 'arrived' ), 4500 ); // a container filled in the student's hands, or one that arrives
 		refresh();
 
 	}
@@ -262,7 +265,7 @@ export function createGame( { params } ) {
 	}
 
 	/** A mission card (handoff section 10): the real mission behind the stop, with its links. */
-	function missionCard( id ) {
+	function missionCard( id, { then = null } = {} ) {
 
 		const c = SCRIPT.mission_cards.find( k => k.id === id );
 		if ( ! c ) return;
@@ -273,7 +276,7 @@ export function createGame( { params } ) {
 			if ( c.credit ) b.append( el( 'p', { class: 'hint', text: `Credit: ${ c.credit }` } ) );
 			readMore( b, c.links.map( u => LINKS.find( l => l.url === u ) ).filter( Boolean ) );
 
-		}, { id: 'card:' + id } );
+		}, { id: 'card:' + id, onClose: then ? () => setTimeout( then, 250 ) : null } );
 
 	}
 
@@ -354,7 +357,7 @@ export function createGame( { params } ) {
 		if ( fadeOut ) await view.fade( 0.35, 0.8 );
 		G.clocks.beta = leg.beta;
 		view.setSpeed?.( leg.beta );
-		toast( say( FEEDBACK.departure.nav.cruise, G.fctx ), 3000 );
+		toast( say( G.beat === 'stop5' ? FEEDBACK.return.cruise : FEEDBACK.departure.nav.cruise, G.fctx ), 3000 );
 		audio.rumble( 3.2, 0.25 );
 		await view.fade( 0.35, 0.4 );
 		await spin( leg.earthYr, 3000 );
@@ -514,6 +517,9 @@ export function createGame( { params } ) {
 	T.raw = path => path.split( '.' ).reduce( ( o, k ) => o?.[ k ], FEEDBACK );
 	const ctx = {
 		G, audio, T, el, toast, openPanel, closePanel, panelId, log, answer, mistake, startHandsOn, stopHandsOn, cardReady, radio, linksFor, missionCard,
+		openBoard: () => openBoard(),
+		/** save now, mid-beat (the end of the mission: the verdict and the D2L username survive a reload) */
+		save: () => takeCheckpoint(),
 		get view() { return view; },
 		get fctx() { return G.fctx; },
 		fill: text => say( text, G.fctx ),
@@ -651,7 +657,7 @@ export function createGame( { params } ) {
 		$( 'titleQuestion' ).textContent = SCRIPT.mission_question;
 		$( 'namePrompt' ).textContent = `${ SCRIPT.title_screen.name_prompt } ${ SCRIPT.title_screen.note }`;
 		const ck = saved?.checkpoint;
-		if ( ck && ! saved.ended && beatIndex( ck.beat ) >= 0 ) {
+		if ( ck && ( ! saved.ended || ck.beat === 'return' ) && beatIndex( ck.beat ) >= 0 ) { // a finished mission reopens at its code
 
 			$( 'btnContinue' ).hidden = false;
 			$( 'btnContinue' ).textContent = `Continue (${ beatName( ck.beat ) })`;
@@ -706,6 +712,8 @@ export function createGame( { params } ) {
 		loadNow() { if ( G.sample ) { pickUp(); loadSample( false ); } },
 		get leverValue() { return beat?.leverValue ?? 0; },
 		aim: dir => beat?.aim?.( dir ) ?? null,
+		// a post on the asteroid's surface (Stop 4): the drop test, the marked spots, the sighting post, the hatch
+		walk( id ) { if ( G.playing && ! G.busy ) beat?.walk?.( id ); },
 		get beat() { return beat; },
 		rating: () => rating( G.reserve ),
 		setTier( key, auto ) { G.tier = { key, auto }; savePrefs(); },

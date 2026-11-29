@@ -163,7 +163,7 @@ export function createStop2( ctx ) {
 			const c = el( 'canvas', { width: '640', height: '360', class: 'still', 'aria-label': 'The probe camera' } );
 			b.append( c );
 			cam?.stop();
-			cam = playPass( c, { ...st.pass, label: T( 'stop2.pass.count' ), unit: T( 'stop2.pass.unit' ) } );
+			cam = playPass( c, { ...st.pass, label: T( 'stop2.pass.count' ), unit: T( 'stop2.pass.unit' ), stills: ctx.view.name === 'Flat' } ); // Flat: a still with the grain count
 			if ( st.pass.done && ! st.pass.thick && ! st.choice ) {
 
 				b.append( el( 'p', { text: ctx.fill( ctx.scriptLine( 'stop2.thin_plume' ) ) } ) );

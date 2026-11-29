@@ -28,7 +28,7 @@ export function createFlatView( game, { reason = '' } = {} ) {
 	for ( const r of ROOMS ) {
 
 		const col = el( 'section', { class: 'room', 'aria-label': r.name }, el( 'h3', { text: r.name } ) );
-		if ( r.key === 'lab' ) col.append( el( 'p', { class: 'window', id: 'flatWindow' } ) );
+		if ( r.key === 'lab' ) col.append( el( 'canvas', { width: '480', height: '300', class: 'still small', id: 'flatWindowStill', 'aria-hidden': 'true' } ), el( 'p', { class: 'window', id: 'flatWindow' } ) );
 		for ( const c of CONSOLES.filter( k => k.room === r.key ) ) col.append( el( 'button', { class: 'choice', type: 'button', 'data-console': c.id, text: c.label, onclick: () => game.use( c.id ) } ) );
 		if ( r.key === 'bridge' ) col.append( el( 'p', { class: 'note', id: 'flatReserve' } ) );
 		if ( r.key === 'lab' ) {
@@ -68,7 +68,17 @@ export function createFlatView( game, { reason = '' } = {} ) {
 			slider = el( 'input', { type: 'range', min: '0', max: String( CRUISE ), step: '0.01', value: String( game.leverValue ), class: 'wide-range', 'aria-label': 'Throttle lever (fraction of c)' } );
 			readout = el( 'div', { class: 'readout' } );
 			slider.addEventListener( 'input', () => game.lever( + slider.value ) );
-			b.append( bow, slider, readout );
+			// the three stills of handoff section 5, at rest, at 0.50 c and at 0.90 c
+			const three = el( 'div', { class: 'three' } );
+			for ( const beta of [ 0, 0.5, CRUISE ] ) {
+
+				const c = el( 'canvas', { width: '220', height: '220', class: 'still', 'aria-label': `The sky ahead at ${ beta.toFixed( 2 ) } c` } );
+				bowView( c, beta );
+				three.append( el( 'figure', { 'data-beta': String( beta ) }, c, el( 'figcaption', { text: beta ? `${ beta.toFixed( 2 ) } c` : 'at rest' } ) ) );
+
+			}
+
+			b.append( three, bow, slider, readout );
 			drawThrottle();
 
 		}, { id: 'throttle', onClose: () => { bow = slider = readout = null; } } );
@@ -80,6 +90,7 @@ export function createFlatView( game, { reason = '' } = {} ) {
 		if ( ! bow ) return;
 		const beta = game.leverValue;
 		bowView( bow, beta );
+		document.querySelectorAll( '#panel .three figure' ).forEach( f => f.classList.toggle( 'near', Math.abs( + f.dataset.beta - beta ) < 0.13 ) );
 		slider.value = String( beta );
 		slider.disabled = beta >= CRUISE - 1e-9;
 		readout.innerHTML = '';
@@ -122,7 +133,15 @@ export function createFlatView( game, { reason = '' } = {} ) {
 
 	return {
 		name: 'Flat',
-		showBeat( key ) { const b = beatByKey( key ); $( 'flatWindow' ).textContent = `Through the window: ${ b.view }.`; },
+		showBeat( key ) {
+
+			const b = beatByKey( key );
+			$( 'flatWindow' ).textContent = `Through the window: ${ b.view }.`;
+			const c = $( 'flatWindowStill' ), spec = STILLS[ key ];
+			c.hidden = ! spec;
+			if ( spec ) windowStill( c, spec, { plume: key === 'stop2' ? 0.7 : 1 } );
+
+		},
 		prepare() {},
 		drawClocks() {}, // the clock block on screen is the clock in Flat mode
 		drawReserve( units, total ) { $( 'flatReserve' ).textContent = `Reserve: ${ units } of ${ total } units.`; },
@@ -156,8 +175,9 @@ export function createFlatView( game, { reason = '' } = {} ) {
 
 			if ( target === 'board' ) $( 'flatPin' ).classList.toggle( 'outlined', on );
 			if ( target === 'carry' ) $( 'flatLoad' ).classList.toggle( 'outlined', on );
+			if ( target === 'walk' || target === 'sight' ) document.querySelector( '#flat [data-console="airlock"]' )?.classList.toggle( 'outlined', on );
 			if ( target === 'throttle' ) { document.querySelector( '#flat [data-console="throttle"]' )?.classList.toggle( 'outlined', on ); slider?.classList.toggle( 'outlined', on ); }
-			if ( [ 'star', 'basin', 'moon', 'basin3' ].includes( target ) ) { marks[ target ] = on; document.querySelector( '#flat [data-console="window"]' )?.classList.toggle( 'outlined', on ); drawStill(); }
+			if ( [ 'star', 'basin', 'moon', 'basin3', 'arcs' ].includes( target ) ) { marks[ target ] = on; document.querySelector( '#flat [data-console="window"]' )?.classList.toggle( 'outlined', on ); drawStill(); }
 
 		},
 		// the throttle and the window (Departure and Stop 1)

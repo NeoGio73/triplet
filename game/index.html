@@ -76,7 +76,7 @@
 	.primary:disabled { opacity: .5; }
 	.choice { text-align: left; padding: 8px 12px; color: var(--ink); background: #12181b; border: 1px solid #4b5a62; cursor: pointer; }
 	.choice:hover:not(:disabled) { border-color: #8a989f; }
-	.feedback { margin-top: 10px; padding: 8px 10px; border-left: 3px solid; }
+	.feedback { margin-top: 10px; padding: 8px 10px; border-left: 3px solid; } .feedback:empty { display: none; }
 	.feedback.good { border-color: var(--good); }
 	.feedback.bad { border-color: var(--bad); }
 	.choices { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
@@ -127,6 +127,12 @@
 	#aimRet::before, #aimRet::after { content: ''; position: absolute; background: rgba(159,224,255,.9); }
 	#aimRet::before { left: 21px; top: -10px; width: 2px; height: 64px; } #aimRet::after { top: 21px; left: -10px; height: 2px; width: 64px; }
 	#aimRet.good { border-color: var(--good); } #aimRet.bad { border-color: var(--bad); }
+	#sightSvg { left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 4; }
+	#visor { position: fixed; left: 50%; top: 66px; transform: translateX(-50%); width: min(620px, 92vw); padding: 8px 14px; background: rgba(6,14,20,.72); border: 1px solid rgba(159,224,255,.45); border-radius: 6px; z-index: 5; color: #dff3ff; font-size: 15px; line-height: 1.4; }
+	#visor[hidden] { display: none; }
+	@media (max-width: 700px) { #visor { top: 104px; font-size: 14px; } }
+	#visorLabel { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(159,224,255,.8); }
+	#visorText:empty::after { content: '…'; color: rgba(159,224,255,.5); }
 
 	/* spectra (from Dragonfly Field Lab's charts) */
 	.chart svg { width: 100%; height: auto; display: block; background: #0a0f13; border: 1px solid var(--line); }
@@ -137,6 +143,22 @@
 	.chart .st { stroke: #9fd6ff; stroke-width: 2; } .chart .noise { stroke: #4f6370; stroke-width: 1.5; }
 	.chart .rest { stroke: #9fe0b0; stroke-width: 1.5; stroke-dasharray: 5 4; } .chart .rest.outlined { stroke: #ffd38a; stroke-width: 3; animation: none; }
 	.chart.vis { cursor: ew-resize; touch-action: none; margin: 6px 0; } .chart.vis:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+	.chart svg text.integral { fill: #9fe0b0; font-weight: 600; } .chart .zooms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+	.chart.stretch { cursor: ew-resize; touch-action: none; margin: 6px 0; } .chart.stretch:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+	/* the polarimeter (Stop 4) */
+	.polar .polarRow { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+	.polar .dial { width: 200px; height: 200px; cursor: ew-resize; touch-action: none; } .polar .dial:focus-visible { outline: 2px solid var(--blue); }
+	.polar .fieldBox { text-align: center; } .polar .field { width: 120px; height: 120px; border-radius: 50%; border: 2px solid #3a464e; }
+	.polar .bar { width: 120px; height: 8px; background: #1a2228; margin-top: 6px; } .polar .bar i { display: block; height: 100%; background: #f3efe4; }
+	.polar .lbl { font-size: 12px; color: var(--dim); margin-top: 4px; } .polar .dialRange { width: 100%; margin-top: 8px; } .polar .read { font-family: var(--mono); }
+	#codeOut .code { font: 600 28px var(--mono); letter-spacing: .08em; color: var(--warn); margin: 8px 0; user-select: all; }
+	.scheme svg { display: block; max-width: 600px; }
+	.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; } .three figure { margin: 0; text-align: center; opacity: .6; } .three figure.near { opacity: 1; } .three canvas { width: 100%; height: auto; } .three figcaption { font-size: 12px; color: var(--dim); }
+	canvas.still.small { width: 100%; max-width: 320px; height: auto; display: block; }
+	.sightDial { max-width: 340px; display: block; margin: 0 auto; }
+	.visorbox { padding: 8px 12px; background: rgba(6,14,20,.72); border: 1px solid rgba(159,224,255,.45); border-radius: 6px; color: #dff3ff; }
+	canvas.sandbox { width: 100%; max-width: 560px; display: block; border: 1px solid var(--line); background: #05080b; cursor: crosshair; }
+	.strip { display: block; width: 100%; border: 1px solid var(--line); background: #05080b; }
 	.wide-range { width: 100%; margin: 4px 0 10px; }
 	canvas.still { width: 100%; max-width: 640px; height: auto; display: block; margin: 6px auto; border: 1px solid var(--line); } canvas.still.aimable { cursor: crosshair; }
 	.readout div { font-family: var(--mono); font-size: 13px; }
@@ -202,6 +224,8 @@
 </div>
 <div id="cross" class="hud" hidden></div>
 <div id="aimRet" class="hud" hidden></div>
+<svg id="sightSvg" class="hud" aria-hidden="true"></svg>
+<div id="visor" hidden><div id="visorLabel">Visor</div><div id="visorText"></div></div>
 <div id="modeHud" hidden>
 	<div id="modeTitle"></div>
 	<div id="modeRead"></div>

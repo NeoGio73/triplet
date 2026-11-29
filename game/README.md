@@ -1,13 +1,17 @@
 # Triplet: the game
 
-Build steps 1 to 4 of `HANDOFF.md` section 14.
+Build steps 1 to 8 of `HANDOFF.md` section 14. Step 9, the Blender art and the Fish Audio recordings, needs the author.
 
 - **Step 1:** the shell from Daughter boots with the quality tiers, a graybox ship, the two clocks from Miller's Planet Lab, and saving at the start of every stop. There is no controller code.
 - **Step 2:** the seed function, which gives each student their own numbers from the name typed on the title screen, the reserve, the mission log and the evidence board.
 - **Step 3:** Departure, with the throttle and the sky at speed, and Stop 1, with the aim through the window and the drag of the sodium lines. Both are played in full, in 3D and in Flat mode.
 - **Step 4:** Stop 2, the plume moon: the period books the pass, the probe camera, the cartridge carried to the GC-MS, and three grains read from their mass spectra. Departure to the end of Stop 2 is the handoff's testing milestone, about 19 minutes of play.
 
-Stops 3 to 5 have no tasks yet. Their consoles open stubs that name the build step that brings each task. A graybox button on the navigation console finishes such a stop, hands the student its evidence card to pin, and goes on to the next stop.
+- **Step 5:** Stops 3, 4 and 5: the impactor gun and the dry lake bed, the walk on the Trojan asteroid with the NMR and the polarimeter, and the beacon dropped toward the dark companion.
+
+- **Step 6:** the Return: the trip home, the new voice, the twin vials, the verdict at the board, the mission log and the completion code.
+- **Step 7:** every Flat-mode twin of handoff section 5, and a still of the window at every beat.
+- **Step 8:** the playthrough test of handoff section 13 (`test/playthrough.mjs`), and the link check (`test/links.mjs`).
 
 ## Run it
 
@@ -36,7 +40,7 @@ Then open http://localhost:5180/.
 npm test
 ```
 
-This runs three checks, each of which can also be run on its own:
+This runs every check but the links, each of which can also be run on its own:
 
 | Command | What it checks |
 | --- | --- |
@@ -45,6 +49,10 @@ This runs three checks, each of which can also be run on its own:
 | `npm run test:step2` | Build step 2 in headless Chromium (63 checks), with the game's numbers compared with `../data/seed_vectors.json`, not with the game's own function |
 | `npm run test:step4` | Build step 4 in headless Chromium (55 checks): Stop 2 in 3D with a wrong period and the wait of one orbit, in Flat mode with the noisy spectra (all three grains still named), and with the carry left to finish by itself |
 | `npm run test:step3` | Build step 3 in headless Chromium (76 checks): Departure and Stop 1 played by hand in 3D (seed 0, with the mistakes of handoff 7.2) and in Flat mode (seed 42, with every hands-on action left to finish by itself) |
+| `npm run test:step5` | Build step 5 in headless Chromium (STEP5_COUNT checks): Stops 3, 4 and 5 played by hand in 3D at seed 0 with the mistakes of handoff 7.2, and in Flat mode at seeds 42 and 2211 with this student's numbers and the hands-on actions left to finish by themselves |
+| `npm run test:step6` | Build step 6 in headless Chromium (STEP6_COUNT checks): the Return in 3D at seed 0 with wrong vials, the verdict "life" and the wrong cards, the log, B1 and B2, the code checked against Daughter's code function and kept after a reload; and in Flat mode at seed 42 |
+| `npm run test:playthrough` | Build step 8, the checks of handoff section 13 (PLAY_COUNT checks): whole missions from the title to the code in Flat mode, at seeds 0, 1 and 42 with every answer from `../data/seed_vectors.json`, at seed 2211 with a reload and Continue at the start of every beat, and at seed 0 with every answer wrong, the reserve at 0 and every impactor missed. Also every caption, and no controller |
+| `npm run test:links` | Every link in `../data/nasa_links.json` still opens. It needs the open internet, so it is not part of `npm test` |
 
 The two browser checks start their own dev server and drive Chromium through Playwright (`test/lib.mjs`). `test/shell.mjs` checks, among other things:
 
@@ -107,6 +115,75 @@ The prompts, feedback, worked answers and reasons are in `../data/feedback.json`
 
 The probe camera's grain counts (340 on a clean pass, 24 on a thin one) are invented and are in `../data/constants.json`, with a line in the check log.
 
+## Stop 3 (handoff section 8)
+
+- **The gun:** through the observation window, at a pale basin on the planet below. A shot on bare ground is a faint flash with no lines: the second impactor is free, each one after it costs 1 unit, and after three misses the gun locks on. A shot at empty sky fires nothing. The gun fires on a basin by itself after 30 s.
+- **The lines:** the flash on the visible spectrograph, with the glow under its five bright lines. Each pair is matched to calcium, sodium or potassium from the reference card (a wrong element is crossed out, at no cost). The console works out the 0.007 nm shift at 3.4 km/s to say why no correction is needed.
+- **Wien's law:** the temperature from the peak, with this student's peak; a miss shows the formula, a second the worked answer, at no cost. Then what 4,000 K means, and the Impacts card.
+- **The drop probe and the powder cup:** the probe drills the basin and the cup is carried to the GC-MS oven (the carry of Stop 2).
+- **The alkanes:** three peaks of similar size on the chromatogram, each with its mass spectrum. Each is named (a wrong alkane shows its own mass, 14n + 2), and then the acid it was before the oven; the acid with the same number of carbons gets "Count again". A wrong alkane or acid costs 1 unit.
+- **The end:** card 3, the Curiosity card, and the burn for the Trojan point.
+
+## Stop 4 (handoff section 8)
+
+- **The sandbox (bridge, navigation):** the restricted three-body problem in the frame that turns with the gas giant (`src/lagrange.js`). A click puts the asteroid anywhere at rest; Nudge it kicks it near L4, where it circles back. The real giant would take about 150 orbits to swing once about L4, so the sandbox uses a star 99 times as heavy as the giant and says so: still above 24.96, so L4 still holds. Then the mass ratio, 3,300, at no cost.
+- **The walk (`src/surface.js`):** the airlock opens onto a dark plain with the ship overhead on its tether and a lit path with five posts. The visor (top of the screen) carries the lines. The thrusters hold the walk at 1.5 m/s.
+  1. **Step out:** the gravity and thrusters line.
+  2. **The drop test:** at the first post, a guess (longer or shorter than on Earth: logged, no cost), then the scoop falls from 1.5 m for 14.6 s, timed on the visor.
+  3. **Collect:** E at each of the three marked posts.
+  4. **The triangle:** the sighting post gives a sighting tool (the aim mode, outside): the star first, then the gas giant. The visor joins the marks and shows its scale, and the student reads the angle (accept 59 to 61°, no cost). The visor then draws the equal-sided triangle.
+  After 30 s at any step the suit's thrusters carry the student to the next post; at the sighting post the tool marks both bodies.
+- **Back in the lab:** the canister is in hand at the airlock and goes to the GC-MS. The water extract, the chromatogram, fraction 3 into an NMR tube, and the tube into the NMR.
+- **NMR:** the crowd at 3.2 to 3.9 ppm and the two doublets, with their integrals, and a zoomed box in hertz under each so that J can be read. Task 1 (no cost), Task 2 with the axial rule (a wrong anomer costs 1 unit), Task 3 (a wrong sugar costs 1 unit), and the rotations (36 to 37%, no cost).
+- **The polarimeter (`src/polarimeter.js`):** a dial, the field of view and its brightness bar, and a slider under them (the Flat twin). The dial clicks onto the dark point within 0.05°; a reading taken while the field is still bright is turned back. The reference tube first (this student's +5.26°), then the sample at 0.00°, then Task 4 (no cost). The dial is outlined after 20 s and turns itself to the dark point after 30 s.
+- **The end:** card 4, the Bennu card and then the Lucy card, and the burn for the dark companion.
+
+Flat mode walks as stills (handoff section 5): the airlock opens a still of the surface, the scoop falls on it with a timer, the spots are clicked on it, and the sky still takes the two marks and draws the angle.
+
+Invented for the picture, not numbers the student uses: the sandbox's mass ratio of 99, the NMR crowd's heights and the 400 MHz field that turns J into ppm, the chromatogram peak heights, and the polarimeter's brightness curve (sin² of the dial's distance from the dark point, made steeper so the dark point is easy to see).
+
+## Stop 5 (handoff section 8)
+
+- **The search:** nothing marks the dark companion but the stars smeared into arcs around it. The student sweeps the window and locks on there (Lock on); elsewhere "Ordinary stars there". It locks on by itself after 30 s.
+- **The beacon console:** the ship's orbit (10,000 rₛ), then Release the beacon: it falls toward the arcs for 65.6 s of real time, the beacon's own clock running on the screen.
+- **The burst:** the strobe line, then the replay 100 times slower: a strip of flashes spaced as they arrive and coloured as received, ending in the infrared (the Flat twin is the same strip). The four rows of the handoff's table follow, with this student's values.
+- **The film:** what is it now? The aldehyde idea is checked by the spacing, at no cost.
+- **The readings (`stretchChart`):** the received bands are stretched back onto the rest marks by a drag, the arrow keys or the slider under the chart, and click on within 2 cm⁻¹; then Read the factor. A first factor off the marks, or a wrong first distance, loses the reading: the middle reading (25 rₛ, 0.800) is used instead, with no reserve spent. The last reading (0.684) gives r, the beacon's clock rate there, and why the signal ends. The stretch clicks onto the marks by itself after 30 s.
+- **The end:** card 5, the Gaia BH1 card crediting ESA, and the burn for home.
+
+## The Return and the debrief (handoff section 8)
+
+- **The trip home:** the time-lapse of the second leg, then radio B1, the new voice, with this student's two clocks.
+- **The twin vials (sample shelf):** the placeholder ketone, (R)-3-methylpentan-2-one, a still scheme of the enol step and why each vial racemizes, then the ee of each vial with this student's half-life (no cost: feedback, then the worked answer), and the point: the two vials are the two clocks.
+- **The verdict (evidence board):** the mission question, the three statements with the response written for each, then the two cards that support it most (no more than two can be picked). Both are logged; neither gates anything.
+- **The debrief:** the mission log with the seed, both clocks, every answer and mistake, the reserve, the rating, the verdict and every link, then radio B2 and the completion code.
+
+## The completion code
+
+`src/code.js` is Daughter's, unchanged: SHA-256 of the secret, the D2L username and the fields prefix, half-points and the local date, shown as `PREFIX-XXXX-XXXX`. The student types the D2L username on the debrief screen (the name from the title screen is filled in to start with). Every rating earns the same 8 points (`../data/constants.json`, the recommendation in handoff 7.2).
+
+`src/config.js` holds the prefix and the secret. Both are placeholders (`TR` and a marked string) until the author picks the prefix, generates the secret and registers them in the private checker; until then the code screen says the checker will not accept the code. Set `codeRegistered: true` once they are registered.
+
+A finished mission stays saved: the title screen offers Continue, which goes straight back to the log and the same code.
+
+## Flat mode's twins (handoff section 5)
+
+| Action in 3D | In Flat mode |
+| --- | --- |
+| Drag or stretch a spectrum | A slider under the spectrum (Stop 1's sodium lines, Stop 5's film) |
+| Aim the spectrograph, the probe or the gun | A click on a still of the window |
+| Find the dark companion | A click on the arcs in a still of the star field |
+| Push the throttle | A slider, three stills at rest, 0.50 c and 0.90 c, the sky at the lever's speed, and both clock rates |
+| Carry and load a sample | One Load sample button |
+| Turn the polarimeter dial | A slider, with the field's brightness as a bar |
+| Walk on the asteroid | Stills: the surface (Step out, the spots to click), the scoop falling with its timer, and the sky |
+| Measure the 60° angle | A click on the star and the giant in the sky still; the angle and the triangle are drawn |
+| Watch the plume pass | A still of the plume with the grain count, redrawn once a second |
+| Watch the strobe replay | The strip of flashes, spaced and coloured as received |
+| Pin a card | One button, and the board is a list |
+
+The deck plan also shows a still of the window at every beat.
+
 ## Each student's mission (handoff 7.3)
 
 The title screen turns the name or ID into a seed (FNV-1a), and shows it as it is typed. With no name, the student flies seed 0, the storyboard run. `src/mission.js` turns the seed into every displayed number and accepted range. It is a line-for-line port of `tools/mission_values.py`, and `npm run test:seed` holds the two to the last digit. Card text and radio lines fill their `{section.name|d}` placeholders from it exactly as `tools/render_script.py` does. Line B1 has its own clip for each leg length: `public/audio/radio/B1-<leg in tenths of a light-year>.mp3`, for example `B1-120.mp3` at 12.0 light-years.
@@ -130,7 +207,8 @@ Until each stop is built, a card's front shows the words of `front_shows` in a d
 - **Keyboard and mouse:** WASD or the arrow keys move, the mouse looks (pointer lock, or drag with the button held when an iframe blocks the lock), E uses, and Esc pauses.
 - **Touch:** the stick moves, a drag anywhere else looks, and the Use button uses. The controls appear on a touch screen, or the first time the screen is touched.
 - **At the throttle:** W and S, the arrow keys, or a drag up and down move the lever; E, Esc or Let go hands the controls back.
-- **At the window:** the mouse, a drag or the arrow keys aim; E, a click or Take reading takes a reading; Esc, Q or Leave the window steps back.
+- **At the window:** the mouse, a drag or the arrow keys aim; E, a click or the button (Take reading, Fire, Lock on) acts; Esc, Q or Leave the window steps back.
+- **Outside (Stop 4):** walk as in the ship; E uses the post in view. At the sighting post the sighting tool works like the window, with Mark.
 
 ## The ship
 
@@ -155,11 +233,15 @@ Both clocks hang on a wall in every room and also sit in the corner of the scree
 | `src/log.js` | The reserve, the rating and the mission log |
 | `src/board.js` | The evidence cards, with each student's numbers, and the board panel |
 | `src/widgets.js` | Multiple choice with wrong choices crossed out, a typed number with the two-miss rule, and a single pick (handoff 7.2) |
-| `src/beats/departure.js`, `src/beats/stop1.js`, `src/beats/stop2.js` | Departure, Stop 1 and Stop 2: each beat's consoles, answers, mistakes and ending |
+| `src/beats/departure.js`, `src/beats/stop1.js` to `src/beats/stop5.js`, `src/beats/return.js` | Departure, Stops 1 to 5 and the Return: each beat's consoles, answers, mistakes and ending |
+| `src/code.js`, `src/config.js` | The completion code (Daughter's, unchanged), and its prefix and secret (placeholders for the author) |
+| `src/surface.js` | The asteroid's surface for the walk at Stop 4: the ground, the path, the posts, the falling scoop |
+| `src/lagrange.js` | The Lagrange sandbox: the restricted three-body problem, integrated live |
+| `src/polarimeter.js` | The polarimeter's dial, field of view and brightness bar |
 | `src/probecam.js` | The probe camera's pass, on a 2D canvas |
-| `src/skygeo.js` | The sky as plain numbers: the stars, aberration and Doppler colour, the throttle readouts, and Stop 1's targets |
-| `src/spectra.js` | IR and visible spectra as SVG, with the drag (from Dragonfly Field Lab's charts) |
-| `src/flatviews.js` | Flat mode's pictures: the sky ahead at speed, and the window still to click on |
+| `src/skygeo.js` | The sky as plain numbers: the stars, aberration and Doppler colour, the throttle readouts, and each stop's targets |
+| `src/spectra.js` | IR, visible, mass and NMR spectra and chromatograms as SVG, with the drag and the stretch (from Dragonfly Field Lab's charts) |
+| `src/flatviews.js` | Pictures without 3D: the sky ahead at speed, the window stills, the surface and the visor's scale and triangle |
 | `src/view3d.js` | The 3D front end: tiers, benchmark, safety net, walking, looking, using (from Daughter's `main.js`), and the throttle and aim modes |
 | `src/flat.js` | Flat mode: the deck plan, with every console the 3D ship has |
 | `src/engine.js` | Renderer, tiers and post-processing (from Daughter, with a lit ship's look) |

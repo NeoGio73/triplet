@@ -256,3 +256,130 @@ export function chromatogram( host, { sizes, label = 'Gas chromatogram' } ) {
 	host.innerHTML = s;
 
 }
+
+/**
+ * A ¹H NMR spectrum in D₂O (Stop 4): chemical shift from `hi` ppm on the left to `lo` on the right, lines as narrow
+ * Lorentzians. lines: [[ppm, height]]. doublets: [{ ppm, J (Hz), area, label }] are drawn with their integrals, and
+ * each gets a zoomed box below in hertz, so its splitting can be read. MHz: the spectrometer's frequency.
+ */
+export function nmrChart( host, { lines = [], doublets = [], MHz = 400, lo = 3.0, hi = 6.0, label = '¹H NMR spectrum' } ) {
+
+	const W = 620, H = 220, m = { l: 14, r: 14, t: 26, b: 34 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+	const X = p => m.l + ( hi - p ) / ( hi - lo ) * pw;
+	const w = 0.0035; // half width at half height, ppm
+	const all = [ ...lines ];
+	for ( const d of doublets ) { const half = d.J / MHz / 2; all.push( [ d.ppm + half, d.area / 2 * 9 ], [ d.ppm - half, d.area / 2 * 9 ] ); }
+	const y = p => { let a = 0; for ( const [ c, h ] of all ) { const q = ( p - c ) / w; a += h / ( 1 + q * q ); } return a; };
+	const top = Math.max( ...Array.from( { length: 600 }, ( _, i ) => y( lo + ( hi - lo ) * i / 599 ) ) ) * 1.1;
+	host.classList.add( 'chart' );
+	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( label ) }" preserveAspectRatio="xMidYMid meet">`;
+	for ( let t = Math.ceil( lo * 2 ) / 2; t <= hi + 1e-9; t += 0.5 ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/><text x="${ x }" y="${ m.t + ph + 15 }" text-anchor="middle">${ t.toFixed( 1 ) }</text>`; }
+	s += `<text x="${ m.l + pw / 2 }" y="${ H - 3 }" text-anchor="middle">chemical shift / ppm</text>`;
+	s += `<line class="ax" x1="${ m.l }" x2="${ m.l + pw }" y1="${ m.t + ph }" y2="${ m.t + ph }"/>`;
+	const pts = [];
+	for ( let i = 0; i <= pw * 4; i ++ ) { const p = hi - ( hi - lo ) * i / ( pw * 4 ); pts.push( `${ X( p ).toFixed( 2 ) },${ ( m.t + ph - y( p ) / top * ph ).toFixed( 2 ) }` ); }
+	s += `<polyline class="tr" points="${ pts.join( ' ' ) }"/>`;
+	for ( const d of doublets ) s += `<text class="lab" x="${ X( d.ppm ).toFixed( 1 ) }" y="${ ( m.t + ph - y( d.ppm + d.J / MHz / 2 ) / top * ph - 8 ).toFixed( 1 ) }" text-anchor="middle">${ d.ppm.toFixed( 2 ) }</text><text class="integral" x="${ X( d.ppm ).toFixed( 1 ) }" y="${ m.t + ph - 4 }" text-anchor="middle">${ d.area.toFixed( 2 ) }</text>`;
+	s += '</svg>';
+	// the zoomed boxes: ±12 Hz around each doublet
+	let z = '<div class="zooms">';
+	for ( const d of doublets ) {
+
+		const ZW = 300, ZH = 150, zm = { l: 10, r: 10, t: 22, b: 32 }, zpw = ZW - zm.l - zm.r, zph = ZH - zm.t - zm.b, span = 12;
+		const ZX = hz => zm.l + ( span - hz ) / ( 2 * span ) * zpw; // higher shift on the left
+		const yz = hz => y( d.ppm + hz / MHz );
+		const zt = Math.max( ...Array.from( { length: 200 }, ( _, i ) => yz( - span + 2 * span * i / 199 ) ) ) * 1.15;
+		let q = `<svg viewBox="0 0 ${ ZW } ${ ZH }" role="img" aria-label="${ esc( `The doublet at ${ d.ppm.toFixed( 2 ) } ppm, in hertz` ) }"><text class="read" x="${ zm.l }" y="14">${ d.ppm.toFixed( 2 ) } ppm, zoomed</text>`;
+		for ( let hz = - span; hz <= span; hz += 2 ) { const x = ZX( hz ).toFixed( 1 ); q += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ zm.t }" y2="${ zm.t + zph }"/>${ hz % 4 ? '' : `<text x="${ x }" y="${ zm.t + zph + 13 }" text-anchor="middle">${ hz > 0 ? '+' + hz : hz }</text>` }`; }
+		q += `<text x="${ zm.l + zpw / 2 }" y="${ ZH - 3 }" text-anchor="middle">Hz from ${ d.ppm.toFixed( 2 ) } ppm</text>`;
+		const zp = [];
+		for ( let i = 0; i <= zpw * 2; i ++ ) { const hz = span - 2 * span * i / ( zpw * 2 ); zp.push( `${ ZX( hz ).toFixed( 2 ) },${ ( zm.t + zph - yz( hz ) / zt * zph ).toFixed( 2 ) }` ); }
+		q += `<polyline class="tr" points="${ zp.join( ' ' ) }"/></svg>`;
+		z += `<div class="zoom">${ q }</div>`;
+
+	}
+
+	host.innerHTML = s + z + '</div>';
+
+}
+
+/**
+ * The beacon's film at Stop 5: the received IR bands, stretched back onto the polystyrene rest marks. The control f
+ * is received ÷ sent (no unit): the bands are drawn at received ÷ f, so f = 1 shows them where they arrive. Within
+ * `snapCm` of the marks the stretch clicks onto snapF. A slider under the chart is the Flat-mode twin (handoff 5).
+ * opts: { received: [cm⁻¹], rest: [cm⁻¹], snapF, snapCm = 2, onChange( f ), onSnap() }
+ */
+export function stretchChart( host, opts ) {
+
+	const lo = 600, hi = 3600, depth = [ 0.55, 0.42, 0.6 ], width = [ 22, 18, 12 ];
+	let f = 1, locked = false, outlined = false;
+	host.classList.add( 'stretch' );
+	const chartBox = document.createElement( 'div' );
+	chartBox.tabIndex = 0;
+	chartBox.setAttribute( 'role', 'slider' );
+	chartBox.setAttribute( 'aria-label', 'The received IR spectrum. Drag it, or use the arrow keys, to stretch the bands onto the rest marks.' );
+	const range = document.createElement( 'input' );
+	Object.assign( range, { type: 'range', min: '0.6', max: '1', step: '0.001', className: 'dialRange' } );
+	range.setAttribute( 'aria-label', 'Stretch (no unit)' );
+	const read = document.createElement( 'p' );
+	read.className = 'read';
+	host.append( chartBox, range, read );
+	const chart = irChart( chartBox, { lo, hi, label: 'The beacon film\'s IR spectrum' } );
+
+	function draw() {
+
+		const bands = opts.received.map( ( v, i ) => [ v / f, depth[ i ], width[ i ] ] );
+		chart.draw( bands, opts.rest.map( v => [ v, String( Math.round( v ) ) ] ) );
+		// the rest marks as dashed lines, over the trace
+		const svg = chartBox.querySelector( 'svg' ), W = 620, m = { l: 42, r: 12, t: 22, b: 36 }, pw = W - m.l - m.r, ph = 230 - m.t - m.b;
+		const X = v => m.l + ( 1 - ( v - lo ) / ( hi - lo ) ) * pw;
+		for ( const v of opts.rest ) {
+
+			const ln = document.createElementNS( 'http://www.w3.org/2000/svg', 'line' );
+			for ( const [ k, val ] of Object.entries( { x1: X( v ), x2: X( v ), y1: m.t, y2: m.t + ph } ) ) ln.setAttribute( k, val );
+			ln.setAttribute( 'class', 'rest' + ( outlined ? ' outlined' : '' ) );
+			svg.append( ln );
+
+		}
+
+		range.value = String( f );
+		read.textContent = `Stretch: ${ f.toFixed( 3 ) } (no unit) · bands at ${ opts.received.map( v => Math.round( v / f ) ).join( ', ' ) } cm⁻¹${ locked ? ' · on the rest marks' : '' }`;
+		chartBox.setAttribute( 'aria-valuetext', read.textContent );
+
+	}
+
+	function set( nf ) {
+
+		if ( locked ) return;
+		f = Math.max( 0.6, Math.min( 1, nf ) );
+		const last = opts.received.length - 1;
+		if ( Math.abs( opts.received[ last ] / f - opts.rest[ last ] ) <= ( opts.snapCm ?? 2 ) + 1e-9 ) { f = opts.snapF; locked = true; draw(); opts.onChange?.( f ); opts.onSnap?.( f ); return; }
+		draw();
+		opts.onChange?.( f );
+
+	}
+
+	// a drag moves the lowest band by the pointer's movement; the others follow by the same factor
+	let down = null;
+	const W = 620, pw = W - 54;
+	chartBox.addEventListener( 'pointerdown', e => { if ( locked ) return; e.preventDefault(); down = { x: e.clientX, v: opts.received.at( - 1 ) / f }; try { chartBox.setPointerCapture( e.pointerId ); } catch ( err ) { /* not capturable */ } } );
+	chartBox.addEventListener( 'pointermove', e => { if ( ! down ) return; const r = chartBox.getBoundingClientRect(); const dv = - ( e.clientX - down.x ) * W / r.width / pw * ( hi - lo ); set( opts.received.at( - 1 ) / Math.max( 1, down.v + dv ) ); } );
+	const up = () => { down = null; };
+	chartBox.addEventListener( 'pointerup', up ); chartBox.addEventListener( 'pointercancel', up );
+	chartBox.addEventListener( 'keydown', e => {
+
+		const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? - 1 : 0; // left: toward higher wavenumber
+		if ( ! d ) return;
+		e.preventDefault(); e.stopPropagation();
+		set( opts.received.at( - 1 ) / ( opts.received.at( - 1 ) / f + d * ( e.shiftKey ? 1 : 10 ) ) );
+
+	} );
+	range.addEventListener( 'input', () => set( + range.value ) );
+	draw();
+	return {
+		get f() { return f; }, get locked() { return locked; },
+		set, outline( on ) { outlined = on; draw(); },
+		snap() { if ( ! locked ) { f = opts.snapF; locked = true; draw(); opts.onChange?.( f ); opts.onSnap?.( f ); } }
+	};
+
+}

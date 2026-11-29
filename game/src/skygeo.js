@@ -212,3 +212,76 @@ STILLS.stop3 = {
 	bodies: [ { dir: STOP3.planet.dir, angDeg: STOP3.angDeg, toStar: STOP3.star, albedo: [ 0.49, 0.45, 0.4 ], spots: STOP3.basins, spotDeg: STOP3.spotDeg } ],
 	marks: { basin3: STOP3.basinDirs[ 0 ] }
 };
+
+// Stop 4: the Trojan asteroid, 60° ahead of the gas giant on its orbit. From the ship the dark asteroid fills the
+// window; the star and the gas giant (a bright point, as far away as the star) stand 60° apart.
+// Outside, on the surface, directions are in the walk's own frame: y up, the lit path running along -z.
+const azEl = ( az, el ) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return [ Math.sin( a ) * Math.cos( e ), Math.sin( e ), - Math.cos( a ) * Math.cos( e ) ]; };
+// a direction at elevation `el`, `deg` degrees from `from`, on the side of increasing azimuth
+function apart( from, deg, el, side = 1 ) {
+
+	const e1 = Math.asin( from[ 1 ] ), e2 = el * Math.PI / 180, a1 = Math.atan2( from[ 0 ], - from[ 2 ] );
+	const cd = ( Math.cos( deg * Math.PI / 180 ) - Math.sin( e1 ) * Math.sin( e2 ) ) / ( Math.cos( e1 ) * Math.cos( e2 ) );
+	return azEl( ( a1 + side * Math.acos( cd ) ) * 180 / Math.PI, el );
+
+}
+
+export const STOP4 = ( () => {
+
+	const star = turn( WORLD_DIR, 38, 10 );
+	const giant = apart( star, 60, 4 );
+	const asteroid = { dir: turn( WORLD_DIR, 0, - 10 ), dist: 120, radius: 34 };
+	const outStar = azEl( - 40, 18 ), outGiant = apart( outStar, 60, 36 );
+	return {
+		star, giant, asteroid, triangleDeg: 60,
+		out: { star: outStar, giant: outGiant },
+		// the sighting tool marks a bright body when the reticle is within 2.5° of it
+		mark( d ) { if ( angleDeg( d, outStar ) < 2.5 ) return 'star'; if ( angleDeg( d, outGiant ) < 2.5 ) return 'giant'; return null; }
+	};
+
+} )();
+
+STILLS.stop4sky = { // Flat: the sky above the asteroid, for the sighting tool
+	center: norm( add( STOP4.out.star, STOP4.out.giant ) ), halfFovDeg: 50, frame: 'visor',
+	star: STOP4.out.star, points: [ { dir: STOP4.out.giant, color: '#f3d6a8', r: 3.5 } ],
+	bodies: [], marks: { star: STOP4.out.star, giant: STOP4.out.giant }
+};
+
+// Stop 5: nothing marks the dark companion but the background stars smeared into arcs around it.
+export const STOP5 = ( () => {
+
+	const hole = turn( WORLD_DIR, - 16, 7 );
+	const ringDeg = 1.8; // the arcs' angular radius in the window
+	return {
+		hole, ringDeg, star: turn( WORLD_DIR, 120, 30 ),
+		hit( d ) { return angleDeg( d, hole ) < 3.2 ? 'arcs' : null; }
+	};
+
+} )();
+
+STILLS.stop5 = {
+	center: turn( WORLD_DIR, 0, 2 ), halfFovDeg: 34,
+	bodies: [], arcs: { dir: STOP5.hole, ringDeg: STOP5.ringDeg },
+	marks: { arcs: STOP5.hole }
+};
+
+// Flat mode's window stills for the beats with nothing to aim at (handoff section 5: "Still pictures")
+STILLS.departure = {
+	center: WORLD_DIR, halfFovDeg: 40,
+	bodies: [
+		{ dir: WORLD_DIR, angDeg: Math.asin( 46 / 260 ) * 180 / Math.PI, toStar: turn( WORLD_DIR, 80, 20 ), albedo: [ 0.16, 0.34, 0.6 ], albedo2: [ 0.3, 0.48, 0.25 ], bands: 9 },
+		{ dir: turn( WORLD_DIR, - 14, 6 ), angDeg: Math.asin( 12 / 330 ) * 180 / Math.PI, toStar: turn( WORLD_DIR, 80, 20 ), albedo: [ 0.56, 0.56, 0.54 ] }
+	],
+	marks: {}
+};
+STILLS.stop4 = {
+	center: norm( add( STOP4.asteroid.dir, [ 0, 0.18, 0 ] ) ), halfFovDeg: 48,
+	star: STOP4.star, points: [ { dir: STOP4.giant, color: '#f3d6a8', r: 3 } ],
+	bodies: [ { dir: STOP4.asteroid.dir, angDeg: Math.asin( STOP4.asteroid.radius / STOP4.asteroid.dist ) * 180 / Math.PI, toStar: STOP4.star, albedo: [ 0.22, 0.2, 0.19 ] } ],
+	marks: {}
+};
+STILLS.return = {
+	center: WORLD_DIR, halfFovDeg: 40,
+	bodies: [ { dir: WORLD_DIR, angDeg: Math.asin( 30 / 300 ) * 180 / Math.PI, toStar: turn( WORLD_DIR, 75, 20 ), albedo: [ 0.16, 0.34, 0.6 ], albedo2: [ 0.3, 0.48, 0.25 ], bands: 9 } ],
+	marks: {}
+};

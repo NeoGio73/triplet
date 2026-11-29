@@ -11,7 +11,10 @@
     "stop1.speed.kms",
     "stop2 (all of it except the compound reasons, which follow the storyboard's table): the period prompt, the aim, the pass, the carry, the three prompts for each grain and their feedback",
     "carry (taking a container from where it arrives to the instrument that reads it)",
-    "stop3: the objectives, the gun's lines, the line-matching prompts, the alkane and acid choices and their feedback (except the storyboard's 'Count again' line), and the drop probe"
+    "stop3: the objectives, the gun's lines, the line-matching prompts, the alkane and acid choices and their feedback (except the storyboard's 'Count again' line), and the drop probe",
+    "stop4: the objectives, the sandbox's instructions and its feedback, the walk's prompts (except the visor lines in data/script.json), the lab steps, the wrong-choice reasons for the four NMR tasks and for Task 4, and the polarimeter's instructions",
+    "stop5: the objectives, the search, the beacon console's instructions, the film question's choices and reasons, the stretch and both distance calculations' feedback",
+    "return: the objectives, the vial prompts, their feedback and worked answers (the numbers and the closing line follow the storyboard), the verdict's buttons and the debrief's code screen"
   ],
   "departure": {
     "objective": {
@@ -320,6 +323,266 @@
         "13": "Tridecanoic acid",
         "14": "Tetradecanoic acid"
       }
+    }
+  },
+  "stop4": {
+    "objective": {
+      "sandbox": "Try the Lagrange sandbox and work out the mass ratio, on the navigation console on the bridge.",
+      "airlock": "Go outside: the airlock control, at the back of the ship.",
+      "drop": "Walk along the lit path to the first marker and let go of the scoop.",
+      "collect": "Scoop grains at the three marked spots: {{n}} of 3 so far.",
+      "sight": "Walk to the sighting post and mark the star, then the gas giant.",
+      "angle": "Read the angle between your two marks.",
+      "back": "Walk back to the airlock with the canister.",
+      "carry": "Carry the grain canister to the GC-MS in the lab.",
+      "extract": "Make the water extract on the GC-MS, and fill an NMR tube.",
+      "tube": "Load the NMR tube into the NMR.",
+      "nmr": "Read the NMR spectrum.",
+      "polarimeter": "Read the reference tube, then the sample, on the polarimeter.",
+      "meaning": "Say what the sample's reading means, on the polarimeter.",
+      "pin": "Pin card 4 to the evidence board.",
+      "transfer": "Burn for the dark companion: the navigation console on the bridge."
+    },
+    "sandbox": {
+      "intro": "Three bodies pulling on one another have no general solution, but Lagrange found special ones. This corner, L4, is one of them.",
+      "how": "Click anywhere on the picture to put the asteroid there, at rest, and let it go. Near L4 it circles back; elsewhere its path turns chaotic. The picture turns with the gas giant, so the star and the giant stay still.",
+      "reset": "Back to L4",
+      "nudge": "Nudge it",
+      "prompt": "L4 holds only if the star is more than 24.96 times as heavy as the planet. Star: 1.99 × 10³⁰ kg. Gas giant: 6.0 × 10²⁶ kg. How many times heavier is the star?",
+      "unit": "(no unit)",
+      "feedback": "Divide the star's mass by the giant's mass: the kilograms cancel.",
+      "worked": "1.99 × 10³⁰ kg ÷ 6.0 × 10²⁶ kg = 3,300 (no unit). That is far above 24.96, so the corner is stable.",
+      "right": "Right: about 3,300, far above 24.96. The corner is stable."
+    },
+    "walk": {
+      "step_out": "Step out",
+      "airlock_inside": "The airlock opens onto the surface.",
+      "path": "Follow the lit path. The suit's thrusters hold you near the ground.",
+      "drop_title": "The drop test",
+      "drop_button": "Let go of the scoop here",
+      "guess_longer": "Longer than on Earth",
+      "guess_shorter": "Shorter than on Earth",
+      "guess_logged": "Your guess is in the log. Let go.",
+      "falling": "The scoop is falling: {{t}} s",
+      "spot": "Marked spot {{n}}",
+      "scoop": "Scoop grains",
+      "scooped": "Grains in the canister: {{n}} of 3.",
+      "full": "The canister is full. Walk on to the sighting post.",
+      "not_yet": "Let go of the scoop at the first marker before you collect.",
+      "sight_post": "Sighting post",
+      "sight_title": "Sighting tool",
+      "sight_hint": "Put the reticle on the star and press E or click to mark it, then on the gas giant. Esc leaves the tool.",
+      "sight_touch": "Drag to aim, then tap Mark: the star first, then the gas giant. Tap Leave to put the tool away.",
+      "sight_button": "Mark",
+      "sight_leave": "Put the tool away",
+      "marked_star": "Star marked. Now mark the gas giant.",
+      "marked_giant": "Gas giant marked. Read the angle on the visor's scale.",
+      "star_first": "Mark the star first.",
+      "nothing": "Nothing bright there to mark.",
+      "auto_mark": "The sighting tool marked the star and the gas giant after 30 s.",
+      "scale": "Visor scale: the angle between your marks",
+      "angle_prompt": "Read the angle between the star and the gas giant on the visor's scale.",
+      "angle_unit": "°",
+      "angle_feedback": "Read the needle against the scale: each small tick is 5°, and the numbers are every 30°.",
+      "angle_worked": "The needle stands on 60: the angle between the star and the gas giant is 60.0°.",
+      "hatch": "Airlock hatch",
+      "hatch_early": "Finish outside first: {{what}}",
+      "back_inside": "Back inside. The canister is in your hands.",
+      "auto_walk": "After 30 s the suit's thrusters carried you to the next marker.",
+      "flat_surface": "The surface: dark grains under a black sky, the ship parked overhead on its tether.",
+      "flat_sky": "The sky above the asteroid. Click the star, then the gas giant."
+    },
+    "lab": {
+      "item": "grain canister",
+      "dest": "GC-MS",
+      "where": "airlock",
+      "extract": "Make the water extract",
+      "extract_done": "The water extract goes onto the GC-MS, which sorts it into fractions. Fraction 3 holds the sugars.",
+      "fill_tube": "Fill an NMR tube with fraction 3",
+      "tube_item": "NMR tube",
+      "tube_dest": "NMR",
+      "tube_where": "GC-MS"
+    },
+    "nmr": {
+      "wait": "Load the NMR tube first: fill it from fraction 3 on the GC-MS.",
+      "intro": "¹H NMR in D₂O. Two doublets stand apart from the crowd at 3.2 to 3.9 ppm. The boxes below the spectrum zoom in on each, in hertz.",
+      "t1_prompt": "Task 1. What are the two doublets?",
+      "t1_choices": [
+        "The H on C1 of the α and β anomers",
+        "Two OH protons",
+        "An aldehyde H",
+        "The two H on C6"
+      ],
+      "t1_reasons": {
+        "The H on C1 of the α and β anomers": "Right: only the anomeric H sits this far downfield, because its carbon, C1, is bonded to two oxygens.",
+        "Two OH protons": "In D₂O the OH protons swap with deuterium, so they give no signal here.",
+        "An aldehyde H": "An aldehyde H would sit near 9.5 to 10 ppm, and in water almost all of the sugar is in its ring forms.",
+        "The two H on C6": "C6 is bonded to one oxygen, like the carbons behind the crowd at 3.2 to 3.9 ppm. Look for a carbon bonded to two."
+      },
+      "t2_rule": "One rule: a splitting near 8 Hz means the two neighbouring H atoms are both axial.",
+      "t2_prompt": "Task 2. Which doublet is the β anomer, with the OH on C1 equatorial?",
+      "t2_choices": [
+        "4.63 ppm, J = 7.9 Hz",
+        "5.22 ppm, J = 3.7 Hz"
+      ],
+      "t2_reasons": {
+        "4.63 ppm, J = 7.9 Hz": "Right: J = 7.9 Hz means H1 and H2 are both axial, so the OH on C1 is equatorial. That is the β anomer, and 5.22 ppm is the α anomer.",
+        "5.22 ppm, J = 3.7 Hz": "A splitting of 3.7 Hz is too small for two axial H atoms: H1 here is equatorial, so the OH on C1 is axial. That is the α anomer."
+      },
+      "t3_prompt": "Task 3. The areas are 0.36 and 0.64, so α to β is 36 to 64. Which sugar settles at this mixture in water?",
+      "t3_choices": [
+        "Glucose",
+        "Mannose",
+        "Fructose",
+        "Ribose"
+      ],
+      "t3_reasons": {
+        "Glucose": "Right: an α to β ratio of 36 to 64 is the equilibrium mixture of glucose.",
+        "Mannose": "Mannose settles the other way round, with about two thirds α.",
+        "Fructose": "Fructose is a ketose: its anomeric carbon, C2, carries no H, so it gives no doublet here.",
+        "Ribose": "Ribose in water takes two ring sizes, so it shows four anomeric signals, not two."
+      },
+      "rot_prompt": "Confirm it from the textbook rotations: α-D-glucose +112.2°, β-D-glucose +18.7°, the equilibrium mixture +52.6°. What percent of the mixture is α?",
+      "rot_unit": "% α",
+      "rot_feedback": "The fraction of α is (mixture − β) ÷ (α − β).",
+      "rot_worked": "(52.6° − 18.7°) ÷ (112.2° − 18.7°) = 0.36 (no unit), or 36% α.",
+      "rot_right": "Right: 36% α, as the NMR areas say. The sugar is glucose.",
+      "recovery": "Re-run"
+    },
+    "polarimeter": {
+      "wait": "The polarimeter needs the glucose: read the NMR first.",
+      "intro": "A 1.00 dm tube. Turn the analyzer dial until the field of view goes dark, then take the reading.",
+      "ref_tube": "Reference tube: D-glucose at {stop4.concentration_g_per_mL|3} g/mL",
+      "sample_tube": "Asteroid sample at {stop4.concentration_g_per_mL|3} g/mL",
+      "dial": "Analyzer dial",
+      "keys": "Drag the dial, or use ← and → (Shift for steps of 0.01°).",
+      "field": "Field of view",
+      "take": "Take the reading",
+      "not_dark": "The field is not dark yet. Turn the dial until it goes dark.",
+      "load_sample": "Load the asteroid sample",
+      "sample_read": "Asteroid sample at {stop4.concentration_g_per_mL|3} g/mL in a 1.00 dm tube: {stop4.sample_deg|2}°.",
+      "auto": "The dial was turned to the dark position after 30 s.",
+      "why_ref": "The reference tube makes the zero a finding and not a faulty instrument.",
+      "t4_prompt": "Task 4. What does 0.00° mean?",
+      "t4_choices": [
+        "Equal amounts of D- and L-glucose",
+        "There is no glucose in the tube",
+        "The polarimeter is broken",
+        "Only L-glucose"
+      ],
+      "t4_reasons": {
+        "Equal amounts of D- and L-glucose": "Right: the two mirror images turn the light by equal amounts in opposite directions. NMR cannot tell mirror images apart, and the polarimeter can.",
+        "There is no glucose in the tube": "The NMR found glucose in this fraction, at the same concentration as the reference tube.",
+        "The polarimeter is broken": "The reference tube read +{stop4.reference_tube_deg|2}° a moment ago, so the instrument works.",
+        "Only L-glucose": "L-glucose alone would read −{stop4.reference_tube_deg|2}°, the mirror image of the reference tube."
+      }
+    },
+    "window": "Through the window: the dark asteroid below the ship, and the star and the gas giant far apart in the black sky. You will measure the angle between them outside."
+  },
+  "stop5": {
+    "objective": {
+      "search": "Find the dark companion: sweep the star field through the observation window for stars smeared into arcs.",
+      "release": "Release the beacon, from the beacon console in the lab.",
+      "fall": "Watch the beacon fall, on the beacon console.",
+      "replay": "Watch the burst replay on the beacon console.",
+      "film": "Read the beacon's first IR spectrum, on the beacon console.",
+      "stretch": "Stretch the received bands back onto the rest marks, on the beacon console.",
+      "calc1": "Work out how far out the beacon was, on the beacon console.",
+      "last": "Stretch the beacon's last spectrum, on the beacon console.",
+      "calc2": "Work out how far out the beacon was at its last reading.",
+      "pin": "Pin card 5 to the evidence board.",
+      "transfer": "Burn for home: the navigation console on the bridge."
+    },
+    "search": {
+      "hint": "Sweep the star field and put the reticle where the stars smear into arcs. Press E or click to lock on. Esc leaves the window.",
+      "touch": "Drag across the star field, and tap Lock on where the stars smear into arcs. Tap Leave to step back.",
+      "button": "Lock on",
+      "nothing": "Ordinary stars there, each a sharp point.",
+      "found": "Locked on. Around this point the stars are smeared into arcs: something dark and heavy sits in front of them.",
+      "auto": "The window locked onto the arcs after 30 s.",
+      "done": "Locked on already. The beacon console is in the lab.",
+      "need_search": "Find the dark companion first, through the observation window."
+    },
+    "beacon": {
+      "orbit": "The ship keeps a wide orbit at {{orbit}} rₛ ({{orbit_km}} km). Nothing can hover close in, so the beacon falls freely, sending its strobe and its film's IR spectrum all the way.",
+      "film_rest": "Polystyrene film at rest: marker bands at 3027, 2851 and 1601 cm⁻¹.",
+      "release": "Release the beacon",
+      "clock": "Beacon clock: {{t}} s",
+      "fell": "The fall took {{t}} s on the beacon's own clock.",
+      "replay": "Replay the burst",
+      "replay_again": "Play the replay again",
+      "strip": "The flashes, spaced as they arrive in the replay and coloured as received",
+      "invisible": "infrared, not seen",
+      "rows": [
+        "Beacon at",
+        "Flash spacing in the replay",
+        "Strobe colour received"
+      ],
+      "film_prompt": "The first IR spectrum from the film has arrived. What is the film now?",
+      "film_choices": [
+        "Still polystyrene, with every band multiplied by one factor",
+        "An aldehyde: {{b1}} cm⁻¹ is its C–H",
+        "A different polymer"
+      ],
+      "film_reasons": {
+        "Still polystyrene, with every band multiplied by one factor": "Right. Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601 = 1.890. Every band moved by one factor.",
+        "An aldehyde: {{b1}} cm⁻¹ is its C–H": "An aldehyde C–H does sit near 2720 cm⁻¹, but check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601. The whole spectrum moved by one factor.",
+        "A different polymer": "Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601. The film has not changed; its light has."
+      },
+      "stretch_how": "Stretch the received bands back onto the rest marks: drag the spectrum sideways, or use ← and → (Shift for small steps).",
+      "stretch_read": "Stretch: {{f}} (no unit)",
+      "lock": "Read the factor",
+      "off_marks": "That stretch leaves the bands off their rest marks, so it gives no reading.",
+      "calc_prompt": "For a falling beacon, received ÷ sent = 1 − √(rₛ/r). The stretch reads {{f}}. How far out was the beacon, in rₛ?",
+      "calc_unit": "rₛ",
+      "calc_feedback": "1 − √(rₛ/r) = {{f}}, so √(rₛ/r) = 1 − {{f}}, and r = 1 ÷ (1 − {{f}})² rₛ.",
+      "calc_worked": "√(rₛ/r) = 1 − {{f}} = {{s}}, so r = 1 ÷ {{s}}² = {{r}} rₛ.",
+      "calc1_right": "Right: √(rₛ/r) = {{s}}, so r = {{r}} rₛ. With rₛ = 29.5 km the beacon was {{km}} km out, falling at {{v}} c.",
+      "middle_right": "Right: √(rₛ/r) = {{s}}, so r = {{r}} rₛ, {{km}} km out, falling at {{v}} c.",
+      "last_intro": "The last reading: the 1601 cm⁻¹ band arrives at {{b}} cm⁻¹.",
+      "calc2_right": "Right: r = {{r}} rₛ = {{km}} km. The beacon's clock there runs at 1 − rₛ/r = {{rate}} (no unit) of the ship's rate.",
+      "tidal": "Why the signal ends: at {{km}} km the stretch along the beacon passes {{g}} g per metre."
+    }
+  },
+  "return": {
+    "cruise": "Cruising home at 0.90 c: the time-lapse runs both clocks.",
+    "objective": {
+      "vials": "The twin vials: the sample shelf in the lab.",
+      "verdict": "Stand at the evidence board and give your verdict.",
+      "debrief": "The mission log and your completion code: the navigation console on the bridge."
+    },
+    "vials": {
+      "title": "The twin vials",
+      "intro": "Before launch the crew sealed two vials of one enantiomer of a ketone whose stereocentre sits next to the C=O: (R)-3-methylpentan-2-one. One stayed on Earth. The other has sat on this shelf all along.",
+      "placeholder": "The compound is a placeholder until the author chooses it.",
+      "why": "Each vial slowly racemizes. The enol form is flat at that carbon, and the ketone re-forms from either face, so it can come back as either mirror image.",
+      "half": "The enantiomeric excess (ee) halves every {return.ee_half_life_yr|2} yr. Both vials started at 100%.",
+      "earth_prompt": "The Earth vial aged {return.earth_vial_age_yr|2} yr. What is its ee now?",
+      "ship_prompt": "The ship's vial aged {return.ship_vial_age_yr|2} yr, on the ship's clock. What is its ee now?",
+      "unit": "%",
+      "feedback": "Count the half-lives first: age ÷ {return.ee_half_life_yr|2} yr. Then ee = 100% × (1/2) to the power of that number.",
+      "earth_worked": "{return.earth_vial_age_yr|2} yr ÷ {return.ee_half_life_yr|2} yr = {{n}} half-lives, and 100% × (1/2)^{{n}} = {return.ee_earth_vial_percent|2}%.",
+      "ship_worked": "{return.ship_vial_age_yr|2} yr ÷ {return.ee_half_life_yr|2} yr = {{n}} half-lives, and 100% × (1/2)^{{n}} = {return.ee_ship_vial_percent|1}%.",
+      "earth_right": "Right: about {return.ee_earth_vial_percent|2}%. The Earth vial has almost completely racemized.",
+      "ship_right": "Right: about {return.ee_ship_vial_percent|1}%. The ship's vial is still clearly one-handed.",
+      "point": "The two vials are the two clocks. Molecules keep the time of the path they travelled."
+    },
+    "verdict": {
+      "title": "The verdict",
+      "support_button": "These two cards",
+      "pick_two": "Pick two cards.",
+      "logged": "Your verdict and your two cards are in the mission log. Neither changes your completion code.",
+      "to_debrief": "The mission log and your completion code"
+    },
+    "debrief": {
+      "title": "Mission complete",
+      "code_title": "Your completion code",
+      "code_prompt": "Type your D2L username to show your code.",
+      "code_button": "Show my code",
+      "code_err": "Type your D2L username first.",
+      "code_for": "Code for {{user}}, worth {{points}} points. Enter it in the course site.",
+      "unregistered": "Placeholder code: the author has not yet set this game's code prefix and secret, so the course's checker will not accept it yet.",
+      "back": "Back to the title screen"
     }
   }
 }

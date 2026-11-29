@@ -32,7 +32,7 @@ export function entry( G, kind, text, extra = {} ) {
 const KIND = { beat: 'Stop', answer: 'Answer', mistake: 'Mistake', card: 'Card', verdict: 'Verdict', note: 'Note' };
 
 /** The mission log as a page: the facts at the top, every entry, the rating, and (at the end) all the links. */
-export function renderLog( body, G, { links = false } = {} ) {
+export function renderLog( body, G, { links = false, final = false, verdict = '' } = {} ) {
 
 	const facts = el( 'table', { class: 'log facts' } );
 	const row = ( k, v ) => facts.append( el( 'tr', {}, el( 'th', { text: k } ), el( 'td', { text: v } ) ) );
@@ -40,7 +40,8 @@ export function renderLog( body, G, { links = false } = {} ) {
 	row( 'Ship clock', `${ fmt( G.clocks.shipYr, 2 ) } yr` );
 	row( 'Earth clock', `${ fmt( G.clocks.earthYr, 2 ) } yr` );
 	row( 'Reserve', `${ G.reserve } of ${ RESERVE } units` );
-	row( 'Rating so far', ratingText( G.reserve ) );
+	row( final ? 'Rating' : 'Rating so far', ratingText( G.reserve ) );
+	if ( verdict ) row( 'Verdict', verdict );
 	body.append( facts );
 
 	const t = el( 'table', { class: 'log entries' } );

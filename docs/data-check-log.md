@@ -181,4 +181,13 @@ Trip of 12.0 light-years at 0.90 c; closing speed 0.0116 c; frost at 150 K; moon
 
 Added while building the game: the probe camera's grain count, 340 grains on a clean pass and 24 on a thin one (Stop 2).
 
+Also added while building the game (build step 5), all for the picture and none a number the student uses or is graded on:
+
+- Stop 4, the Lagrange sandbox: a star 99 times as heavy as the giant (μ = 0.01), not about 3,300, so the swing about L4 shows in seconds. The sandbox says so on screen. 99 is still above 24.96, so L4 still holds there.
+- Stop 4, the NMR chart: a 400 MHz spectrometer (it turns the splittings in hertz into ppm), the heights of the crowd at 3.2 to 3.9 ppm, and the line width.
+- Stop 4, the polarimeter: the field's brightness follows sin² of the dial's distance from the dark point, made 60 times steeper so the dark point is easy to find. The dial clicks onto the dark point within 0.05°.
+- Stop 4, the wrong-sugar reasons in `data/feedback.json`: mannose settles at about two thirds α; fructose is a ketose with no H on its anomeric carbon; ribose in water takes pyranose and furanose forms, so it shows four anomeric signals. To be checked with the other NMR values.
+- Stops 3 and 4, the chromatogram peak heights.
+- Stop 5, the burst replay: the flashes are sent every 5.00 ms on the beacon's clock along the free fall from the first reading to the last, each received at 1 − √(rₛ/r) and replayed at 0.5 s ÷ that factor; the strip ends with the last reading itself, because the last flash before it is still visible (about 712 nm at seed 0).
+
 Added by the play addendum: asteroid radius 50 km and density 1,000 kg/m³; walking speed 1.5 m/s; ship's orbit at 10,000 rₛ; strobe at 550 nm every 5.00 ms; replay 100 times slower; reserve of 6 units; the per-student ranges above; a noise floor of 10% of the tallest peak after a thin-plume pass; three GC peaks of similar size at Stop 3.

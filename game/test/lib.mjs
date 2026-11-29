@@ -64,7 +64,7 @@ export const text = ( page, sel ) => page.$eval( sel, e => e.textContent.trim() 
 export const visible = ( page, sel ) => page.$eval( sel, e => ! e.hidden && getComputedStyle( e ).display !== 'none' );
 
 // the stops whose tasks are built: the tests of other steps play them through with the right answers
-export const PLAYED = { stop1: 1, stop2: 2, stop3: 3 };
+export const PLAYED = { stop1: 1, stop2: 2, stop3: 3, stop4: 4, stop5: 5 };
 
 /** Open the navigation console and return which graybox button it offers: 'finish' (a stop's card) or 'go'. */
 export async function navAction( page ) {

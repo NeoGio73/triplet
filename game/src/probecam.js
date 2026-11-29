@@ -6,9 +6,10 @@
 /**
  * Play the pass on `canvas`: it began at `startedAt` (performance.now()) and lasts `seconds`, ending at `total` grains,
  * so a camera opened halfway through shows the pass halfway through. thick: the full plume or a thin one.
- * still: draw only the last frame. Returns { stop() }. The beat keeps its own time; the camera only shows it.
+ * still: draw only the last frame. stills: Flat mode's twin, a still picture redrawn once a second with the count.
+ * Returns { stop() }. The beat keeps its own time; the camera only shows it.
  */
-export function playPass( canvas, { thick, seconds, total, label, unit, startedAt = performance.now(), still = false } ) {
+export function playPass( canvas, { thick, seconds, total, label, unit, startedAt = performance.now(), still = false, stills = false } ) {
 
 	const x = canvas.getContext( '2d' ), W = canvas.width, H = canvas.height;
 	let a = thick ? 11 : 7;
@@ -59,17 +60,18 @@ export function playPass( canvas, { thick, seconds, total, label, unit, startedA
 
 	if ( still ) { draw( 1 ); return { stop() {} }; }
 
+	let timer = 0;
 	function frame() {
 
 		if ( stopped ) return;
 		const k = Math.min( 1, ( performance.now() - startedAt ) / ( seconds * 1000 ) );
 		if ( ! canvas.isConnected ) return;
 		draw( k );
-		if ( k < 1 ) raf = requestAnimationFrame( frame );
+		if ( k < 1 ) { if ( stills ) timer = setTimeout( frame, 1000 ); else raf = requestAnimationFrame( frame ); }
 
 	}
 
 	frame();
-	return { stop() { stopped = true; cancelAnimationFrame( raf ); } };
+	return { stop() { stopped = true; cancelAnimationFrame( raf ); clearTimeout( timer ); } };
 
 }
