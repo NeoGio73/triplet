@@ -1,0 +1,32 @@
+{
+ "rooms": {
+  "bridge": {
+   "objects": [
+    "bridge_static"
+   ],
+   "faces": 6884
+  },
+  "lab": {
+   "objects": [
+    "lab_static"
+   ],
+   "faces": 11890
+  },
+  "bay": {
+   "objects": [
+    "bay_static"
+   ],
+   "faces": 9471
+  },
+  "airlock": {
+   "objects": [
+    "airlock_static"
+   ],
+   "faces": 3100
+  }
+ },
+ "warnings": [],
+ "glb_bytes": 4243996,
+ "ao_bytes": 1113762,
+ "seconds": 194.2
+}
