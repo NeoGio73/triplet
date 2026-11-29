@@ -2,13 +2,20 @@
 // ?flat in the URL. It uses no WebGPU or WebGL, only the page itself. Daughter stopped with "This device cannot run
 // the game" here; this game goes on, so every student can finish and earn the code.
 //
-// Build step 1 gives Flat mode the deck plan: every room and every console in it, the same consoles the 3D ship has
-// (src/consoles.js), each opening the same panel. Build step 7 adds the still pictures and the twin of every action.
+// Flat mode has the deck plan: every room and every console in it, the same consoles the 3D ship has
+// (src/consoles.js), each opening the same panel. The hands-on actions have their twins (handoff section 5):
+//   the throttle    a slider, with the sky ahead drawn at the lever's speed and both clock rates beside it
+//   the aim         a click on a still picture of the window
+//   the drag        a slider under the picture of the spectrum (in src/beats/stop1.js)
+//   the pin         one button, and the board is a list that grows by one line per stop
+// Build step 7 adds the still pictures of every other view.
 
 import { CONSOLES, ROOMS } from './consoles.js';
 import { beatByKey } from './beats.js';
-import { SCRIPT } from './data.js';
-import { $, el } from './ui.js';
+import { SCRIPT, K, FEEDBACK } from './data.js';
+import { $, el, openPanel, panelId } from './ui.js';
+import { bowView, windowStill, stillDirAt } from './flatviews.js';
+import { throttleReadout } from './beats/departure.js';
 
 export function createFlatView( game, { reason = '' } = {} ) {
 
@@ -44,6 +51,64 @@ export function createFlatView( game, { reason = '' } = {} ) {
 	$( 'tierBarPause' ).append( el( 'button', { type: 'button', class: 'active', text: 'Flat', disabled: 'disabled' } ) );
 	$( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start';
 
+	// ---------------------------------------------------------------- the throttle: a slider and the sky ahead
+
+	const CRUISE = K.game.cruise_speed_c;
+	let bow = null, slider = null, readout = null, marks = {}, still = null;
+
+	function throttle() {
+
+		openPanel( FEEDBACK.departure.throttle.title, b => {
+
+			b.append( el( 'p', { text: FEEDBACK.departure.throttle.prompt } ) );
+			bow = el( 'canvas', { width: '420', height: '420', class: 'still', 'aria-label': 'The sky ahead, through the bow window' } );
+			slider = el( 'input', { type: 'range', min: '0', max: String( CRUISE ), step: '0.01', value: String( game.leverValue ), class: 'wide-range', 'aria-label': 'Throttle lever (fraction of c)' } );
+			readout = el( 'div', { class: 'readout' } );
+			slider.addEventListener( 'input', () => game.lever( + slider.value ) );
+			b.append( bow, slider, readout );
+			drawThrottle();
+
+		}, { id: 'throttle', onClose: () => { bow = slider = readout = null; } } );
+
+	}
+
+	function drawThrottle() {
+
+		if ( ! bow ) return;
+		const beta = game.leverValue;
+		bowView( bow, beta );
+		slider.value = String( beta );
+		slider.disabled = beta >= CRUISE - 1e-9;
+		readout.innerHTML = '';
+		for ( const [ k, v ] of [ ...throttleReadout( beta ), [ 'Earth clock rate', '1 (the reference)' ] ] ) readout.append( el( 'div', {}, el( 'span', { class: 'lbl', text: k + ' ' } ), v ) );
+
+	}
+
+	// ---------------------------------------------------------------- the window: click the target on a still
+
+	function aim() {
+
+		openPanel( 'Observation window', b => {
+
+			b.append( el( 'p', { class: 'hint', text: 'Click or tap the target on the picture.' } ) );
+			still = el( 'canvas', { width: '640', height: '400', class: 'still aimable', 'aria-label': 'The view out of the observation window' } );
+			still.addEventListener( 'click', e => {
+
+				const r = still.getBoundingClientRect();
+				const dir = stillDirAt( still, ( e.clientX - r.left ) * still.width / r.width, ( e.clientY - r.top ) * still.height / r.height );
+				game.aim( dir );
+				drawStill();
+
+			} );
+			b.append( still );
+			drawStill();
+
+		}, { id: 'window', wide: true, onClose: () => { still = null; } } );
+
+	}
+
+	const drawStill = () => { if ( still ) windowStill( still, { marks } ); };
+
 	let last = performance.now();
 	const loop = now => { game.tick( Math.min( 0.1, ( now - last ) / 1000 ) ); last = now; requestAnimationFrame( loop ); };
 	requestAnimationFrame( loop );
@@ -73,7 +138,20 @@ export function createFlatView( game, { reason = '' } = {} ) {
 
 		},
 		flipCard() {}, // the board panel shows the back; Flat mode has no card object to turn
-		outline( target, on ) { if ( target === 'board' ) $( 'flatPin' ).classList.toggle( 'outlined', on ); },
+		outline( target, on ) {
+
+			if ( target === 'board' ) $( 'flatPin' ).classList.toggle( 'outlined', on );
+			if ( target === 'throttle' ) { document.querySelector( '#flat [data-console="throttle"]' )?.classList.toggle( 'outlined', on ); slider?.classList.toggle( 'outlined', on ); }
+			if ( target === 'star' || target === 'basin' ) { marks[ target ] = on; document.querySelector( '#flat [data-console="window"]' )?.classList.toggle( 'outlined', on ); drawStill(); }
+
+		},
+		// the throttle and the window (Departure and Stop 1)
+		setSpeed() { drawThrottle(); },
+		throttle,
+		throttleDone() {},
+		aim,
+		burn( goal ) { if ( goal ) $( 'flatWindow' ).textContent = 'Through the window: the planet, close now: the ship is in orbit.'; },
+		setPulse( v ) { $( 'flatWindow' ).textContent = v ? 'Through the window: the planet swells and shrinks: the orbit is lopsided.' : 'Through the window: the planet, close now: the ship is in orbit.'; },
 		fade( to, s ) { root.style.transition = `opacity ${ s }s`; root.style.opacity = String( Math.max( 0.15, to ) ); return new Promise( r => setTimeout( r, s * 1000 ) ); },
 		enter() { root.hidden = false; },
 		leave() {},

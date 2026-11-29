@@ -71,15 +71,19 @@ try {
 		// every room is reachable on foot, and the walls hold
 		const reach = await page.evaluate( () => { const d = window.__game.view.debug; return [ [ 0, - 13 ], [ 0, - 6 + 1.5 ], [ 0, 2 ], [ 5, 3 ], [ 0, - 11 ], [ 0, - 1 ], [ 3.5, 3 ] ].every( ( [ x, z ] ) => d.walkable( x, z ) ) && ! d.walkable( - 5, - 6 ) && ! d.walkable( 0, - 18 ); } );
 		ok( 'bridge, lab, probe bay and airlock join up, and the walls hold', reach );
-		// using a console with E
+		// using a console with E: the throttle (build step 3) takes over the view, and Esc lets go
 		await page.evaluate( () => { const d = window.__game.view.debug; d.player.pos.set( 0, 1.65, - 12.4 ); d.player.yaw = 0; d.player.pitch = - 0.25; } );
 		await page.waitForTimeout( 500 );
 		const tgt = await page.evaluate( () => window.__game.view.debug.target?.id );
 		await page.keyboard.press( 'KeyE' );
 		await page.waitForTimeout( 300 );
-		ok( 'E uses the console in view (the throttle, a stub until step 3)', tgt === 'throttle' && await visible( page, '#panel' ), tgt );
+		ok( 'E uses the thing in view (the throttle takes the controls)', tgt === 'throttle' && await page.evaluate( () => window.__game.view.debug.mode ) === 'throttle', tgt );
 		await page.keyboard.press( 'Escape' );
-		ok( 'Esc closes the console', ! ( await visible( page, '#panel' ) ) );
+		await page.waitForTimeout( 200 );
+		ok( 'Esc lets go of the throttle, without pausing', await page.evaluate( () => window.__game.view.debug.mode ) === null && ! ( await visible( page, '#pause' ) ) );
+		await page.evaluate( () => window.__game.game.use( 'reserve' ) );
+		await page.keyboard.press( 'Escape' );
+		ok( 'Esc closes a console', ! ( await visible( page, '#panel' ) ) );
 
 		// every beat: advance, check the clocks, reload, Continue, check it resumes at the start of that beat
 		for ( let i = 1; i < BEATS.length; i ++ ) {
@@ -157,11 +161,9 @@ try {
 		const all = ( await import( path.join( ROOT, 'src', 'consoles.js' ) ) ).CONSOLES.map( c => c.id );
 		ok( 'every console of the 3D ship is in Flat mode', all.every( id => ids.includes( id ) ), `${ ids.length } of ${ all.length }` );
 		ok( 'Flat mode shows the reserve and the board', /6 of 6 units/.test( await text( page, '#flatReserve' ) ) && ( await text( page, '#flatBoard' ) ).includes( 'work of life' ) );
-		await page.click( '#flat [data-console="nav"]' );
-		await page.click( '#panel .actions .primary' );
-		await page.waitForFunction( () => window.__game.G.beat === 'stop1' && ! window.__game.G.busy, null, { timeout: 30000 } );
+		await advance( page ); // Departure is played through (build step 3)
 		const g = await G( page );
-		ok( 'Flat mode goes on through the same navigation console, with the same clocks', near( g.earth, EARTH_LEG, SLACK ) && near( g.ship, SHIP_LEG, SLACK ) );
+		ok( 'Flat mode goes on to Stop 1, with the same clocks', near( g.earth, EARTH_LEG, SLACK ) && near( g.ship, SHIP_LEG, SLACK ) );
 		ok( 'Flat mode saves at the start of the stop', ( await saved( page ) ).checkpoint.beat === 'stop1' );
 		ok( 'Flat mode shows what the window shows', /rocky planet/.test( await text( page, '#flatWindow' ) ) );
 		ok( 'no errors on the page (Flat)', page.errors.length === 0, page.errors.slice( 0, 3 ).join( ' | ' ) );
@@ -196,8 +198,11 @@ try {
 		ok( 'the Use button names what is in view', /Use · Throttle/.test( await text( page, '#touchUse' ) ) && await visible( page, '#touchUse' ) );
 		await page.tap( '#touchUse' );
 		await page.waitForTimeout( 300 );
-		ok( 'tapping Use opens the console', await visible( page, '#panel' ) );
-		await page.tap( '#panelClose' );
+		ok( 'tapping Use takes the throttle', await page.evaluate( () => window.__game.view.debug.mode ) === 'throttle' && await visible( page, '#modeLeave' ) );
+		await touch( 'touchStart', 450, 400 ); await touch( 'touchMove', 450, 340 ); await touch( 'touchMove', 450, 280 ); await touch( 'touchEnd' );
+		ok( 'dragging up on the view pushes the lever', await page.evaluate( () => window.__game.game.leverValue ) > 0.2 );
+		await page.tap( '#modeLeave' );
+		ok( 'Let go gives the controls back', await page.evaluate( () => window.__game.view.debug.mode ) === null );
 		await page.tap( '#touchPause' );
 		ok( 'the Pause button pauses', await visible( page, '#pause' ) );
 		ok( 'no errors on the page (touch)', page.errors.length === 0, page.errors.slice( 0, 3 ).join( ' | ' ) );
@@ -210,7 +215,8 @@ try {
 	{
 
 		const src = path.join( ROOT, 'src' );
-		const hits = readdirSync( src ).filter( f => /gamepad/i.test( readFileSync( path.join( src, f ), 'utf8' ) ) );
+		const files = readdirSync( src, { recursive: true } ).filter( f => f.endsWith( '.js' ) );
+		const hits = files.filter( f => /gamepad/i.test( readFileSync( path.join( src, f ), 'utf8' ) ) );
 		ok( 'no file in game/src mentions a gamepad', hits.length === 0, hits.join( ', ' ) );
 
 	}

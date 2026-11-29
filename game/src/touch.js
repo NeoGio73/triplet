@@ -65,6 +65,10 @@ export function createTouch( { canvas, onLook, onUse, onPause, active } ) {
 		/** show the controls while playing; hide them on the title, pause and console screens */
 		show: want,
 		setUse( label ) { useBtn.hidden = ! label; if ( label ) useBtn.textContent = `Use · ${ label }`; },
+		/** hide the stick while a hands-on mode has the controls (nobody walks at the throttle or the window) */
+		setStick( on ) { stick.hidden = ! on; if ( ! on ) { stickId = null; move.x = move.y = 0; knob.style.transform = ''; } },
+		/** a touch screen, or a touch just now: the hints speak of tapping, not of keys */
+		get usingTouch() { return coarse || performance.now() - lastTouch < 60000; },
 		/** true just after a touch, so the mouse handlers can ignore the browser's emulated mouse events */
 		get recentTouch() { return performance.now() - lastTouch < 900; },
 		reset() { stickId = lookId = null; move.x = move.y = 0; knob.style.transform = ''; }

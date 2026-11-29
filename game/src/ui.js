@@ -24,9 +24,10 @@ export function el( tag, attrs = {}, ...kids ) {
 
 let onCloseFn = null;
 
-export function openPanel( title, build, { onClose = null, wide = false } = {} ) {
+export function openPanel( title, build, { onClose = null, wide = false, id = '' } = {} ) {
 
 	const p = $( 'panel' ), body = $( 'panelBody' );
+	p.dataset.id = id || title;
 	$( 'panelTitle' ).textContent = title;
 	body.innerHTML = '';
 	p.classList.toggle( 'wide', wide );
@@ -49,13 +50,15 @@ export function closePanel() {
 }
 
 export const panelOpen = () => ! $( 'panel' ).hidden;
+/** Which console's panel is open ('' if none): the id given to openPanel, or else its title. */
+export const panelId = () => panelOpen() ? $( 'panel' ).dataset.id || '' : '';
 
 export function feedback( body, text, ok ) {
 
 	let f = body.querySelector( '.feedback' );
 	if ( ! f ) { f = el( 'div', { class: 'feedback', role: 'status', 'aria-live': 'polite' } ); body.append( f ); }
 	f.className = 'feedback ' + ( ok ? 'good' : 'bad' );
-	f.innerHTML = text;
+	f.textContent = text; // plain text: a message may carry what the student typed
 
 }
 

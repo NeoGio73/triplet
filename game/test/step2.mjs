@@ -103,6 +103,7 @@ try {
 		await finishStop( page );
 		ok( 'finishing a stop puts its card in the student\'s hand', ( await G( page ) ).cardReady === 1 && await page.evaluate( () => window.__game.view.debug.handCard.visible ) );
 		ok( 'the objective says to pin it', /Pin card 1 to the evidence board/.test( await text( page, '#objective' ) ) );
+		await page.waitForTimeout( 300 );
 		await page.evaluate( () => { const d = window.__game.view.debug; d.player.pos.set( 2.9, 1.65, - 6.5 ); d.player.yaw = - Math.PI / 2; d.player.pitch = - 0.05; } );
 		await page.waitForTimeout( 500 );
 		ok( 'the board is the thing in view', await page.evaluate( () => window.__game.view.debug.target?.id ) === 'board' );
@@ -110,6 +111,8 @@ try {
 		await page.waitForTimeout( 400 );
 		g = await G( page );
 		ok( 'E at the board pins the card', g.cards.join() === '1' && g.cardReady === null && ! ( await page.evaluate( () => window.__game.view.debug.handCard.visible ) ) );
+		ok( 'pinning card 1 brings up the Webb mission card', ( await text( page, '#panelTitle' ) ) === 'Webb reads a planet\'s air' );
+		await page.keyboard.press( 'Escape' );
 		ok( 'the pinned card hangs on the board in 3D', await page.evaluate( () => window.__game.view.debug.S.cards[ 1 ].group.visible && ! window.__game.view.debug.S.cards[ 2 ].group.visible ) );
 		ok( 'pinning is logged', await page.evaluate( () => window.__game.G.log.some( e => e.kind === 'card' && /Card 1 pinned: A ketone frost/.test( e.text ) ) ) );
 
@@ -211,6 +214,7 @@ try {
 		ok( 'Flat: after 20 s the button is outlined', await page.$eval( '#flatPin', b => b.classList.contains( 'outlined' ) ) );
 		await page.click( '#flatPin' );
 		ok( 'Flat: the button pins the card and the list grows by one line', ( await G( page ) ).cards.join() === '1' && await page.$$eval( '#flatBoard li', l => l.length ) === 2 && ! ( await visible( page, '#flatPin' ) ) );
+		await page.keyboard.press( 'Escape' ); // the Webb mission card
 		await advance( page );
 		await finishStop( page );
 		await page.evaluate( () => window.__game.game.debug.skipHandsOn( 31 ) );

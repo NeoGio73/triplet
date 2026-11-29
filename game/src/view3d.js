@@ -9,6 +9,9 @@ import { buildShip, drawClocks, drawGauge, drawBoard, drawCard } from './ship.js
 import { createSky } from './sky.js';
 import { createTouch } from './touch.js';
 import { $, panelOpen } from './ui.js';
+import { STOP1, WORLD_DIR } from './skygeo.js';
+import { throttleReadout } from './beats/departure.js';
+import { FEEDBACK, K } from './data.js';
 
 export async function createView3D( game, renderer, params ) {
 
@@ -150,9 +153,96 @@ export async function createView3D( game, renderer, params ) {
 
 	const typing = e => e.target && ( e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' );
 
+	// ---------------------------------------------------------------- hands-on modes: the throttle and the window
+	// In a mode the student does not walk. The throttle mode looks out of the bow window and moves the lever; the aim
+	// mode stands at the observation window with a narrow view and a reticle, and takes a reading where it points.
+
+	let mode = null;
+	const aim = { yaw: 0, pitch: 0, pos: new THREE.Vector3( - 4.12, 1.6, - 6.0 ), downX: 0, downY: 0, moved: 0 };
+	const CRUISE = K.game.cruise_speed_c;
+	const tF = FEEDBACK.departure.throttle, aF = FEEDBACK.stop1.aim;
+
+	function enterMode( m ) {
+
+		mode = m;
+		for ( const k in keys ) keys[ k ] = false;
+		$( 'modeHud' ).hidden = false;
+		$( 'cross' ).hidden = m === 'aim';
+		$( 'aimRet' ).hidden = m !== 'aim';
+		$( 'modeAct' ).hidden = m !== 'aim';
+		$( 'modeAct' ).textContent = 'Take reading';
+		$( 'modeLeave' ).textContent = m === 'aim' ? 'Leave the window' : 'Let go';
+		$( 'modeTitle' ).textContent = m === 'aim' ? 'Observation window' : tF.title;
+		$( 'modeHint' ).textContent = m === 'aim' ? ( touch.usingTouch ? aF.touch : aF.hint ) : `${ tF.prompt } ${ touch.usingTouch ? tF.touch : tF.keys }`;
+		$( 'modeRead' ).textContent = '';
+		touch.setUse( null ); touch.setStick( false );
+		document.body.classList.add( 'inmode' );
+		if ( m === 'aim' ) {
+
+			const d = WORLD_DIR; // start looking at the planet
+			aim.yaw = Math.atan2( - d[ 0 ], - d[ 2 ] ); aim.pitch = Math.asin( d[ 1 ] );
+			camera.fov = 32; camera.updateProjectionMatrix();
+
+		} else tweenLook( 0, 0 );
+		lock();
+
+	}
+
+	function leaveMode() {
+
+		if ( ! mode ) return;
+		const was = mode;
+		mode = null;
+		modeLeftAt = performance.now();
+		$( 'modeHud' ).hidden = true; $( 'aimRet' ).hidden = true; $( 'cross' ).hidden = ! playing;
+		touch.setStick( true );
+		document.body.classList.remove( 'inmode' );
+		if ( was === 'aim' ) updateFov();
+
+	}
+
+	function tweenLook( yaw, pitch ) { const y0 = player.yaw, p0 = player.pitch, dy = Math.atan2( Math.sin( yaw - y0 ), Math.cos( yaw - y0 ) ); tween( k => { player.yaw = y0 + dy * k; player.pitch = p0 + ( pitch - p0 ) * k; }, 0, 1, 500 ); }
+
+	function moveLever( d ) { game.lever( Math.max( 0, Math.min( CRUISE, game.leverValue + d ) ) ); }
+
+	function lookAim( dx, dy, k ) {
+
+		aim.yaw = THREE.MathUtils.clamp( aim.yaw - dx * k, Math.PI / 2 - 1.3, Math.PI / 2 + 1.3 );
+		aim.pitch = THREE.MathUtils.clamp( aim.pitch - dy * k, - 1.0, 1.0 );
+
+	}
+
+	function fire() {
+
+		const d = new THREE.Vector3(); camera.getWorldDirection( d );
+		const hit = game.aim( d.toArray() );
+		const r = $( 'aimRet' );
+		r.className = hit === 'star' || hit === 'basin' ? 'good' : 'bad';
+		setTimeout( () => { r.className = ''; }, 500 );
+		const b = game.beat?.state;
+		if ( b && b.star && b.basin ) setTimeout( leaveMode, 1400 ); // both readings are in
+
+	}
+
+	$( 'modeAct' ).addEventListener( 'click', () => { if ( mode === 'aim' ) fire(); } );
+	$( 'modeLeave' ).addEventListener( 'click', () => leaveMode() );
+
+	// Esc in a mode only leaves the mode: this listener runs before the game's, and stops it seeing the key, also just
+	// after a mode ended by losing the pointer lock to the same Esc
+	let modeLeftAt = - 1e9;
 	addEventListener( 'keydown', e => {
 
 		if ( panelOpen() || typing( e ) ) return;
+		if ( ! mode && e.code === 'Escape' && performance.now() - modeLeftAt < 400 ) { e.stopImmediatePropagation(); return; }
+		if ( mode ) {
+
+			if ( e.code === 'KeyE' ) { if ( mode === 'aim' ) fire(); else leaveMode(); }
+			if ( e.code === 'Escape' || e.code === 'KeyQ' ) { e.stopImmediatePropagation(); wantPause = false; setTimeout( () => { wantPause = true; }, 300 ); leaveMode(); }
+			keys[ e.code ] = true;
+			return;
+
+		}
+
 		keys[ e.code ] = true;
 		if ( playing && e.code === 'KeyE' ) useTarget();
 
@@ -172,11 +262,19 @@ export async function createView3D( game, renderer, params ) {
 
 		if ( ! game.active || touch.recentTouch ) return;
 		if ( ! locked && ! dragging ) return;
-		look( e.movementX, e.movementY );
+		if ( mode === 'throttle' ) moveLever( - e.movementY * 0.0015 );
+		else if ( mode === 'aim' ) { lookAim( e.movementX, e.movementY, 0.0008 ); aim.moved += Math.abs( e.movementX ) + Math.abs( e.movementY ); }
+		else look( e.movementX, e.movementY );
 
 	} );
-	canvas.addEventListener( 'mousedown', () => { if ( ! game.active || touch.recentTouch ) return; dragging = true; lock(); } );
-	addEventListener( 'mouseup', () => { dragging = false; } );
+	canvas.addEventListener( 'mousedown', () => {
+
+		if ( ! game.active || touch.recentTouch ) return;
+		if ( mode === 'aim' && locked ) { fire(); return; } // with the pointer locked, a click takes the reading
+		aim.moved = 0; dragging = true; lock();
+
+	} );
+	addEventListener( 'mouseup', () => { if ( dragging && mode === 'aim' && ! locked && aim.moved < 4 ) fire(); dragging = false; } );
 
 	let wantPause = true;
 	function lock() { if ( touch.recentTouch ) return; try { const p = canvas.requestPointerLock(); p?.catch?.( () => {} ); } catch ( e ) { /* blocked: drag to look */ } }
@@ -184,13 +282,13 @@ export async function createView3D( game, renderer, params ) {
 	document.addEventListener( 'pointerlockchange', () => {
 
 		locked = document.pointerLockElement === canvas;
-		if ( ! locked && playing && wantPause && ! panelOpen() && ! game.G.busy ) game.showPause();
+		if ( ! locked && playing && wantPause && ! panelOpen() && ! game.G.busy ) { if ( mode ) leaveMode(); else game.showPause(); }
 
 	} );
 
 	const touch = createTouch( {
 		canvas,
-		onLook: ( dx, dy ) => look( dx, dy, 0.005 ),
+		onLook: ( dx, dy ) => { if ( mode === 'throttle' ) moveLever( - dy * 0.003 ); else if ( mode === 'aim' ) lookAim( dx, dy, 0.0025 ); else look( dx, dy, 0.005 ); },
 		onUse: () => useTarget(),
 		onPause: () => game.showPause(),
 		active: () => game.active
@@ -329,6 +427,14 @@ export async function createView3D( game, renderer, params ) {
 
 		}
 
+		if ( mode ) {
+
+			if ( mode === 'throttle' && mz ) moveLever( - mz * 0.3 * dt );
+			if ( mode === 'aim' ) lookAim( mx * 0.45 * dt, mz * 0.45 * dt, 1 ); // A/D turn, W/S tilt, 0.45 rad/s
+			mx = mz = 0;
+
+		}
+
 		const len = Math.hypot( mx, mz ), moving = len > 0.08;
 		if ( moving ) {
 
@@ -345,14 +451,21 @@ export async function createView3D( game, renderer, params ) {
 
 		if ( ! playing ) player.yaw = Math.sin( t * 0.08 ) * 0.25; // title backdrop: a slow look out of the bow window
 
-		// --- camera, with a little sway (none with reduced motion)
-		const sway = game.options.motion ? 0 : 1, bob = moving ? 1 : 0;
-		camera.position.copy( player.pos );
-		camera.position.y += sway * ( Math.abs( Math.sin( stepPhase ) ) * 0.03 * bob - 0.015 * bob );
-		e.set( player.pitch + sway * noise1( t * 0.3 ) * 0.002, player.yaw + sway * noise1( t * 0.23 + 9 ) * 0.002, 0 );
+		// --- camera, with a little sway (none with reduced motion, and none while aiming)
+		const sway = game.options.motion || mode === 'aim' ? 0 : 1, bob = moving ? 1 : 0;
+		if ( mode === 'aim' ) { camera.position.copy( aim.pos ); e.set( aim.pitch, aim.yaw, 0 ); } else {
+
+			camera.position.copy( player.pos );
+			camera.position.y += sway * ( Math.abs( Math.sin( stepPhase ) ) * 0.03 * bob - 0.015 * bob );
+			e.set( player.pitch + sway * noise1( t * 0.3 ) * 0.002, player.yaw + sway * noise1( t * 0.23 + 9 ) * 0.002, 0 );
+
+		}
+
 		camera.quaternion.setFromEuler( e );
 		camera.updateMatrixWorld();
-		sky.follow( camera );
+		sky.update( dt, t, camera );
+		if ( mode === 'throttle' ) $( 'modeRead' ).innerHTML = throttleReadout( game.leverValue ).map( ( [ k, v ] ) => `<div><span class="lbl">${ k }</span> ${ v }</div>` ).join( '' );
+		S.reticle.visible = mode !== 'aim'; // at the glass the screen's reticle takes over
 		S.reticle.scale.setScalar( 1 + ( game.options.motion ? 0 : 0.04 * Math.sin( t * 3 ) ) );
 		// cards turning over on the board, and the board's outline when a card has waited too long
 		for ( const c of Object.values( S.cards ) ) {
@@ -368,10 +481,10 @@ export async function createView3D( game, renderer, params ) {
 		game.audio.updateListener( camera );
 
 		// --- use prompt
-		target = active ? findTarget() : null;
+		target = active && ! mode ? findTarget() : null;
 		const pr = $( 'prompt' );
 		if ( target && ! touch.recentTouch ) { pr.innerHTML = `<kbd>E</kbd>Use · ${ target.label }`; pr.style.display = 'block'; } else pr.style.display = 'none';
-		touch.setUse( active && target ? target.label : null );
+		if ( ! mode ) touch.setUse( active && target ? target.label : null );
 
 		pipeline.render();
 		debug.frames ++;
@@ -406,15 +519,25 @@ export async function createView3D( game, renderer, params ) {
 
 	// ---------------------------------------------------------------- the view interface (src/game.js)
 
+	let markFor = null;
 	const view = {
 		name: '3D',
 		showBeat( key, spawn ) {
 
+			leaveMode();
 			const w = sky.show( key );
 			if ( w ) S.setStarlight( w.star );
+			S.lights.bridgeLight.intensity = S.lights.bridgeLight.userData.base * ( key === 'departure' ? 0.35 : 1 ); // lights low at departure
 			spawnAt( spawn );
 
 		},
+		// the throttle and the sky at speed (Departure), and the window as the instrument (Stop 1)
+		setSpeed( beta ) { sky.setSpeed( beta ); S.setLever( beta / CRUISE ); },
+		throttle() { if ( playing ) enterMode( 'throttle' ); },
+		throttleDone() { setTimeout( () => { if ( mode === 'throttle' ) leaveMode(); }, 1300 ); },
+		aim() { if ( playing ) enterMode( 'aim' ); },
+		burn( goal ) { sky.burn( goal ); },
+		setPulse( v ) { sky.setPulse( v ); },
 		prepare( key ) { sky.prepare( key ); },
 		drawClocks( text ) { drawClocks( S.clockCanvas, text ); S.clockTex.needsUpdate = true; },
 		drawReserve( units, total ) { drawGauge( S.gaugeCanvas, units, total ); S.gaugeTex.needsUpdate = true; },
@@ -441,10 +564,16 @@ export async function createView3D( game, renderer, params ) {
 
 		},
 		flipCard( stop, back ) { const c = S.cards[ stop ]; if ( c ) c.flipGoal = back ? 1 : 0; },
-		outline( target, on ) { if ( target === 'board' ) S.boardOutline.visible = on; },
+		outline( target, on ) {
+
+			if ( target === 'board' ) S.boardOutline.visible = on;
+			if ( target === 'throttle' ) S.outlineLever( on );
+			if ( target === 'star' || target === 'basin' ) { if ( on ) { sky.mark( target === 'star' ? STOP1.star.dir : STOP1.basins[ 0 ].dir, target === 'star' ? 2.6 : 2 ); markFor = target; } else if ( markFor === target ) { sky.mark( null ); markFor = null; } }
+
+		},
 		fade( to, s ) { return tween( v => { U.fade.value = v; }, U.fade.value, to, s * 1000 ); },
 		enter() { playing = true; touch.show( true ); lock(); },
-		leave() { unlockQuiet(); touch.show( false ); touch.reset(); for ( const k in keys ) keys[ k ] = false; },
+		leave() { leaveMode(); unlockQuiet(); touch.show( false ); touch.reset(); for ( const k in keys ) keys[ k ] = false; },
 		hud( on ) { for ( const id of [ 'hudTR', 'cross' ] ) $( id ).hidden = ! on; if ( ! on ) $( 'prompt' ).style.display = 'none'; },
 		pauseInfo() { return `graphics ${ TIERS[ tierKey ].label }${ auto ? ' (auto)' : '' }, ${ backendName }`; }
 	};
@@ -462,9 +591,9 @@ export async function createView3D( game, renderer, params ) {
 	if ( auto ) runBenchmark( true );
 	else { $( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start'; $( 'status' ).textContent = `Backend: ${ backendName } · ${ TIERS[ tierKey ].label } (${ params.get( 'tier' ) ? 'chosen in the URL' : 'chosen last time' })`; }
 
-	Object.assign( debug, { S, sky, handCard, player, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
+	Object.assign( debug, { S, sky, handCard, player, enterMode, leaveMode, fire, aim, walkable, roomAt, spawnAt, setTier, TIERS, renderer, camera, scene, U, use: id => game.use( id ), step: ( n = 1 ) => { for ( let i = 0; i < n; i ++ ) frame(); } } );
 	// live values (Object.assign would copy a getter's value once, so these are defined as getters)
-	Object.defineProperties( debug, { tier: { get: () => tierKey }, auto: { get: () => auto }, target: { get: () => target } } );
+	Object.defineProperties( debug, { tier: { get: () => tierKey }, auto: { get: () => auto }, target: { get: () => target }, mode: { get: () => mode } } );
 	view.debug = debug;
 	return view;
 

@@ -48,7 +48,7 @@ export function renderLog( body, G, { links = false } = {} ) {
 	for ( const e of G.log ) {
 
 		let what = e.text;
-		if ( e.kind === 'answer' ) what = `${ e.text }: ${ e.given }${ e.ok ? ' (right)' : ' (wrong)' }`;
+		if ( e.kind === 'answer' ) what = `${ e.text }: ${ e.given }${ e.ok === null ? '' : e.ok ? ' (right)' : ' (wrong)' }`;
 		if ( e.kind === 'mistake' ) what = `${ e.text }. ${ e.recovery ? e.recovery + '. ' : '' }${ e.spent ? 'Spent 1 unit of reserve.' : 'No reserve spent.' }`;
 		t.append( el( 'tr', { class: 'k-' + e.kind }, el( 'td', { text: beatName( e.beat ).replace( /:.*/, '' ) } ), el( 'td', { text: `${ fmt( e.shipYr, 2 ) } yr` } ), el( 'td', {}, el( 'span', { class: 'kind', text: KIND[ e.kind ] || e.kind } ), ' ', what ) ) );
 

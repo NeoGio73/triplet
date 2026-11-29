@@ -1,0 +1,154 @@
+// Spectra drawn from number tables, as SVG. The IR chart and its band shape come from Dragonfly Field Lab
+// (index.html drawChart: ir: [wavenumber, depth 0-1, width cm-1], half Gaussian and half Lorentzian, % transmittance,
+// with the hover readout). The visible chart is new: a star's continuum with dark atomic lines, fixed rest marks, and
+// a drag that moves the observed lines by one factor (handoff section 8, Stop 1).
+
+const NS = 'http://www.w3.org/2000/svg';
+const esc = t => String( t ).replace( /[&<>"]/g, c => ( { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } )[ c ] );
+
+function niceStep( range, maxTicks ) {
+
+	for ( const s of [ 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000 ] ) if ( range / s <= maxTicks ) return s;
+	return 1000;
+
+}
+
+const tickText = ( v, step ) => v.toFixed( step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3 );
+
+/** % transmittance at wavenumber v for IR bands [[wavenumber, depth, width], ...] (Dragonfly's band shape). */
+export function irTransmittance( bands, v ) {
+
+	let a = 0;
+	for ( const b of bands ) { const q = 2 * ( v - b[ 0 ] ) / b[ 2 ]; a += - Math.log( 1 - b[ 1 ] ) * ( 0.5 * Math.exp( - 0.6931 * q * q ) + 0.5 / ( 1 + q * q ) ); }
+	return 96 * Math.exp( - a );
+
+}
+
+/**
+ * An IR spectrum from 4000 to 600 cm⁻¹ (wavenumber falls to the right, as printed). draw( bands ) redraws it.
+ * opts: { label, lo = 600, hi = 4000, flat = false (a featureless trace, for bare rock), marks: [[wavenumber, text]] }
+ */
+export function irChart( host, opts = {} ) {
+
+	const lo = opts.lo ?? 600, hi = opts.hi ?? 4000;
+	let bands = [], marks = opts.marks || [];
+	const W = 620, H = 230, m = { l: 42, r: 12, t: 22, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+	const X = v => m.l + ( 1 - ( v - lo ) / ( hi - lo ) ) * pw, Xinv = px => lo + ( 1 - ( px - m.l ) / pw ) * ( hi - lo );
+	const Y = T => m.t + ( 1 - T / 100 ) * ph;
+	host.classList.add( 'chart' );
+
+	function draw( b = bands, mk = marks ) {
+
+		bands = b; marks = mk;
+		let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( opts.label || 'IR spectrum' ) }" preserveAspectRatio="xMidYMid meet">`;
+		const step = niceStep( hi - lo, 8 );
+		for ( let t = Math.ceil( lo / step ) * step; t <= hi + 1e-9; t += step ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/><text x="${ x }" y="${ m.t + ph + 15 }" text-anchor="middle">${ tickText( t, step ) }</text>`; }
+		for ( const T of [ 0, 50, 100 ] ) s += `<line class="gr" x1="${ m.l }" x2="${ m.l + pw }" y1="${ Y( T ) }" y2="${ Y( T ) }"/><text x="${ m.l - 6 }" y="${ Y( T ) + 4 }" text-anchor="end">${ T }</text>`;
+		s += `<text x="${ m.l + pw / 2 }" y="${ H - 4 }" text-anchor="middle">wavenumber / cm⁻¹</text>`;
+		s += `<text x="12" y="${ m.t + ph / 2 }" text-anchor="middle" transform="rotate(-90 12 ${ m.t + ph / 2 })">% transmittance</text>`;
+		const pts = [];
+		for ( let i = 0; i <= pw * 2; i ++ ) { const v = lo + ( hi - lo ) * i / ( pw * 2 ); pts.push( `${ X( v ).toFixed( 2 ) },${ Y( opts.flat ? 96 : irTransmittance( bands, v ) ).toFixed( 2 ) }` ); }
+		s += `<line class="ax" x1="${ m.l }" x2="${ m.l + pw }" y1="${ m.t + ph }" y2="${ m.t + ph }"/><line class="ax" x1="${ m.l }" x2="${ m.l }" y1="${ m.t }" y2="${ m.t + ph }"/>`;
+		s += `<polyline class="tr" points="${ pts.join( ' ' ) }"/>`;
+		for ( const [ v, text ] of marks ) { const x = X( v ).toFixed( 1 ); s += `<text class="lab" x="${ x }" y="${ m.t - 6 }" text-anchor="middle">${ esc( text ) }</text>`; }
+		s += `<line class="cross" x1="0" x2="0" y1="${ m.t }" y2="${ m.t + ph }" visibility="hidden"/><text class="read" x="${ m.l + 4 }" y="13"></text></svg>`;
+		host.innerHTML = s;
+		const svg = host.firstChild, cx = svg.querySelector( '.cross' ), rd = svg.querySelector( '.read' );
+		svg.addEventListener( 'pointermove', e => {
+
+			const r = svg.getBoundingClientRect(), x = Math.max( m.l, Math.min( m.l + pw, ( e.clientX - r.left ) * W / r.width ) ), v = Xinv( x );
+			cx.setAttribute( 'x1', x ); cx.setAttribute( 'x2', x ); cx.setAttribute( 'visibility', 'visible' );
+			rd.textContent = `${ Math.round( v ) } cm⁻¹ · ${ Math.round( opts.flat ? 96 : irTransmittance( bands, v ) ) } %T`;
+
+		} );
+		svg.addEventListener( 'pointerleave', () => { cx.setAttribute( 'visibility', 'hidden' ); rd.textContent = ''; } );
+
+	}
+
+	draw();
+	return { draw };
+
+}
+
+/**
+ * The star's sodium lines on the visible spectrograph, with their rest marks. The observed lines sit at seen[i] × f;
+ * dragging changes f. Within `snapNm` of the marks the pair snaps to f = snapF and onSnap() is called.
+ * opts: { seen: [nm, nm], rest: [nm, nm], f = 1, snapF, snapNm = 0.02, lo, hi, locked, outline, onChange( f ), onSnap() }
+ */
+export function visChart( host, opts ) {
+
+	const lo = opts.lo ?? 579, hi = opts.hi ?? 592;
+	const W = 620, H = 200, m = { l: 14, r: 14, t: 34, b: 52 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+	const X = nm => m.l + ( nm - lo ) / ( hi - lo ) * pw;
+	let f = opts.f ?? 1, locked = !! opts.locked;
+	host.classList.add( 'chart', 'vis' );
+	host.tabIndex = 0;
+	host.setAttribute( 'role', 'slider' );
+	host.setAttribute( 'aria-label', 'The star\'s two sodium lines. Drag them, or use the arrow keys, to move them onto the rest marks.' );
+
+	// the continuum is the colour of the light at that wavelength; the lines are dark dips in it
+	const hue = nm => `hsl(${ Math.max( 0, 60 - ( nm - 570 ) * 2.6 ).toFixed( 0 ) } 95% 55%)`;
+	const intensity = nm => { let a = 1; for ( const s of opts.seen ) { const q = ( nm - s * f ) / 0.07; a -= 0.82 / ( 1 + q * q ); } return Math.max( 0.04, a ); };
+
+	function draw() {
+
+		let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="Sodium lines" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="vg" x1="0" x2="1">`;
+		for ( let i = 0; i <= 10; i ++ ) s += `<stop offset="${ i / 10 }" stop-color="${ hue( lo + ( hi - lo ) * i / 10 ) }"/>`;
+		s += `</linearGradient></defs>`;
+		// the colour strip, darkened at the observed lines
+		s += `<rect x="${ m.l }" y="${ m.t + ph + 8 }" width="${ pw }" height="14" fill="url(#vg)"/>`;
+		for ( const sn of opts.seen ) s += `<rect x="${ ( X( sn * f ) - 1.5 ).toFixed( 1 ) }" y="${ m.t + ph + 8 }" width="3" height="14" fill="#000"/>`;
+		const step = 1;
+		for ( let t = Math.ceil( lo ); t <= hi; t += step ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/>${ t % 2 ? '' : `<text x="${ x }" y="${ H - 14 }" text-anchor="middle">${ t }</text>` }`; }
+		s += `<text x="${ m.l + pw / 2 }" y="${ H - 1 }" text-anchor="middle">wavelength / nm (vacuum)</text>`;
+		// the rest marks
+		opts.rest.forEach( ( r, i ) => { const x = X( r ).toFixed( 1 ); s += `<line class="rest${ opts.outline ? ' outlined' : '' }" x1="${ x }" x2="${ x }" y1="${ m.t - 4 }" y2="${ m.t + ph }"/><text class="lab" x="${ x }" y="${ m.t - 8 - i * 12 }" text-anchor="middle">${ r.toFixed( 2 ) }</text>`; } );
+		// the trace
+		const pts = [];
+		for ( let i = 0; i <= pw * 3; i ++ ) { const nm = lo + ( hi - lo ) * i / ( pw * 3 ); pts.push( `${ X( nm ).toFixed( 2 ) },${ ( m.t + ( 1 - intensity( nm ) * 0.92 ) * ph ).toFixed( 2 ) }` ); }
+		s += `<polyline class="tr" points="${ pts.join( ' ' ) }"/>`;
+		const a = ( opts.seen[ 0 ] * f ).toFixed( 2 ), b = ( opts.seen[ 1 ] * f ).toFixed( 2 );
+		s += `<text class="read" x="${ m.l + 4 }" y="13">Lines at ${ a } and ${ b } nm</text></svg>`;
+		host.innerHTML = s;
+		host.setAttribute( 'aria-valuetext', `Lines at ${ a } and ${ b } nanometres` );
+
+	}
+
+	function set( nf, { fromUser = true } = {} ) {
+
+		if ( locked ) return;
+		f = Math.max( 0.995, Math.min( 1.03, nf ) );
+		if ( opts.snapF && Math.abs( opts.seen[ 0 ] * f - opts.rest[ 0 ] ) <= ( opts.snapNm ?? 0.02 ) + 1e-9 ) { f = opts.snapF; locked = true; draw(); opts.onChange?.( f ); opts.onSnap?.(); return; }
+		draw();
+		if ( fromUser ) opts.onChange?.( f );
+
+	}
+
+	// drag with mouse or touch: the pair moves with the pointer
+	let down = null;
+	host.addEventListener( 'pointerdown', e => { if ( locked ) return; e.preventDefault(); down = { x: e.clientX, f }; try { host.setPointerCapture( e.pointerId ); } catch ( err ) { /* not capturable */ } } );
+	host.addEventListener( 'pointermove', e => { if ( ! down ) return; const r = host.getBoundingClientRect(); const dNm = ( e.clientX - down.x ) * W / r.width / pw * ( hi - lo ); set( down.f + dNm / opts.seen[ 0 ] ); } );
+	const up = () => { down = null; };
+	host.addEventListener( 'pointerup', up ); host.addEventListener( 'pointercancel', up );
+	// fine steps with the arrow keys: 0.01 nm, or 0.1 nm with Shift
+	host.addEventListener( 'keydown', e => {
+
+		const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? - 1 : 0;
+		if ( ! d ) return;
+		e.preventDefault(); e.stopPropagation();
+		set( f + d * ( e.shiftKey ? 0.1 : 0.01 ) / opts.seen[ 0 ] );
+
+	} );
+
+	draw();
+	return {
+		get f() { return f; },
+		get locked() { return locked; },
+		/** move the pair so the first line sits `shiftNm` above its observed place (the Flat slider) */
+		shiftTo( shiftNm ) { set( ( opts.seen[ 0 ] + shiftNm ) / opts.seen[ 0 ] ); },
+		set,
+		outline( on ) { opts.outline = on; draw(); },
+		snap() { if ( ! locked ) { f = opts.snapF; locked = true; draw(); opts.onChange?.( f ); opts.onSnap?.(); } }
+	};
+
+}

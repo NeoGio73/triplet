@@ -116,6 +116,38 @@
 	@keyframes pulse { 50% { outline-color: rgba(255,211,138,.3); } }
 	@media (prefers-reduced-motion: reduce) { .outlined, #flatPin.outlined { animation: none; } }
 
+	/* the throttle and the window: a panel low in the view, and the aiming reticle */
+	/* to the right of the view, so the window stays clear; along the bottom on a narrow screen */
+	#modeHud { position: fixed; right: 18px; top: 64px; width: min(330px, 40vw); padding: 10px 14px; background: rgba(6,9,12,.82); border: 1px solid var(--line); z-index: 6; }
+	@media (max-width: 700px) { #modeHud { left: 8px; right: 8px; top: auto; bottom: 86px; width: auto; } body.inmode #captions { top: 112px; bottom: auto; } }
+	#modeTitle { color: var(--warn); font-weight: 600; margin-bottom: 4px; }
+	#modeRead div { font-family: var(--mono); font-size: 13px; }
+	#modeHud .row { margin-top: 8px; }
+	#aimRet { left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 2px solid rgba(159,224,255,.9); border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+	#aimRet::before, #aimRet::after { content: ''; position: absolute; background: rgba(159,224,255,.9); }
+	#aimRet::before { left: 21px; top: -10px; width: 2px; height: 64px; } #aimRet::after { top: 21px; left: -10px; height: 2px; width: 64px; }
+	#aimRet.good { border-color: var(--good); } #aimRet.bad { border-color: var(--bad); }
+
+	/* spectra (from Dragonfly Field Lab's charts) */
+	.chart svg { width: 100%; height: auto; display: block; background: #0a0f13; border: 1px solid var(--line); }
+	.chart svg text { fill: var(--dim); font: 11px var(--sans); }
+	.chart .gr { stroke: #1d2830; stroke-width: 1; } .chart .ax { stroke: #4b5a62; stroke-width: 1; }
+	.chart .tr { fill: none; stroke: #9fd6ff; stroke-width: 1.6; } .chart .cross { stroke: #ffd38a; stroke-width: 1; }
+	.chart svg text.lab { fill: var(--warn); font-weight: 600; } .chart svg text.read { fill: var(--ink); }
+	.chart .rest { stroke: #9fe0b0; stroke-width: 1.5; stroke-dasharray: 5 4; } .chart .rest.outlined { stroke: #ffd38a; stroke-width: 3; animation: none; }
+	.chart.vis { cursor: ew-resize; touch-action: none; margin: 6px 0; } .chart.vis:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+	.wide-range { width: 100%; margin: 4px 0 10px; }
+	canvas.still { width: 100%; max-width: 640px; height: auto; display: block; margin: 6px auto; border: 1px solid var(--line); } canvas.still.aimable { cursor: crosshair; }
+	.readout div { font-family: var(--mono); font-size: 13px; }
+	.refcard table.log { width: auto; } details { margin: 8px 0; } summary { cursor: pointer; color: var(--dim); }
+	details.readmore summary { display: inline-block; list-style: none; } details.readmore summary::-webkit-details-marker { display: none; }
+	.numq { margin-top: 12px; } .numrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+	input.num { font: inherit; color: var(--ink); background: #0f1417; border: 1px solid #56636b; padding: 5px 8px; width: 120px; }
+	.unitlbl { color: var(--dim); }
+	.choice.on { border-color: var(--blue); background: #1c2c44; }
+	blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid var(--warn); color: var(--ink); }
+	#panelBody .done { color: var(--good); }
+
 	/* touch: a stick bottom left, Use bottom right, Pause top right; drag anywhere else to look */
 	#touch[hidden] { display: none; }
 	#stick { position: fixed; left: max(24px, env(safe-area-inset-left)); bottom: 120px; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(220,230,240,.35); background: rgba(10,14,18,.25); touch-action: none; z-index: 6; }
@@ -168,6 +200,13 @@
 	</div>
 </div>
 <div id="cross" class="hud" hidden></div>
+<div id="aimRet" class="hud" hidden></div>
+<div id="modeHud" hidden>
+	<div id="modeTitle"></div>
+	<div id="modeRead"></div>
+	<div id="modeHint" class="note"></div>
+	<div class="row"><button id="modeAct" class="btn" type="button">Take reading</button><button id="modeLeave" class="btn ghost" type="button">Let go</button></div>
+</div>
 <div id="prompt" class="hud"></div>
 <div id="toast" class="hud" role="status" aria-live="polite"></div>
 <div id="captions" class="hud" aria-live="polite"></div>

@@ -7,22 +7,29 @@
 // drawBoard( question, pinnedStops ), showCards( cards, { pinned } ), holdCard( card | null ), flipCard( stop, back ),
 // outline( target, on ), fade( to, seconds ) -> Promise, enter(), leave(), hud( on ), pauseInfo(), and `name`.
 
-import { K, SCRIPT, LINKS, MISSIONS, fmt } from './data.js';
-import { seedFromText, fillText } from './mission.js';
+import { K, SCRIPT, FEEDBACK, LINKS, MISSIONS, fmt, fillContext, say } from './data.js';
+import { seedFromText } from './mission.js';
 import { BEATS, beatByKey, beatName, nextBeat, beatIndex, LEGS } from './beats.js';
 import { createClocks, clockText } from './clocks.js';
 import { store } from './save.js';
 import { consoleById, ROOMS } from './consoles.js';
 import { RESERVE, rating, ratingText, entry, renderLog } from './log.js';
 import { cardFor, renderBoard } from './board.js';
-import { $, el, openPanel, closePanel, panelOpen, toast, caption } from './ui.js';
+import { $, el, openPanel, closePanel, panelOpen, panelId, toast, caption } from './ui.js';
 import { AudioRig } from './audio.js';
 import { createRadio } from './voice.js';
+import { createDeparture } from './beats/departure.js';
+import { createStop1 } from './beats/stop1.js';
+
+// the beats that have their tasks; the others are still graybox (build steps 4 to 6)
+const CONTROLLERS = { departure: createDeparture, stop1: createStop1 };
 
 const SAVE_VERSION = 2;
 // An aimed or hands-on action: after 20 s without success the target is outlined; after 30 s it completes itself
-// (handoff 7.2). Counted only while the student is playing, not while paused or reading a console.
+// (handoff 7.2). Counted only while the student is playing, not while paused or reading another console.
 const HANDS_ON = { outlineAfterS: 20, completesAfterS: 30 };
+// the console where each hands-on action happens in Flat mode
+const ACTION_PANEL = { throttle: 'throttle', star: 'window', basin: 'window' };
 // the radio line that plays on arrival at each beat (handoff section 10); A3 plays at the comms console (build step 3)
 const ARRIVAL_RADIO = { departure: 'A1', stop2: 'A4', stop3: 'A5', stop4: 'A6', stop5: 'A7', return: 'B1' };
 const stopNumber = key => { const m = /^stop(\d)$/.exec( key || '' ); return m ? + m[ 1 ] : null; };
@@ -37,13 +44,14 @@ export function createGame( { params } ) {
 	const urlSeed = ( () => { const s = params.get( 'seed' ); return s !== null && /^\d{1,10}$/.test( s ) && + s <= 0xffffffff ? + s : null; } )();
 
 	const G = {
-		seed: 0, name: '', m: MISSIONS.mission( 0 ),
+		seed: 0, name: '', m: MISSIONS.mission( 0 ), fctx: fillContext( MISSIONS.mission( 0 ) ),
 		beat: null,
 		reserve: RESERVE,
 		log: [],
 		cards: [],          // the stops whose card is pinned
 		flags: {},          // small answers to keep, such as the light question on the back of card 4
 		cardReady: null,    // the stop whose card is in the student's hand, waiting to be pinned
+		heard: [],          // the radio lines played in this beat, for the comms console
 		clocks: createClocks(),
 		tier: saved?.tier || null, // { key, auto } from the 3D view; Flat mode leaves it as it was
 		// kept from the saved game, so saving a preference on the title screen never loses it
@@ -51,8 +59,8 @@ export function createGame( { params } ) {
 		playing: false, paused: false, busy: false
 	};
 
-	let view = null;
-	const setSeed = seed => { G.seed = seed; G.m = MISSIONS.mission( seed ); };
+	let view = null, beat = null; // beat: the controller of the current beat, if it has its tasks yet
+	const setSeed = seed => { G.seed = seed; G.m = MISSIONS.mission( seed ); G.fctx = fillContext( G.m ); };
 
 	// ---------------------------------------------------------------- saving (handoff 7.5)
 
@@ -109,21 +117,46 @@ export function createGame( { params } ) {
 	}
 
 	/** An answer, right or wrong, for the log. Wrong answers that cost something also call mistake(). */
-	function answer( question, given, ok ) { log( 'answer', question, { given: String( given ), ok: !! ok } ); }
+	function answer( question, given, ok ) { log( 'answer', question, { given: String( given ), ok: ok === null ? null : !! ok } ); }
 
 	// ---------------------------------------------------------------- hands-on actions (handoff 7.2)
 
-	let handsOn = null;
+	// One timer per target, so an aim waiting in the window keeps its time while the student drags a spectrum.
+	// A timer with `panel` counts only while that console is open (the drag happens on its screen); the others count
+	// only while no console is open. onOutline( on ) outlines a target the view does not own (a chart's rest marks).
+	const handsOn = new Map();
 
-	function startHandsOn( target, done ) { stopHandsOn(); handsOn = { target, t: 0, outlined: false, done }; }
-	function stopHandsOn() { if ( handsOn?.outlined ) view.outline( handsOn.target, false ); handsOn = null; }
+	function startHandsOn( target, done, { panel = null, onOutline = null } = {} ) {
+
+		const h = handsOn.get( target );
+		if ( h ) { Object.assign( h, { done, panel, onOutline } ); if ( h.outlined ) ( onOutline || ( on => view.outline( target, on ) ) )( true ); return; }
+		handsOn.set( target, { target, t: 0, outlined: false, done, panel, onOutline } );
+
+	}
+
+	function stopHandsOn( target ) {
+
+		for ( const h of target ? [ handsOn.get( target ) ].filter( Boolean ) : [ ...handsOn.values() ] ) {
+
+			if ( h.outlined ) ( h.onOutline || ( on => view.outline( h.target, on ) ) )( false );
+			handsOn.delete( h.target );
+
+		}
+
+	}
 
 	function tickHandsOn( dt ) {
 
-		if ( ! handsOn || ! G.playing || G.paused || G.busy || panelOpen() ) return;
-		handsOn.t += dt;
-		if ( ! handsOn.outlined && handsOn.t >= HANDS_ON.outlineAfterS ) { handsOn.outlined = true; view.outline( handsOn.target, true ); }
-		if ( handsOn.t >= HANDS_ON.completesAfterS ) { const h = handsOn; stopHandsOn(); h.done( true ); }
+		if ( ! G.playing || G.paused || G.busy ) return;
+		for ( const h of [ ...handsOn.values() ] ) {
+
+			// counts with no console open, or with the console of this very action open (Flat mode's twins are consoles)
+			if ( h.panel ? panelId() !== h.panel : panelOpen() && panelId() !== ACTION_PANEL[ h.target ] ) continue;
+			h.t += dt;
+			if ( ! h.outlined && h.t >= HANDS_ON.outlineAfterS ) { h.outlined = true; ( h.onOutline || ( on => view.outline( h.target, on ) ) )( true ); }
+			if ( h.t >= HANDS_ON.completesAfterS ) { stopHandsOn( h.target ); h.done( true ); }
+
+		}
 
 	}
 
@@ -141,6 +174,7 @@ export function createGame( { params } ) {
 		view.holdCard( c );
 		startHandsOn( 'board', () => pinCard( true ) );
 		audio.switchClick();
+		closePanel();
 		toast( `Card ${ stop }, "${ c.title }", is in your hand. Pin it to the evidence board in the lab.`, 5000 );
 		refresh();
 
@@ -150,7 +184,7 @@ export function createGame( { params } ) {
 
 		const stop = G.cardReady;
 		if ( ! stop ) return;
-		stopHandsOn();
+		stopHandsOn( 'board' );
 		G.cardReady = null;
 		G.cards.push( stop ); G.cards.sort( ( a, b ) => a - b );
 		const c = cardFor( stop, G.m );
@@ -160,6 +194,23 @@ export function createGame( { params } ) {
 		audio.chime( true );
 		toast( `Card ${ stop } pinned: ${ c.title }. ${ c.says }`, 6500 );
 		refresh();
+		beat?.onPinned?.( stop );
+
+	}
+
+	/** A mission card (handoff section 10): the real mission behind the stop, with its links. */
+	function missionCard( id ) {
+
+		const c = SCRIPT.mission_cards.find( k => k.id === id );
+		if ( ! c ) return;
+		log( 'note', `Mission card: ${ c.title }` );
+		openPanel( c.title, b => {
+
+			b.append( el( 'p', { text: c.body } ) );
+			if ( c.credit ) b.append( el( 'p', { class: 'hint', text: `Credit: ${ c.credit }` } ) );
+			readMore( b, c.links.map( u => LINKS.find( l => l.url === u ) ).filter( Boolean ) );
+
+		}, { id: 'card:' + id } );
 
 	}
 
@@ -184,12 +235,14 @@ export function createGame( { params } ) {
 
 		G.beat = key;
 		G.clocks.beta = 0;
-		G.cardReady = null; stopHandsOn(); flipped.clear();
+		G.cardReady = null; stopHandsOn(); flipped.clear(); G.heard = [];
 		if ( ! resumed ) log( 'beat', `Start of ${ beatName( key ) }` );
 		takeCheckpoint();
 		view.showBeat( key, spawnFor( key ) );
 		view.holdCard( null );
 		view.showCards( cardsList(), {} );
+		beat = CONTROLLERS[ key ]?.( ctx ) || null;
+		beat?.start?.();
 		// staged loading: the next beat's world is built while this one is played
 		const nb = nextBeat( key );
 		if ( nb ) setTimeout( () => view.prepare( nb.key ), 1500 );
@@ -205,7 +258,9 @@ export function createGame( { params } ) {
 		const who = r.voice === 'B' ? 'MISSION CONTROL' : 'FLIGHT DIRECTOR';
 		// B1 carries two numbers that depend only on the leg, so it is recorded once for each leg length (handoff 10)
 		const file = r.numbers_from_seed ? `${ id }-${ Math.round( G.m.departure.leg_light_years * 10 ) }.mp3` : `${ id }.mp3`;
-		radioVoice.say( file, `${ who }${ r.kind === 'live' ? '' : ' (recorded)' }:`, fillText( r.text, G.m ) );
+		const text = say( r.text, G.fctx );
+		G.heard.push( { id, who, text } );
+		radioVoice.say( file, `${ who }${ r.kind === 'live' ? '' : ' (recorded)' }:`, text );
 
 	}
 
@@ -219,19 +274,37 @@ export function createGame( { params } ) {
 		if ( ! nb ) { finishGraybox(); return; }
 		G.busy = true;
 		await view.fade( 0, 0.6 );
-		if ( LEGS[ G.beat ] ) {
-
-			const leg = MISSIONS.legYears( G.seed );
-			G.clocks.beta = leg.beta;
-			toast( `Cruise at ${ fmt( leg.beta, 2 ) } c: ${ fmt( G.m.departure.leg_light_years, 1 ) } light-years.`, 3000 );
-			audio.rumble( 3.2, 0.25 );
-			await view.fade( 0.35, 0.4 );
-			await spin( leg.earthYr, 3000 );
-
-		}
-
+		if ( LEGS[ G.beat ] ) await flyLeg( false );
 		G.busy = false;
 		beginBeat( nb.key );
+		view.setSpeed?.( 0 );
+		await view.fade( 1, 0.9 );
+
+	}
+
+	// one interstellar leg as a time-lapse: the sky stays at the cruise speed while both clocks spin
+	async function flyLeg( fadeOut = true ) {
+
+		const leg = MISSIONS.legYears( G.seed );
+		G.busy = true;
+		if ( fadeOut ) await view.fade( 0.35, 0.8 );
+		G.clocks.beta = leg.beta;
+		view.setSpeed?.( leg.beta );
+		toast( say( FEEDBACK.departure.nav.cruise, G.fctx ), 3000 );
+		audio.rumble( 3.2, 0.25 );
+		await view.fade( 0.35, 0.4 );
+		await spin( leg.earthYr, 3000 );
+
+	}
+
+	// the next beat after a controller's ending (Departure's cruise): the sky slows, then the beat begins
+	async function nextAfterLeg() {
+
+		const nb = nextBeat( G.beat );
+		await view.fade( 0, 0.6 );
+		G.busy = false;
+		beginBeat( nb.key );
+		view.setSpeed?.( 0 );
 		await view.fade( 1, 0.9 );
 
 	}
@@ -280,7 +353,7 @@ export function createGame( { params } ) {
 		const def = consoleById( id );
 		if ( ! def ) return;
 		audio.switchClick();
-		const H = HANDLERS[ id ];
+		const H = beat?.handlers?.[ id ] || HANDLERS[ id ];
 		if ( H ) H( def ); else stub( def );
 
 	}
@@ -302,7 +375,7 @@ export function createGame( { params } ) {
 
 			openPanel( def.label, b => {
 
-				const nb = nextBeat( G.beat ), stop = stopNumber( G.beat );
+				const nb = nextBeat( G.beat ), stop = stopNumber( G.beat ); // stops without their tasks yet
 				b.append( el( 'p', { html: `Now: <b>${ beatName( G.beat ) }</b>.` } ) );
 				b.append( el( 'p', { class: 'hint', text: `The leg: ${ fmt( G.m.departure.leg_light_years, 1 ) } light-years at ${ fmt( G.m.departure.cruise_speed_c, 2 ) } c. The trip legs, orbits and the Lagrange sandbox come in build steps 3 to 5.` } ) );
 				const actions = el( 'div', { class: 'actions' } );
@@ -314,9 +387,19 @@ export function createGame( { params } ) {
 				} else actions.append( el( 'button', { class: 'primary', 'data-act': 'go', text: nb ? `Graybox: go on to ${ beatName( nb.key ) }` : 'Graybox: finish the mission', onclick: () => advance() } ) );
 				b.append( actions );
 				b.append( el( 'p', { class: 'hint', text: 'The game saves at the start of every stop.' } ) );
-				linksFor( b, 'departure', 'navigation console' );
-
 			} );
+
+		},
+
+		// every radio line played in this beat, to read again
+		comms( def ) {
+
+			openPanel( def.label, b => {
+
+				if ( ! G.heard.length ) b.append( el( 'p', { class: 'hint', text: 'No messages in this part of the mission.' } ) );
+				for ( const h of G.heard ) b.append( el( 'p', {}, el( 'b', { text: `${ h.who }: ` } ), h.text ) );
+
+			}, { id: 'comms' } );
 
 		},
 
@@ -348,13 +431,33 @@ export function createGame( { params } ) {
 
 	};
 
-	function linksFor( body, beat, where ) {
+	// one "Read more at NASA" button on each console and mission card (handoff section 11); each link opens a new tab
+	function linksFor( body, beatKey, where ) { readMore( body, LINKS.filter( l => l.beat === beatKey && l.where === where ) ); }
 
-		const ls = LINKS.filter( l => l.beat === beat && l.where === where );
+	function readMore( body, ls ) {
+
 		if ( ! ls.length ) return;
-		body.append( el( 'div', { class: 'links' }, ...ls.map( l => el( 'a', { href: l.url, target: '_blank', rel: 'noopener', class: 'btn ghost', text: l.not_nasa ? 'Read more (ESA)' : 'Read more at NASA' } ) ) ) );
+		const allEsa = ls.every( l => l.not_nasa );
+		body.append( el( 'details', { class: 'readmore' }, el( 'summary', { class: 'btn ghost', text: allEsa ? 'Read more (European Space Agency)' : 'Read more at NASA' } ),
+			el( 'ul', { class: 'links-list' }, ...ls.map( l => el( 'li', {}, el( 'a', { href: l.url, target: '_blank', rel: 'noopener', text: l.title } ), l.not_nasa ? ' (European Space Agency)' : '' ) ) ) ) );
 
 	}
+
+	// ---------------------------------------------------------------- what a beat's controller can use
+
+	const T = ( path, value ) => say( path.split( '.' ).reduce( ( o, k ) => o?.[ k ], FEEDBACK ) ?? `[${ path }]`, G.fctx, value );
+	T.raw = path => path.split( '.' ).reduce( ( o, k ) => o?.[ k ], FEEDBACK );
+	const ctx = {
+		G, audio, T, el, toast, openPanel, closePanel, panelId, log, answer, mistake, startHandsOn, stopHandsOn, cardReady, radio, linksFor, missionCard,
+		get view() { return view; },
+		get fctx() { return G.fctx; },
+		fill: text => say( text, G.fctx ),
+		refresh: () => refresh(),
+		advance: () => advance(),
+		leg: () => flyLeg( true ),
+		next: () => nextAfterLeg(),
+		handsOnOutlined: target => !! handsOn.get( target )?.outlined
+	};
 
 	// ---------------------------------------------------------------- HUD
 
@@ -376,6 +479,7 @@ export function createGame( { params } ) {
 
 		if ( ! G.beat ) return '';
 		if ( G.cardReady ) return `Pin card ${ G.cardReady } to the evidence board in the lab.`;
+		if ( beat?.objective ) return beat.objective();
 		const stop = stopNumber( G.beat );
 		if ( stop && ! G.cards.includes( stop ) ) return `Graybox: Stop ${ stop }'s tasks arrive in build steps 3 to 5. The navigation console on the bridge finishes the stop.`;
 		return 'Graybox: the navigation console on the bridge goes on to the next stop.';
@@ -517,19 +621,25 @@ export function createGame( { params } ) {
 
 		if ( G.playing && ! G.paused && ! G.busy ) { G.clocks.tickSeconds( dt ); refreshClocks(); }
 		tickHandsOn( dt );
+		beat?.tick?.( dt );
 
 	}
 
 	return {
 		G, options, audio, BEATS, ROOMS,
 		attach( v ) { view = v; wireScreens(); refresh(); },
-		use, advance, showPause, hidePause, tick, refresh, radio, mistake, answer, cardReady, pinCard,
+		use, advance, showPause, hidePause, tick, refresh, radio, mistake, answer, cardReady, pinCard, missionCard,
+		// the hands-on actions the views drive: the throttle at Departure, an aim through the window at Stop 1
+		lever: beta => beat?.lever?.( beta ),
+		get leverValue() { return beat?.leverValue ?? 0; },
+		aim: dir => beat?.aim?.( dir ) ?? null,
+		get beat() { return beat; },
 		rating: () => rating( G.reserve ),
 		setTier( key, auto ) { G.tier = { key, auto }; savePrefs(); },
 		get saved() { return saved; },
 		get active() { return G.playing && ! G.paused && ! G.busy && ! panelOpen() && $( 'title' ).hidden; },
 		// for the automated tests (dev server only)
-		debug: { store, takeCheckpoint, restore, beginBeat, spin, get handsOn() { return handsOn; }, skipHandsOn( s ) { tickHandsOn( s ); } }
+		debug: { store, takeCheckpoint, restore, beginBeat, spin, get handsOn() { return [ ...handsOn.values() ].map( h => ( { target: h.target, t: h.t, outlined: h.outlined } ) ); }, skipHandsOn( s ) { tickHandsOn( s ); } }
 	};
 
 }

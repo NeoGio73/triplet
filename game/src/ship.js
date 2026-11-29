@@ -73,6 +73,8 @@ export function buildShip( scene ) {
 	emissive( 'screenIdle', 0x7fb0d8, 0.45 );
 	emissive( 'screenDone', 0x9fe0b0, 0.5 );
 	emissive( 'reticle', 0x9fe0ff, 1.2 );
+	emissive( 'knob', 0xc0392b, 0.9 );
+	emissive( 'outline', 0xffd38a, 2.5 );
 
 	// ---------------------------------------------------------------- mesh helpers (from Daughter)
 
@@ -293,8 +295,18 @@ export function buildShip( scene ) {
 	ceilingLight( 'bridgeLight', 0, - 13.5, 2.8, 12 );
 	// the throttle pedestal, just behind the window
 	box( [ - 0.35, 0, - 14.6 ], [ 0.35, 0.95, - 14.0 ], 'metal', { block: true } );
-	const lever = box( [ - 0.04, 0.95, - 14.36 ], [ 0.04, 1.35, - 14.28 ], 'dark' );
-	S.throttleLever = lever;
+	// the lever turns about its foot: pulled back toward the student at rest, pushed toward the bow at 0.90 c
+	const leverPivot = new THREE.Group();
+	leverPivot.position.set( 0, 0.95, - 14.32 );
+	scene.add( leverPivot );
+	const leverArm = addMesh( new THREE.BoxGeometry( 0.06, 0.42, 0.06 ), 'dark', { parent: leverPivot } );
+	leverArm.position.y = 0.21;
+	const leverKnob = addMesh( new THREE.SphereGeometry( 0.05, 16, 12 ), 'knob', { parent: leverPivot } );
+	leverKnob.position.y = 0.44;
+	S.throttleLever = leverPivot;
+	S.setLever = k => { leverPivot.rotation.x = 0.55 - 1.1 * k; }; // k: 0 at rest, 1 at the cruise speed
+	S.setLever( 0 );
+	S.outlineLever = on => { leverKnob.userData.matKey = on ? 'outline' : 'knob'; leverKnob.material = mats[ leverKnob.userData.matKey ][ S.variant || 'full' ]; };
 	S.interact.push( { id: 'throttle', kind: 'terminal', pos: new THREE.Vector3( 0, 1.15, - 14.3 ), label: 'Throttle', normal: NORMAL[ '+z' ].clone() } );
 	sign( 'THROTTLE', new THREE.Vector3( 0, 0.7, - 13.99 ), '+z', { w: 0.6, h: 0.16 } );
 	terminal( 'nav', new THREE.Vector3( - 2.6, 0, - 14.2 ), '+x' );
@@ -359,7 +371,6 @@ export function buildShip( scene ) {
 	}
 
 	// the outline that appears around the board when a card has waited 20 s to be pinned (handoff 7.2)
-	emissive( 'outline', 0xffd38a, 2.5 );
 	S.boardOutline = new THREE.Group();
 	const ox = BOARD.x - 0.03, oy0 = BOARD.y - BOARD.h / 2 - 0.06, oy1 = BOARD.y + BOARD.h / 2 + 0.06, oz0 = BOARD.z - BOARD.w / 2 - 0.06, oz1 = BOARD.z + BOARD.w / 2 + 0.06, t = 0.035;
 	for ( const [ mn, mx ] of [ [ [ ox, oy0, oz0 ], [ ox + 0.01, oy0 + t, oz1 ] ], [ [ ox, oy1 - t, oz0 ], [ ox + 0.01, oy1, oz1 ] ], [ [ ox, oy0, oz0 ], [ ox + 0.01, oy1, oz0 + t ] ], [ [ ox, oy0, oz1 - t ], [ ox + 0.01, oy1, oz1 ] ] ] ) {

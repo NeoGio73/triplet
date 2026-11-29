@@ -20,6 +20,10 @@ const read = f => JSON.parse( readFileSync( path.join( REPO, f ), 'utf8' ) );
 const K = read( 'data/constants.json' );
 const V = read( 'data/seed_vectors.json' );
 const SCRIPT = read( 'data/script.json' );
+const FEEDBACK = read( 'data/feedback.json' );
+const ATOMIC = read( 'data/atomic_lines.json' );
+const atomicCtx = { na_air: ATOMIC.lines.filter( l => l.element === 'Na' ).map( l => l.air_nm ) };
+const ctxFor = m => ( { ...m, derived: M.derive( m.base ), atomic: atomicCtx } ); // as src/data.js fillContext
 const M = createMissions( K );
 
 let pass = 0, fail = 0;
@@ -80,20 +84,45 @@ while ( seeds.length < 600 ) seeds.push( Math.floor( g() * 4294967296 ) );
 const names = [ 'A Student', '  ada lovelace  ', 'Ada\tLovelace', 'José Martínez', 'Zoë', 'ÉMILE', 'Nguyễn Văn A', '王小明', 'Дарья', 'محمد', '🚀 rocket', 'n00123456', 'student@daytonastate.edu', 'x'.repeat( 80 ) ];
 
 const PY = `
-import json, sys
+import json, re, sys
 sys.path.insert(0, ${ JSON.stringify( path.join( REPO, 'tools' ) ) })
 import mission_values as mv
 import render_script as rs
 args = json.loads(sys.stdin.read())
-texts = args["texts"]
-out = {"missions": {}, "names": {}, "filled": {}}
+texts, ftexts = args["texts"], args["ftexts"]
+# data/feedback.json may also name derive()'s unrounded values, atomic data, and list items by index
+def ffill(text, ctx):
+    def one(match):
+        v = ctx
+        for part in match.group(1).split("."):
+            v = v[int(part)] if isinstance(v, list) else v[part]
+        d = int(match.group(2))
+        return f"{v:,.{d}f}" if match.group(3) else f"{v:.{d}f}"
+    return rs.PLACEHOLDER.sub(one, text)
+out = {"missions": {}, "names": {}, "filled": {}, "ffilled": {}, "derived": {}}
 for s in args["seeds"]:
     m = mv.mission(s)
     out["missions"][str(s)] = m
+    out["derived"][str(s)] = mv.derive(mv.base_values(s))
     if s in args["fill_seeds"]:
         out["filled"][str(s)] = [rs.fill(t, m) for t in texts]
+        ctx = dict(m, derived=out["derived"][str(s)], atomic=args["atomic"])
+        out["ffilled"][str(s)] = [ffill(t, ctx) for t in ftexts]
 for n in args["names"]:
     out["names"][n] = mv.seed_from_text(n)
+# every leg and half-life on the grids: the vial readings and their ranges
+spec, ref = mv.K["per_student"], mv.derive(mv.reference_base())
+out["grid"] = {}
+def grid(q):
+    n = mv.round_to((q["max"] - q["min"]) / q["step"], 0) + 1
+    return [mv.round_to(q["min"] + i * q["step"], q["decimals"]) for i in range(n)]
+for leg in grid(spec["leg_light_years"]):
+    for half in grid(spec["ee_half_life_yr"]):
+        b = dict(mv.reference_base(), leg_light_years=leg, ee_half_life_yr=half)
+        d = mv.derive(b)
+        out["grid"][f"{leg},{half}"] = [mv.round_to(d["ee_earth_percent"], 2), mv.round_to(d["ee_ship_percent"], 1),
+            mv._window("ee_earth_vial_percent", d["ee_earth_percent"], ref["ee_earth_percent"], 2),
+            mv._window("ee_ship_vial_percent", d["ee_ship_percent"], ref["ee_ship_percent"], 1)]
 print(json.dumps(out))
 `;
 
@@ -101,11 +130,13 @@ print(json.dumps(out))
 const texts = [];
 ( function walk( n ) { if ( typeof n === 'string' ) { if ( /\{[^}]+\|\d+,?\}/.test( n ) ) texts.push( n ); } else if ( n && typeof n === 'object' ) Object.values( n ).forEach( walk ); } )( SCRIPT );
 const fillSeeds = [ 0, 1, 42, 2211, ...seeds.slice( 6, 40 ) ];
+const ftexts = [];
+( function walk( n ) { if ( typeof n === 'string' ) { if ( /\{[^}]+\|\d+,?\}/.test( n ) ) ftexts.push( n ); } else if ( n && typeof n === 'object' ) Object.entries( n ).forEach( ( [ k, v ] ) => k !== '_about' && walk( v ) ); } )( FEEDBACK );
 
 let py = null;
 try {
 
-	py = JSON.parse( execFileSync( 'python3', [ '-c', PY ], { input: JSON.stringify( { seeds: [ ...new Set( [ ...seeds, ...fillSeeds ] ) ], names, texts, fill_seeds: fillSeeds } ), maxBuffer: 1 << 28 } ).toString() );
+	py = JSON.parse( execFileSync( 'python3', [ '-c', PY ], { input: JSON.stringify( { seeds: [ ...new Set( [ ...seeds, ...fillSeeds ] ) ], names, texts, ftexts, atomic: atomicCtx, fill_seeds: fillSeeds } ), maxBuffer: 1 << 28 } ).toString() );
 
 } catch ( e ) {
 
@@ -123,6 +154,28 @@ if ( py ) {
 	bad = [];
 	for ( const s of fillSeeds ) { const m = M.mission( s ); texts.forEach( ( t, i ) => { const a = fillText( t, m ), b = py.filled[ s ][ i ]; if ( a !== b ) bad.push( `seed ${ s }: ${ a } | ${ b }` ); } ); }
 	ok( `the ${ texts.length } script lines with numbers read the same as the Python's, for ${ fillSeeds.length } seeds`, bad.length === 0, bad.slice( 0, 2 ).join( ' || ' ) );
+	// derive(): exact, except the two values made with a power (0.5 ** x), where V8 and Python may differ in the last
+	// bit. Every displayed number made from those is checked below over every possible input.
+	bad = [];
+	for ( const s of seeds ) {
+
+		const a = M.derive( M.baseValues( s ) ), b = py.derived[ s ];
+		for ( const k of Object.keys( b ) ) {
+
+			const tol = k.startsWith( 'ee_' ) ? 4 * Number.EPSILON * Math.abs( b[ k ] ) : 0;
+			if ( Math.abs( a[ k ] - b[ k ] ) > tol ) bad.push( `seed ${ s } ${ k }: ${ a[ k ] } != ${ b[ k ] }` );
+
+		}
+
+	}
+
+	ok( 'derive() gives the same unrounded values as the Python (to the last bit; the two powers within 4 bits)', bad.length === 0, bad.slice( 0, 2 ).join( ' | ' ) );
+	bad = [];
+	for ( const key of Object.keys( py.grid ) ) { const [ leg, half ] = key.split( ',' ).map( Number ); const r = M.missionFromBase( 1, { ...M.baseValues( 0 ), leg_light_years: leg, ee_half_life_yr: half } ).return; const want = py.grid[ key ]; if ( r.ee_earth_vial_percent !== want[ 0 ] || r.ee_ship_vial_percent !== want[ 1 ] || r.accept_ee_earth_percent.join() !== want[ 2 ].join() || r.accept_ee_ship_percent.join() !== want[ 3 ].join() ) bad.push( key ); }
+	ok( `both vial readings and their ranges agree with the Python for every leg and half-life (${ Object.keys( py.grid ).length } pairs)`, bad.length === 0 && Object.keys( py.grid ).length === 861, bad.slice( 0, 3 ).join( ' | ' ) );
+	bad = [];
+	for ( const s of fillSeeds ) { const c = ctxFor( M.mission( s ) ); ftexts.forEach( ( t, i ) => { const a = fillText( t, c ), b = py.ffilled[ s ][ i ]; if ( a !== b ) bad.push( `seed ${ s }: ${ a } | ${ b }` ); } ); }
+	ok( `the ${ ftexts.length } feedback lines with numbers read the same as the Python's, for ${ fillSeeds.length } seeds`, bad.length === 0, bad.slice( 0, 2 ).join( ' || ' ) );
 
 }
 
@@ -133,6 +186,11 @@ if ( py ) {
 	const left = [];
 	for ( const s of [ 0, 1, 42, 2211, ...seeds.slice( 0, 100 ) ] ) { const m = M.mission( s ); for ( const t of texts ) if ( /\{[^}]+\|\d+,?\}/.test( fillText( t, m ) ) ) left.push( `${ s }: ${ t.slice( 0, 40 ) }` ); }
 	ok( 'every placeholder in the script is filled for every seed', left.length === 0, left.slice( 0, 2 ).join( ' | ' ) );
+	const fleft = [];
+	for ( const s of [ 0, 1, 42, 2211, ...seeds.slice( 0, 100 ) ] ) { const c = ctxFor( M.mission( s ) ); for ( const t of ftexts ) if ( /\{[^}]+\|\d+,?\}/.test( fillText( t, c ) ) ) fleft.push( `${ s }: ${ t.slice( 0, 40 ) }` ); }
+	ok( 'every placeholder in data/feedback.json is filled for every seed', fleft.length === 0, fleft.slice( 0, 2 ).join( ' | ' ) );
+	const w = fillText( FEEDBACK.departure.nav.worked, ctxFor( M.mission( 0 ) ) );
+	ok( 'the Departure worked answer at seed 0 reads as the storyboard does', w.includes( '= 0.436 (no unit)' ) && w.includes( '13.33 yr × 0.4359 = 5.81 yr' ), w );
 	ok( 'B1 at seed 0 reads as the storyboard does', fillText( SCRIPT.radio.find( l => l.id === 'B1' ).text, M.mission( 0 ) ).includes( 'Your clock says 11.6 years. Ours says 26.7.' ) );
 
 }

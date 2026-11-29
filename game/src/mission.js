@@ -221,9 +221,11 @@ export function createMissions( K ) {
 	}
 
 	/** Every displayed number and accepted range for one student. */
-	function mission( seed ) {
+	function mission( seed ) { return missionFromBase( seed, baseValues( seed ) ); }
 
-		const b = baseValues( seed );
+	/** The same, from the eight drawn quantities (the tests use it to try every value on the grids). */
+	function missionFromBase( seed, b ) {
+
 		const d = derive( b );
 		const r = derive( referenceBase() );
 		const fixed = K.accepted_ranges_at_seed_0.fixed;
@@ -332,7 +334,7 @@ export function createMissions( K ) {
 	/** The unrounded leg, for the clocks: Earth's time for one way and the ship's, in years. */
 	function legYears( seed ) { const d = derive( baseValues( seed ) ); return { earthYr: d.earth_one_way_yr, shipYr: d.ship_one_way_yr, beta: GAME.cruise_speed_c, rate: d.rate }; }
 
-	return { mission, fixedValues, baseValues, derive, legYears };
+	return { mission, missionFromBase, fixedValues, baseValues, derive, legYears };
 
 }
 

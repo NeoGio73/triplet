@@ -1,0 +1,130 @@
+{
+  "_about": {
+    "what": "The words the consoles say during a task: prompts, the feedback for each answer, worked answers and the reason shown for each wrong choice. HANDOFF.md section 8 is the source; this file is the game's copy, by beat. The wording is a draft for the author to rewrite. Radio lines, console lines, cards and the verdict stay in data/script.json.",
+    "placeholders": "As in data/script.json: {section.name|d} is replaced with the student's value from tools/mission_values.py, shown with d decimals; a comma after d adds thousands separators. Two more sources: {derived.name|d} reads the unrounded values of mission_values.derive() (for example the Earth time 13.33 yr and the clock rate 0.4359 in a worked answer), and {atomic.name|d} reads data/atomic_lines.json. {{value}} is the number the student typed.",
+    "added": "Lines marked with an entry in 'added_by_build' were not worded in the storyboard and were written while building, from facts already in the handoff. The author should check them."
+  },
+
+  "added_by_build": [
+    "stop1.first_look.reasons for Ketone, Aldehyde and Carboxylic acid (the storyboard words only the ester answer)",
+    "departure.objective, stop1.objective, departure.throttle and stop1.aim lines (instructions for the hands-on actions)",
+    "stop1.vis.reference_note (the reference card's one line)",
+    "stop1.speed.kms"
+  ],
+
+  "departure": {
+    "objective": {
+      "throttle": "Push the throttle on the bridge to the cruise speed, 0.90 c.",
+      "nav": "Navigation has the trip: enter the ship's clock for it, on the navigation console."
+    },
+    "throttle": {
+      "title": "Throttle",
+      "prompt": "Push the lever from rest to the cruise speed, 0.90 c. Watch the sky through the window and both clocks as it moves.",
+      "keys": "W and S, the arrow keys, or drag up and down to move the lever. E or Esc lets go.",
+      "touch": "Drag up and down to move the lever. Tap Let go when you are done.",
+      "lever": "Lever",
+      "rate": "Ship clock rate",
+      "half": "The forward half of the sky now lies within",
+      "colour": "Colour at the bow: frequency ×",
+      "latched": "Cruise speed set: 0.90 c. Navigation has the trip.",
+      "auto": "The autopilot took the lever to 0.90 c.",
+      "done": "The lever is at the cruise speed, 0.90 c."
+    },
+    "nav": {
+      "leg": "The leg: {departure.leg_light_years|1} light-years at {departure.cruise_speed_c|2} c. Earth's clock for the trip: {departure.earth_one_way_yr|1} yr.",
+      "need_throttle": "Push the throttle to 0.90 c first: the trip is flown at cruise speed.",
+      "prompt": "With the lever at 0.90 c, what will the ship's clock read for the trip?",
+      "unit": "yr",
+      "feedback_earth": "That is Earth's clock.",
+      "feedback_divided": "You divided. A moving clock runs slow, so the ship shows less time than Earth.",
+      "feedback_formula": "Ship time = Earth time × √(1 − v²/c²) = {derived.earth_one_way_yr|2} yr × √(1 − {departure.cruise_speed_c|2}²).",
+      "worked": "Clock rate = √(1 − {departure.cruise_speed_c|2}²) = {departure.clock_rate|3} (no unit). Ship time = {derived.earth_one_way_yr|2} yr × {derived.rate|4} = {departure.ship_one_way_yr|2} yr.",
+      "right": "Right: {departure.ship_one_way_yr|2} yr on the ship's clock against {departure.earth_one_way_yr|1} yr on Earth's.",
+      "cruise": "Cruise at {departure.cruise_speed_c|2} c: {departure.leg_light_years|1} light-years."
+    }
+  },
+
+  "stop1": {
+    "objective": {
+      "comms": "Messages from Earth are waiting on the comms console, on the bridge.",
+      "aim_star": "Aim the spectrographs at the star, through the observation window in the lab.",
+      "aim_basin": "Now aim at a pale basin on the planet's crescent, through the observation window.",
+      "first_look": "Read the frost's spectrum on the IR spectrograph.",
+      "drag": "Check the star's sodium lines on the visible spectrograph, and drag them onto their rest marks.",
+      "factor": "Enter the factor you applied, on the visible spectrograph.",
+      "speed": "Work out the closing speed, on the visible spectrograph.",
+      "compound": "Name the compound from the corrected spectrum, on the IR spectrograph.",
+      "pin": "Pin card 1 to the evidence board.",
+      "transfer": "Transfer to the gas giant: the navigation console on the bridge."
+    },
+    "aim": {
+      "hint": "Put the reticle on a target and press E or click. Esc leaves the window.",
+      "touch": "Drag to aim, then tap Take reading. Tap Leave to step back.",
+      "star": "The visible spectrograph has the star's light: two dark lines near {stop1.sodium_seen_nm.0|0} nm.",
+      "basin": "The IR spectrograph has the frost's spectrum.",
+      "nothing": "Nothing there to read. Aim at the star, or at the planet.",
+      "again_star": "The visible spectrograph already has the star's light.",
+      "again_basin": "The IR spectrograph already has the frost's spectrum.",
+      "auto_star": "The spectrographs locked onto the star.",
+      "auto_basin": "The spectrographs locked onto a pale basin."
+    },
+    "first_look": {
+      "prompt": "The strongest band sits at {stop1.raw_band_cm-1|0} cm⁻¹. Which functional group does it point to?",
+      "choices": [ "Ketone", "Aldehyde", "Ester", "Carboxylic acid" ],
+      "reasons": {
+        "Ester": "That is what the raw band says. Check the star's sodium lines before you trust it.",
+        "Ketone": "A ketone C=O sits near 1715 cm⁻¹, lower than this band. Check the star's sodium lines before you trust any band.",
+        "Aldehyde": "An aldehyde C=O sits near 1730 cm⁻¹ and brings two C–H bands near 2720 and 2820 cm⁻¹. Neither is here. Check the star's sodium lines before you trust any band.",
+        "Carboxylic acid": "An acid shows a very broad O–H band from 2500 to 3100 cm⁻¹. It is missing. Check the star's sodium lines before you trust any band."
+      }
+    },
+    "ir": {
+      "no_sample": "No spectrum yet. Aim at a pale basin on the planet's crescent, through the observation window.",
+      "raw": "Frost basin, as received",
+      "corrected": "Frost basin, with your speed taken out",
+      "draft": "Draft spectrum: only the bands the puzzle relies on. The full band table comes after the SDBS check."
+    },
+    "vis": {
+      "no_target": "No light to read yet. Aim at the star through the observation window.",
+      "title": "The star's sodium lines",
+      "reference_note": "Vacuum wavelengths, because the instruments are in space. In air, as in a flame test, sodium's lines sit at {atomic.na_air.0|2} and {atomic.na_air.1|2} nm.",
+      "drag": "Drag the star's two sodium lines onto their rest marks. The IR spectrum below moves with them.",
+      "drag_keys": "Or use the arrow keys for fine steps.",
+      "snapped": "On the marks. Every band in both spectra has been divided by the same factor.",
+      "auto": "The console finished the drag: the pair is on the marks."
+    },
+    "factor": {
+      "prompt": "What factor did you just apply? Rest wavelength ÷ observed wavelength.",
+      "shown": "Rest {stop1.sodium_rest_nm.0|2} nm, observed {stop1.sodium_seen_nm.0|2} nm.",
+      "unit": "(no unit)",
+      "logged": "Factor {{value}} (no unit). Navigation will use it for the orbit insertion burn."
+    },
+    "speed": {
+      "prompt": "What is the ship's closing speed, as a fraction of c?",
+      "unit": "c",
+      "feedback": "v/c = (f² − 1) ÷ (f² + 1), or for a small speed v/c ≈ f − 1, with f = {stop1.factor_from_readouts|4} (no unit).",
+      "worked": "v/c = (f² − 1) ÷ (f² + 1) = {stop1.closing_speed_c|4} c ({stop1.closing_speed_km_per_s|0,} km/s). The short form f − 1 gives {stop1.short_form_speed_c|4} c ({stop1.short_form_speed_km_per_s|0,} km/s).",
+      "right": "Right.",
+      "kms": "Give the speed as a fraction of c (no unit), not in km/s.",
+      "pending": "Navigation has not posted the closing speed yet.",
+      "confirmed": "Navigation confirms the closing speed: {stop1.closing_speed_c|4} c ({stop1.closing_speed_km_per_s|0,} km/s)."
+    },
+    "compound": {
+      "prompt": "The band is now at 1715 cm⁻¹. Which compound is the frost?",
+      "need_drag": "Take your own speed out first, on the visible spectrograph. Until then every band reads high.",
+      "reasons": {
+        "propan-2-one": "C=O at 1715 cm⁻¹ is the ketone value, and nothing else in the spectrum asks for another group.",
+        "methyl_ethanoate": "An ester C=O sits near 1735 cm⁻¹. That was the raw reading, before the correction.",
+        "propanal": "An aldehyde C=O sits near 1730 cm⁻¹ and brings two C–H bands near 2720 and 2820 cm⁻¹. Neither is here.",
+        "propanoic_acid": "An acid shows a very broad O–H band from 2500 to 3100 cm⁻¹. It is missing."
+      },
+      "recovery": "A second exposure"
+    },
+    "burn": {
+      "good": "Orbit insertion burn: a clean, round orbit.",
+      "lopsided": "The insertion burn used a factor of {{value}} (no unit). The orbit is lopsided: the planet swells and shrinks in the window.",
+      "correction": "A correction burn, with the factor from the sodium lines: {stop1.sodium_rest_nm.0|2} nm ÷ {stop1.sodium_seen_nm.0|2} nm = {stop1.factor_from_readouts|4} (no unit).",
+      "recovery": "A correction burn"
+    }
+  }
+}

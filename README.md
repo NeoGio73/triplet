@@ -7,8 +7,8 @@ A browser game for Organic Chemistry 2 (CHM 2211, Daytona State College). The st
 ## What is here now
 
 - `HANDOFF.md`: the full build brief, with every task, answer and accepted range.
-- `game/`: the game itself, at build step 2 of the handoff's build order. The shell boots with the quality tiers, a graybox ship, the two clocks and saving at every stop, with touch controls and a Flat mode for devices without 3D. Each student flies their own numbers from a seed, and the reserve, mission log and evidence board work. See `game/README.md`.
-- `data/`: spectra as number tables, atomic lines, links, constants, the script and cards, and the expected numbers for four test seeds.
+- `game/`: the game itself, at build step 3 of the handoff's build order. The shell boots with the quality tiers, a graybox ship, the two clocks and saving at every stop, with touch controls and a Flat mode for devices without 3D. Each student flies their own numbers from a seed, and the reserve, mission log and evidence board work. Departure (the throttle and the sky at speed) and Stop 1 (the aim and the drag) are played in full. See `game/README.md`.
+- `data/`: spectra as number tables, atomic lines, links, constants, the script and cards, the consoles' feedback (`feedback.json`), and the expected numbers for four test seeds.
 - `docs/script.md`: the radio script, mission cards and evidence cards, written out for reading.
 - `docs/data-check-log.md`: what was checked against which source.
 - `tools/verify_numbers.py`: recomputes every number in the brief. Run `python3 tools/verify_numbers.py`.

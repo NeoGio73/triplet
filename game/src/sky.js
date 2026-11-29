@@ -1,35 +1,29 @@
-// Space outside the windows (build step 1: graybox). A starfield and, for each beat, its world as plain spheres
-// (handoff section 5: "build with graybox rooms and plain spheres first"). The baked Blender planets replace the
-// spheres in the art pass.
+// Space outside the windows (graybox). A starfield and, for each beat, its world as plain spheres (handoff section 5:
+// "build with graybox rooms and plain spheres first"). The baked Blender planets replace the spheres in the art pass.
 //
 // The whole sky is a group that follows the camera, so it sits at infinity and the ship moves through it without
 // parallax. The planets light themselves from one uniform direction toward the star, so no ship light reaches them.
 //
-// Loading is staged (handoff section 5): prepare( key ) builds a beat's world, and the game calls it for the next
-// beat while the student works on the current one. Plain spheres build in a moment; baked art will take longer.
+// The starfield takes its speed from the throttle (handoff section 8, Departure): each star is moved toward the bow
+// by the aberration formula and its colour is shifted by the Doppler factor, both on the GPU. A star's colour is its
+// blackbody colour at its temperature times the Doppler factor. Brightness is left alone (uBrighten = 0) until the
+// physics reader decides whether the bow should brighten too (handoff section 16).
+//
+// Loading is staged: prepare( key ) builds a beat's world, and the game calls it for the next beat while the student
+// works on the current one. Plain spheres build in a moment; baked art will take longer.
 
 import * as THREE from 'three/webgpu';
 import {
-	Fn, uniform, vec3, vec4, float, mix, normalWorld, positionLocal, uv, length, smoothstep, saturate, max, dot, sin,
-	instancedBufferAttribute, mx_noise_float
+	Fn, uniform, vec2, vec3, vec4, float, mix, normalWorld, positionLocal, uv, length, smoothstep, saturate, max, dot, sin,
+	sqrt, log, clamp, texture, instancedBufferAttribute, mx_noise_float
 } from 'three/tsl';
+import { makeStars, blackbodyRGB, BB_LOG_MIN, BB_LOG_MAX, WORLD_DIR as WD, STOP1, turn as turnArr } from './skygeo.js';
 
-const STAR_R = 900;   // stars sit on this sphere around the camera (the camera's far plane is beyond it)
-const N_STARS = 6000;
+const STAR_R = 900; // stars sit on this sphere around the camera (the camera's far plane is beyond it)
 
-// Where the worlds appear: off the port side, a little ahead, so the lab's observation window frames them.
-export const WORLD_DIR = new THREE.Vector3( - 0.94, 0.05, - 0.34 ).normalize();
-
-function rng( seed ) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul( a ^ a >>> 15, 1 | a ); t = t + Math.imul( t ^ t >>> 7, 61 | t ) ^ t; return ( ( t ^ t >>> 14 ) >>> 0 ) / 4294967296; }; }
-
-// a direction turned from `dir` by `deg` degrees about the vertical, then raised by `up` degrees
-function turn( dir, deg, up = 0 ) {
-
-	const v = dir.clone().applyAxisAngle( new THREE.Vector3( 0, 1, 0 ), THREE.MathUtils.degToRad( deg ) );
-	const side = new THREE.Vector3().crossVectors( v, new THREE.Vector3( 0, 1, 0 ) ).normalize();
-	return v.applyAxisAngle( side, THREE.MathUtils.degToRad( up ) ).normalize();
-
-}
+const V = a => new THREE.Vector3( a[ 0 ], a[ 1 ], a[ 2 ] );
+export const WORLD_DIR = V( WD );
+const turn = ( dir, deg, up = 0 ) => V( turnArr( dir.toArray(), deg, up ) );
 
 export function createSky( scene ) {
 
@@ -37,34 +31,53 @@ export function createSky( scene ) {
 	group.name = 'sky';
 	scene.add( group );
 
-	// ---------------------------------------------------------------- stars
+	// ---------------------------------------------------------------- stars, aberrated and Doppler-shifted on the GPU
 
-	const r = rng( 2211 );
-	const pos = new Float32Array( N_STARS * 3 ), col = new Float32Array( N_STARS * 3 ), size = new Float32Array( N_STARS );
-	const tint = [ [ 0.75, 0.82, 1.0 ], [ 0.9, 0.93, 1.0 ], [ 1.0, 1.0, 1.0 ], [ 1.0, 0.94, 0.82 ], [ 1.0, 0.82, 0.62 ] ];
-	for ( let i = 0; i < N_STARS; i ++ ) {
+	const S = makeStars();
+	const uBeta = uniform( 0 ), uBrighten = uniform( 0 );
+	const bbData = new Uint8Array( 256 * 4 );
+	for ( let i = 0; i < 256; i ++ ) {
 
-		const z = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt( 1 - z * z );
-		pos.set( [ Math.cos( a ) * s * STAR_R, z * STAR_R, Math.sin( a ) * s * STAR_R ], i * 3 );
-		const b = Math.pow( r(), 6 ) * 3 + 0.25; // a few bright stars, many faint ones
-		const c = tint[ Math.floor( r() * tint.length ) ];
-		col.set( [ c[ 0 ] * b, c[ 1 ] * b, c[ 2 ] * b ], i * 3 );
-		size[ i ] = 1.4 + Math.min( 2.6, b * 0.9 );
+		const rgb = blackbodyRGB( Math.exp( BB_LOG_MIN + ( BB_LOG_MAX - BB_LOG_MIN ) * i / 255 ) );
+		bbData.set( [ rgb[ 0 ] * 255, rgb[ 1 ] * 255, rgb[ 2 ] * 255, 255 ], i * 4 );
 
 	}
 
+	const bbTex = new THREE.DataTexture( bbData, 256, 1 );
+	bbTex.colorSpace = THREE.SRGBColorSpace; bbTex.magFilter = bbTex.minFilter = THREE.LinearFilter; bbTex.needsUpdate = true;
+
+	const dirA = instancedBufferAttribute( new THREE.InstancedBufferAttribute( S.dir, 3 ) );
+	const tempA = instancedBufferAttribute( new THREE.InstancedBufferAttribute( S.temp, 1 ) );
+	const magA = instancedBufferAttribute( new THREE.InstancedBufferAttribute( S.mag, 1 ) );
+	const size = new Float32Array( S.n );
+	for ( let i = 0; i < S.n; i ++ ) size[ i ] = 1.4 + Math.min( 2.6, S.mag[ i ] * 0.9 );
+	const sizeA = instancedBufferAttribute( new THREE.InstancedBufferAttribute( size, 1 ) );
+
+	// cos θ' = (cos θ + β) / (1 + β cos θ); the new direction keeps the star's bearing around the bow
+	const bow = vec3( 0, 0, - 1 );
+	const cosT = dot( dirA, bow );
+	const cosP = cosT.add( uBeta ).div( uBeta.mul( cosT ).add( 1 ) );
+	const perp = dirA.sub( bow.mul( cosT ) );
+	const sinP = sqrt( max( float( 1 ).sub( cosP.mul( cosP ) ), 0 ) );
+	const seen = bow.mul( cosP ).add( perp.div( max( length( perp ), 1e-5 ) ).mul( sinP ) );
+	// frequency × 1 / (γ (1 − β cos θ'))
+	const gamma = float( 1 ).div( sqrt( float( 1 ).sub( uBeta.mul( uBeta ) ) ) );
+	const doppler = float( 1 ).div( gamma.mul( float( 1 ).sub( uBeta.mul( cosP ) ) ) );
+
 	const starMat = new THREE.PointsNodeMaterial( { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false } );
-	starMat.positionNode = instancedBufferAttribute( new THREE.InstancedBufferAttribute( pos, 3 ) );
-	starMat.sizeNode = instancedBufferAttribute( new THREE.InstancedBufferAttribute( size, 1 ) );
-	const starCol = instancedBufferAttribute( new THREE.InstancedBufferAttribute( col, 3 ) );
+	starMat.positionNode = seen.mul( STAR_R );
+	starMat.sizeNode = sizeA;
 	starMat.colorNode = Fn( () => {
 
+		const u = clamp( log( tempA.mul( doppler ) ).sub( BB_LOG_MIN ).div( BB_LOG_MAX - BB_LOG_MIN ), 0, 1 );
+		const rgb = texture( bbTex, vec2( u, 0.5 ) ).rgb;
+		const bright = magA.mul( mix( float( 1 ), clamp( doppler, 0.15, 3 ), uBrighten ) );
 		const d = length( uv().sub( 0.5 ) ).mul( 2 );
-		return vec4( starCol.mul( smoothstep( 1, 0.15, d ) ), 1 );
+		return vec4( rgb.mul( bright ).mul( smoothstep( 1, 0.15, d ) ), 1 );
 
 	} )();
 	const stars = new THREE.Sprite( starMat );
-	stars.count = N_STARS;
+	stars.count = S.n;
 	stars.frustumCulled = false;
 	stars.renderOrder = - 10;
 	group.add( stars );
@@ -73,17 +86,25 @@ export function createSky( scene ) {
 
 	const toStar = uniform( new THREE.Vector3( - 0.6, 0.5, - 0.6 ).normalize() );
 
-	// a self-lit sphere: albedo × (Lambert from the star + a little ambient), with an optional pattern
-	function planetMat( { color, color2 = null, bands = 0, noise = 0, ambient = 0.02 } ) {
+	// a self-lit sphere: albedo × (Lambert from the star + a little ambient), with an optional pattern and pale spots
+	function planetMat( { color, color2 = null, bands = 0, noise = 0, ambient = 0.02, spots = [], spotDeg = 9, spotColor = 0xeae6dc } ) {
 
 		const m = new THREE.MeshBasicNodeMaterial();
-		const c1 = new THREE.Color( color ), c2 = new THREE.Color( color2 ?? color );
+		const c1 = new THREE.Color( color ), c2 = new THREE.Color( color2 ?? color ), cs = new THREE.Color( spotColor );
+		const spotCos = Math.cos( spotDeg * Math.PI / 180 );
 		m.colorNode = Fn( () => {
 
 			let k = float( 0 );
 			if ( bands ) k = sin( positionLocal.y.mul( bands ) ).mul( 0.5 ).add( 0.5 );
 			if ( noise ) k = saturate( mx_noise_float( positionLocal.mul( noise ) ).mul( 1.6 ).add( 0.5 ) );
-			const albedo = mix( vec3( c1.r, c1.g, c1.b ), vec3( c2.r, c2.g, c2.b ), k );
+			let albedo = mix( vec3( c1.r, c1.g, c1.b ), vec3( c2.r, c2.g, c2.b ), k );
+			for ( const n of spots ) {
+
+				const s = smoothstep( spotCos - 0.004, spotCos + 0.004, dot( normalWorld, vec3( n[ 0 ], n[ 1 ], n[ 2 ] ) ) );
+				albedo = mix( albedo, vec3( cs.r, cs.g, cs.b ), s );
+
+			}
+
 			const lambert = max( dot( normalWorld, toStar ), 0 );
 			return vec4( albedo.mul( lambert.add( ambient ) ), 1 );
 
@@ -109,18 +130,20 @@ export function createSky( scene ) {
 		departure: () => {
 
 			const g = new THREE.Group();
-			g.add( at( sphere( 46, planetMat( { color: 0x1d4f8f, color2: 0x4f7a3a, noise: 0.06 } ) ), WORLD_DIR, 260 ) );
-			g.add( at( sphere( 12, planetMat( { color: 0x8a8a86 } ) ), turn( WORLD_DIR, - 14, 6 ), 330 ) );
-			return { group: g, star: turn( WORLD_DIR, 80, 20 ), what: 'Earth and the Moon' };
+			const earth = new THREE.Group(); // shrinks as the lever goes up
+			earth.add( at( sphere( 46, planetMat( { color: 0x1d4f8f, color2: 0x4f7a3a, noise: 0.06 } ) ), WORLD_DIR, 260 ) );
+			earth.add( at( sphere( 12, planetMat( { color: 0x8a8a86 } ) ), turn( WORLD_DIR, - 14, 6 ), 330 ) );
+			g.add( earth );
+			return { group: g, star: turn( WORLD_DIR, 80, 20 ), earth };
 
 		},
 		stop1: () => {
 
 			const g = new THREE.Group();
-			const star = turn( WORLD_DIR, - 9, 3 );
-			g.add( at( starMesh( 7, 0xfff0d0 ), star, 820 ) );
-			g.add( at( sphere( 34, planetMat( { color: 0x8c8172, color2: 0xd8d2c4, noise: 0.05 } ) ), WORLD_DIR, 300 ) );
-			return { group: g, star, what: 'the target star and the rocky planet, a crescent' };
+			g.add( at( starMesh( STOP1.star.radius, 0xfff0d0 ), V( STOP1.star.dir ), STOP1.star.dist ) );
+			const planet = at( sphere( STOP1.planet.radius, planetMat( { color: 0x8c8172, color2: 0x6f665b, noise: 0.05, spots: STOP1.basins.map( b => b.normal ), spotDeg: STOP1.spotDeg } ) ), V( STOP1.planet.dir ), STOP1.planet.dist );
+			g.add( planet );
+			return { group: g, star: V( STOP1.star.dir ), planet };
 
 		},
 		stop2: () => {
@@ -128,14 +151,14 @@ export function createSky( scene ) {
 			const g = new THREE.Group();
 			g.add( at( sphere( 95, planetMat( { color: 0xc9a77c, color2: 0x8f6b4a, bands: 0.18 } ) ), WORLD_DIR, 420 ) );
 			g.add( at( sphere( 4, planetMat( { color: 0xe6edf0 } ) ), turn( WORLD_DIR, 6, - 3 ), 300 ) );
-			return { group: g, star: turn( WORLD_DIR, 80, 20 ), what: 'the gas giant and a small moon' };
+			return { group: g, star: turn( WORLD_DIR, 80, 20 ) };
 
 		},
 		stop3: () => {
 
 			const g = new THREE.Group();
 			g.add( at( sphere( 150, planetMat( { color: 0x7d7366, color2: 0xe3ddcf, noise: 0.03 } ) ), WORLD_DIR, 230 ) );
-			return { group: g, star: turn( WORLD_DIR, 85, 25 ), what: 'the cold planet below, with its pale basins' };
+			return { group: g, star: turn( WORLD_DIR, 85, 25 ) };
 
 		},
 		stop4: () => {
@@ -145,15 +168,15 @@ export function createSky( scene ) {
 			g.add( at( starMesh( 4, 0xfff0d0 ), star, 820 ) );
 			g.add( at( starMesh( 1.6, 0xf3d6a8, 3 ), giant, 820 ) );
 			g.add( at( sphere( 22, planetMat( { color: 0x2b2826, color2: 0x47423d, noise: 0.25 } ), 32 ), WORLD_DIR, 120 ) );
-			return { group: g, star, what: 'the dark asteroid, with the star and the gas giant 60° apart' };
+			return { group: g, star };
 
 		},
-		stop5: () => ( { group: new THREE.Group(), star: turn( WORLD_DIR, 120, 30 ), what: 'only stars: nothing marks the dark companion' } ),
+		stop5: () => ( { group: new THREE.Group(), star: turn( WORLD_DIR, 120, 30 ) } ),
 		return: () => {
 
 			const g = new THREE.Group();
 			g.add( at( sphere( 30, planetMat( { color: 0x1d4f8f, color2: 0x4f7a3a, noise: 0.06 } ) ), WORLD_DIR, 300 ) );
-			return { group: g, star: turn( WORLD_DIR, 75, 20 ), what: 'Earth, growing' };
+			return { group: g, star: turn( WORLD_DIR, 75, 20 ) };
 
 		}
 	};
@@ -174,16 +197,62 @@ export function createSky( scene ) {
 		for ( const k in built ) built[ k ].group.visible = k === key;
 		current = key;
 		if ( w ) toStar.value.copy( w.star );
+		if ( w?.planet ) w.planet.scale.setScalar( 1 );
+		approach = approachGoal = pulse = 0;
 		return w;
 
 	}
+
+	// ---------------------------------------------------------------- markers: the outline of an aim target after 20 s
+
+	const ringMat = new THREE.MeshBasicNodeMaterial( { transparent: true, depthWrite: false, depthTest: false } );
+	const ringLevel = uniform( 2 );
+	ringMat.colorNode = vec4( vec3( 1.0, 0.83, 0.54 ).mul( ringLevel ), 1 );
+	const ring = new THREE.Mesh( new THREE.RingGeometry( 0.9, 1.0, 64 ), ringMat );
+	ring.visible = false; ring.renderOrder = 30;
+	group.add( ring );
+
+	// ---------------------------------------------------------------- motion: the insertion burn and a lopsided orbit
+
+	let approach = 0, approachGoal = 0, pulse = 0, beta = 0;
 
 	return {
 		group, stars, prepare, show,
 		get current() { return current; },
 		get toStar() { return toStar.value; },
-		setStarDensity( f ) { stars.count = Math.max( 1, Math.round( N_STARS * f ) ); },
-		follow( camera ) { group.position.copy( camera.position ); }
+		setStarDensity( f ) { stars.count = Math.max( 1, Math.round( S.n * f ) ); },
+		/** the ship's speed as a fraction of c: the sky aberrates and shifts colour, and Earth shrinks behind */
+		setSpeed( b ) { beta = b; uBeta.value = b; const e = built.departure?.earth; if ( e ) e.scale.setScalar( 1 - 0.85 * Math.min( 1, b / 0.9 ) ); },
+		get speed() { return beta; },
+		set brighten( v ) { uBrighten.value = v; },
+		/** outline a target: a ring around a direction (degrees across), or null to hide it */
+		mark( dirArr, deg = 3 ) {
+
+			ring.visible = !! dirArr;
+			if ( ! dirArr ) return;
+			const d = 600;
+			ring.position.set( dirArr[ 0 ] * d, dirArr[ 1 ] * d, dirArr[ 2 ] * d );
+			ring.scale.setScalar( d * Math.tan( deg * Math.PI / 180 ) );
+			ring.lookAt( 0, 0, 0 );
+
+		},
+		/** the orbit insertion: the planet comes closer (1); with a lopsided orbit it swells and shrinks (pulse 1) */
+		burn( goal ) { approachGoal = goal; },
+		setPulse( v ) { pulse = v; },
+		update( dt, t, camera ) {
+
+			group.position.copy( camera.position );
+			if ( ring.visible ) { ringLevel.value = 1.5 + Math.sin( t * 5 ) * 0.8; ring.quaternion.copy( camera.quaternion ); }
+			const w = built[ current ];
+			if ( w?.planet ) {
+
+				approach += ( approachGoal - approach ) * Math.min( 1, dt * 0.8 );
+				const s = 1 + 0.9 * approach + pulse * 0.35 * Math.sin( t * 2.2 );
+				w.planet.scale.setScalar( s );
+
+			}
+
+		}
 	};
 
 }

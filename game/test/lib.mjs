@@ -74,14 +74,40 @@ export async function navAction( page ) {
 /** Finish the current stop through the graybox button: its card comes out into the student's hand. */
 export async function finishStop( page ) {
 
+	if ( ( await G( page ) ).beat === 'stop1' ) { // Stop 1 has its tasks: play them through
+		await page.evaluate( () => window.__game.game.beat.debug.solve() );
+		await page.waitForFunction( () => window.__game.G.cardReady !== null, null, { timeout: 30000 } );
+		return;
+	}
+
 	if ( await navAction( page ) !== 'finish' ) throw new Error( 'no stop to finish here' );
 	await page.click( '#panel .actions .primary' );
 	await page.waitForFunction( () => window.__game.G.cardReady !== null );
 
 }
 
-/** Go on to the next beat as a student would: at a stop, finish it and pin its card at the board first. */
-export async function advance( page ) {
+/** Go on to the next beat as a student would: at a stop, finish it and pin its card at the board first.
+ *  Departure and Stop 1 have their tasks (build step 3): they are played through with the right answers. */
+export async function advance( page, { factor = null } = {} ) {
+
+	const beat = ( await G( page ) ).beat;
+	if ( beat === 'departure' ) {
+
+		await page.evaluate( () => window.__game.game.beat.debug.solve() );
+		await page.waitForFunction( () => window.__game.G.beat === 'stop1' && ! window.__game.G.busy, null, { timeout: 30000 } );
+		await page.waitForTimeout( 1200 );
+		return;
+
+	}
+
+	if ( beat === 'stop1' && ! ( await G( page ) ).cards.includes( 1 ) ) {
+
+		await page.evaluate( f => window.__game.game.beat.debug.solve( { factor: f } ), factor );
+		await page.waitForFunction( () => window.__game.G.cardReady === 1, null, { timeout: 30000 } );
+		await page.evaluate( () => window.__game.game.use( 'board' ) ); // pins card 1; the Webb card opens
+		await page.waitForFunction( () => window.__game.G.cardReady === null );
+
+	}
 
 	let act = await navAction( page );
 	if ( act === 'finish' ) {
