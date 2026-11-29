@@ -33,7 +33,7 @@ function variants( S, src, room, ao ) {
 
 		med = src.clone();
 		if ( ao ) { med.aoMap = ao; med.aoMapIntensity = 0.85; }
-		low = new THREE.MeshLambertMaterial( { map: src.map || null, color: src.color.clone().multiplyScalar( 1 - 0.45 * ( src.metalness || 0 ) ) } );
+		low = new THREE.MeshLambertMaterial( { map: src.map || null, normalMap: src.normalMap || null, vertexColors: !! src.vertexColors, transparent: src.transparent, opacity: src.opacity, depthWrite: src.depthWrite, color: src.color.clone().multiplyScalar( 1 - 0.45 * ( src.metalness || 0 ) ) } );
 		if ( ao ) { low.aoMap = ao; low.aoMapIntensity = 0.9; }
 
 	}
@@ -144,5 +144,87 @@ export async function loadShipArt( S, scene, { variant = 'full', params = new UR
 	}
 	S.art = { rooms, root: gltf.scene };
 	return rooms;
+
+}
+
+/**
+ * The asteroid for the walk at Stop 4 (art/blender/build_asteroid.py, public/models/asteroid.glb): the ground, the
+ * rocks, the ship overhead and the tether's anchor, in place of the graybox ones in src/surface.js (userData.art).
+ * The ground follows the game's own groundHeight() wherever the student can stand, so walking is unchanged. Resolves
+ * to true when it is in; false (and the graybox stays) without it.
+ */
+export async function loadSurfaceArt( S, SF, { variant = 'full', params = new URLSearchParams() } = {} ) {
+
+	if ( params.has( 'graybox' ) ) return false;
+	let gltf;
+	try {
+
+		gltf = await new GLTFLoader().loadAsync( `${ BASE }asteroid.glb` );
+
+	} catch ( e ) {
+
+		console.info( 'No Blender asteroid (models/asteroid.glb); the graybox stays.', e?.message || '' );
+		return false;
+
+	}
+
+	gltf.scene.traverse( m => {
+
+		if ( ! m.isMesh ) return;
+		m.userData.matKey = variants( S, m.material, 'asteroid', null );
+		m.material = S.mats[ m.userData.matKey ][ variant ];
+		const glow = S.mats[ m.userData.matKey ].med === S.mats[ m.userData.matKey ].full;
+		const ground = /ground/.test( m.name ) || /ground/.test( m.parent?.name || '' );
+		m.castShadow = ! glow && ! ground; m.receiveShadow = ! glow;
+		S.statics.push( m );
+
+	} );
+	SF.group.add( gltf.scene );
+	SF.group.traverse( m => { if ( m.userData.art ) m.visible = false; } );
+	SF.art = gltf.scene;
+	return true;
+
+}
+
+/**
+ * The small things the student handles (art/blender/build_props.py, public/models/props.glb): the collector cartridge,
+ * the powder cup, the grain canister, the tube rack, the twin vial and the scoop. Each is a node named so, standing on
+ * its base at the origin. src/ship.js puts copies on the drop mark, the sample shelf and in place of the graybox vial;
+ * src/surface.js uses the scoop for the drop test. Without the file, the graybox ones stay.
+ */
+export async function loadPropsArt( S, SF, { variant = 'full', params = new URLSearchParams() } = {} ) {
+
+	if ( params.has( 'graybox' ) ) return false;
+	let gltf;
+	try {
+
+		gltf = await new GLTFLoader().loadAsync( `${ BASE }props.glb` );
+
+	} catch ( e ) {
+
+		console.info( 'No Blender props (models/props.glb); the graybox ones stay.', e?.message || '' );
+		return false;
+
+	}
+
+	const models = {};
+	for ( const node of gltf.scene.children ) {
+
+		node.traverse( m => {
+
+			if ( ! m.isMesh ) return;
+			m.userData.matKey = variants( S, m.material, 'props', null );
+			m.material = S.mats[ m.userData.matKey ][ variant ];
+			m.castShadow = ! m.material.transparent; m.receiveShadow = true;
+
+		} );
+		node.position.set( 0, 0, 0 );
+		models[ node.name ] = node;
+
+	}
+
+	S.useProps( models, S.statics );
+	if ( models.scoop ) { const sc = models.scoop.clone(); sc.traverse( m => { if ( m.isMesh ) S.statics.push( m ); } ); SF.useScoop( sc ); }
+	return Object.keys( models );
 
 }

@@ -16,7 +16,7 @@
    "objects": [
     "bay_static"
    ],
-   "faces": 9821
+   "faces": 10207
   },
   "airlock": {
    "objects": [
@@ -26,7 +26,7 @@
   }
  },
  "warnings": [],
- "glb_bytes": 4460400,
- "ao_bytes": 1225578,
- "seconds": 251.0
+ "glb_bytes": 4516736,
+ "ao_bytes": 1201366,
+ "seconds": 302.6
 }

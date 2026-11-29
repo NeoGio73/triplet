@@ -493,8 +493,8 @@ export function buildShip( scene ) {
 	} );
 	const vial = addMesh( new THREE.CylinderGeometry( 0.025, 0.025, 0.11, 16 ), 'glassVial' );
 	vial.position.set( 4.25, 1.355, - 4.3 );
-	const cap = addMesh( new THREE.CylinderGeometry( 0.028, 0.028, 0.03, 16 ), 'dark' );
-	cap.position.set( 4.25, 1.425, - 4.3 );
+	const vialCap = addMesh( new THREE.CylinderGeometry( 0.028, 0.028, 0.03, 16 ), 'dark' );
+	vialCap.position.set( 4.25, 1.425, - 4.3 );
 	S.shelfSlots = [ new THREE.Vector3( 4.25, 0.85, - 4.4 ), new THREE.Vector3( 4.25, 0.85, - 3.8 ), new THREE.Vector3( 4.25, 1.3, - 3.8 ), new THREE.Vector3( 4.25, 1.75, - 4.1 ) ];
 	S.interact.push( { id: 'shelf', kind: 'wall', pos: new THREE.Vector3( 4.2, 1.3, - 4.1 ), label: 'Sample shelf', normal: NORMAL[ '-x' ].clone() } );
 	sign( 'SAMPLE SHELF', new THREE.Vector3( 4.5 - MOUNT, 2.05, - 4.1 ), '-x', { w: 1.1, h: 0.2, module: '02', ...PLACARD.shelf } );
@@ -537,11 +537,70 @@ export function buildShip( scene ) {
 	scene.add( bayItem );
 	const bayPickup = { id: 'probes', kind: 'pickup', pos: S.bayDrop.clone().add( new THREE.Vector3( 0, 0.4, 0 ) ), label: 'Returned sample', enabled: false };
 	S.interact.push( bayPickup );
-	S.setBayItem = label => { bayItem.visible = !! label; bayPickup.enabled = !! label; if ( label ) bayPickup.label = `Take the ${ label }`; };
+	// with the Blender props (src/art.js loadPropsArt), the container the probe brought: the collector cartridge or the
+	// powder cup; the graybox can otherwise
+	const bayModels = {};
+	let bayShown = [ can ];
+	const propFor = label => /cartridge/i.test( label ) ? 'cartridge' : /cup/i.test( label ) ? 'powder_cup' : /canister/i.test( label ) ? 'canister' : /tube/i.test( label ) ? 'tube_rack' : null;
+	S.setBayItem = label => {
+
+		bayItem.visible = !! label; bayPickup.enabled = !! label;
+		if ( label ) bayPickup.label = `Take the ${ label }`;
+		const kind = label && propFor( label );
+		for ( const [ k, m ] of Object.entries( bayModels ) ) m.visible = k === kind;
+		const model = bayModels[ kind ];
+		can.visible = band.visible = ! model;
+		bayShown = model ? meshesOf( model ) : [ can ];
+
+	};
+	const meshesOf = o => { const out = []; o.traverse( m => { if ( m.isMesh ) out.push( m ); } ); return out; };
+
+	// the sample shelf (handoff section 6): each container stays there after its stop, and the ship's twin vial is
+	// there from the start. Filled from the beat, so a resumed game shows the same shelf.
+	const shelfModels = {};
+	const SHELF = [ [ 'cartridge', 0, 'stop2' ], [ 'powder_cup', 1, 'stop3' ], [ 'canister', 2, 'stop4' ], [ 'tube_rack', 3, 'stop4' ] ];
+	const ORDER = [ 'departure', 'stop1', 'stop2', 'stop3', 'stop4', 'stop5', 'return' ];
+	S.setShelf = beat => {
+
+		const now = ORDER.indexOf( beat );
+		for ( const [ kind, , after ] of SHELF ) if ( shelfModels[ kind ] ) shelfModels[ kind ].visible = now > ORDER.indexOf( after );
+
+	};
+
+	/** The Blender props: copies on the drop mark, on the shelf, and the twin vial in place of the graybox one. */
+	S.useProps = ( models, statics ) => {
+
+		const place = ( kind, parent, pos, rotY = 0 ) => {
+
+			if ( ! models[ kind ] ) return null;
+			const o = models[ kind ].clone();
+			o.position.copy( pos ); o.rotation.y = rotY;
+			parent.add( o );
+			for ( const m of meshesOf( o ) ) statics.push( m );
+			return o;
+
+		};
+		// on the drop mark: the Blender ship's mark is a few millimetres of floor tape, the graybox's a 5 cm slab
+		const floorY = S.art?.rooms.includes( 'bay' ) ? 0.006 : 0.05;
+		// each in the carrier tray the probe leaves it in, so it shows from across the bay
+		for ( const kind of [ 'cartridge', 'powder_cup' ] ) {
+
+			const tray = place( 'carrier', bayItem, new THREE.Vector3( 0, floorY - S.bayDrop.y, 0 ), 0.3 );
+			const o = tray && place( kind, tray, new THREE.Vector3( kind === 'cartridge' ? - 0.06 : 0.0, 0.055, 0 ) );
+			if ( o ) { tray.visible = false; bayModels[ kind ] = tray; }
+
+		}
+
+		SHELF.forEach( ( [ kind, slot ] ) => { const o = place( kind, scene, S.shelfSlots[ slot ], - Math.PI / 2 ); if ( o ) { o.visible = false; shelfModels[ kind ] = o; } } );
+		if ( place( 'vial', scene, new THREE.Vector3( 4.25, 1.3, - 4.3 ), - Math.PI / 2 ) ) vial.visible = vialCap.visible = false;
+		if ( S.beat ) S.setShelf( S.beat );
+
+	};
+
 	// an outline in place of a thing's own colour: the container, or the screen of the console it goes in
 	S.outlineThing = ( what, on ) => {
 
-		const meshes = what === 'bayItem' ? [ can ] : S.interact.filter( i => i.id === what && i.screen ).map( i => i.screen );
+		const meshes = what === 'bayItem' ? bayShown : S.interact.filter( i => i.id === what && i.screen ).map( i => i.screen );
 		for ( const mesh of meshes ) {
 
 			mesh.userData.baseKey ??= mesh.userData.matKey;

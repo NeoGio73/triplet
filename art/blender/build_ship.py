@@ -534,6 +534,57 @@ def console( B, t ):
 	obox( 0, sy, sz, 0.66, 0.44, 0.06, 'dark_frame', rx = tilt, bevel = 0.006 )
 
 
+def cone( B, base, axis, r0, r1, depth, mat, segs = 20 ):
+	"""A cone or frustum: radius r0 at base, r1 at base + axis * depth (both Blender points/vectors)."""
+	axis = Vector( axis ).normalized()
+	t = axis.orthogonal().normalized(); b = axis.cross( t )
+	mi = MAT_NAMES.index( mat )
+	ring = lambda c, r: [ B.bm.verts.new( c + ( t * math.cos( 2 * math.pi * i / segs ) + b * math.sin( 2 * math.pi * i / segs ) ) * r ) for i in range( segs ) ]
+	ra, rb = ring( base, r0 ), ring( base + axis * depth, r1 )
+	for i in range( segs ):
+		j = ( i + 1 ) % segs
+		B.bm.faces.new( ( ra[ i ], ra[ j ], rb[ j ], rb[ i ] ) ).material_index = mi
+	if r0 > 1e-4: B.bm.faces.new( list( reversed( ra ) ) ).material_index = mi
+	if r1 > 1e-4: B.bm.faces.new( rb ).material_index = mi
+
+
+def cradle_probe( B, name, x0, x1, y, cz ):
+	"""The three probes of the probe bay, lying along x across their cradles: the plume probe with a collector funnel
+	at its nose (Stop 2), the drop probe with a drill (Stop 3), the beacon with a strobe dome and a polystyrene film
+	panel (Stop 5)."""
+	X = ( 1, 0, 0 )
+	if name == 'cradle_beacon':
+		# shorter and squat: a body, a dome that flashes green, an antenna, and the film panel on its side
+		B.cylinder( G( x0 + 0.2, y, cz ), X, 0.16, x1 - x0 - 0.5, 'white_panel', 20 )
+		B.cylinder( G( x0 + 0.35, y, cz ), X, 0.165, 0.3, 'gold_foil', 20 )
+		cone( B, G( x1 - 0.3, y, cz ), X, 0.16, 0.1, 0.08, 'frame_alu' )
+		cone( B, G( x1 - 0.22, y, cz ), X, 0.1, 0.0, 0.1, 'indicator_green', 16 )
+		B.box( G( x0 + 0.75, y + 0.1, cz - 0.16 ), G( x0 + 1.0, y + 0.3, cz - 0.11 ), 'frame_alu', 0.004 )
+		B.box( G( x0 + 0.77, y + 0.12, cz - 0.11 ), G( x0 + 0.98, y + 0.28, cz - 0.105 ), 'grille' )
+		B.cylinder( G( x0 + 0.5, y + 0.16, cz ), ( 0, 0, 1 ), 0.008, 0.35, 'frame_alu', 6 )
+		return
+	B.cylinder( G( x0 + 0.08, y, cz ), X, 0.17, x1 - x0 - 0.36, 'white_panel', 20 )
+	B.cylinder( G( ( x0 + x1 ) / 2 - 0.22, y, cz ), X, 0.175, 0.44, 'gold_foil', 20 )
+	B.cylinder( G( x0 + 0.04, y, cz ), X, 0.1, 0.04, 'dark_frame', 12 )   # the engine at the back
+	if name == 'cradle_plume':
+		# a funnel opening forward into the collector, ringed with a grille
+		cone( B, G( x1 - 0.28, y, cz ), X, 0.17, 0.13, 0.1, 'frame_alu' )
+		cone( B, G( x1 - 0.18, y, cz ), X, 0.13, 0.19, 0.1, 'frame_alu' )
+		B.cylinder( G( x1 - 0.081, y, cz ), X, 0.17, 0.004, 'grille', 20 )
+		for k in range( 4 ):
+			a = k * math.pi / 2 + math.pi / 4
+			B.box( G( x0 + 0.1, y + 0.17 * math.sin( a ) - 0.012, cz + 0.17 * math.cos( a ) - 0.012 ), G( x0 + 0.32, y + ( 0.17 + 0.08 ) * math.sin( a ) + 0.012, cz + ( 0.17 + 0.08 ) * math.cos( a ) + 0.012 ), 'blue_rail', 0.004 )
+	else:
+		# a drill bit at the nose, and three folded legs
+		cone( B, G( x1 - 0.28, y, cz ), X, 0.17, 0.07, 0.12, 'frame_alu' )
+		cone( B, G( x1 - 0.16, y, cz ), X, 0.045, 0.0, 0.16, 'dark_frame', 12 )
+		for k in range( 3 ):
+			B.cylinder( G( x1 - 0.15 + k * 0.045, y, cz ), X, 0.05 - k * 0.012, 0.012, 'frame_alu', 12 )
+		for k in range( 3 ):
+			a = k * 2 * math.pi / 3 + 0.3
+			B.box( G( x0 + 0.15, y + 0.175 * math.sin( a ) - 0.015, cz + 0.175 * math.cos( a ) - 0.015 ), G( x0 + 0.62, y + 0.175 * math.sin( a ) + 0.015, cz + 0.175 * math.cos( a ) + 0.015 ), 'dark_frame', 0.004 )
+
+
 def props( B_of, layout ):
 	"""Furniture, each built round the game's own boxes so the walls the player bumps into stay where they are."""
 	P = { p[ 'name' ]: p for p in layout[ 'props' ] }
@@ -597,11 +648,9 @@ def props( B_of, layout ):
 		for i in range( 12 ):
 			xa = x0 + i * ( x1 - x0 ) / 12
 			B.box( G( xa, y1 - 0.06, z0 ), G( xa + ( x1 - x0 ) / 12, y1, z1 ), 'hazard_yellow' if i % 2 == 0 else 'hazard_black' )
-		# the probe: a white body with a gold-foil band, lying across the cradle
+		# the probe lying across the cradle, each its own: a white body with a gold-foil band, and what it is for
 		cz = ( z0 + z1 ) / 2
-		B.cylinder( G( x0 + 0.08, y1 + 0.17, cz ), ( 1, 0, 0 ), 0.17, x1 - x0 - 0.16, 'white_panel', 20 )
-		B.cylinder( G( cx - 0.22, y1 + 0.17, cz ), ( 1, 0, 0 ), 0.175, 0.44, 'gold_foil', 20 )
-		B.cylinder( G( x1 - 0.08, y1 + 0.17, cz ), ( 1, 0, 0 ), 0.08, 0.06, 'dark_frame', 12 )
+		cradle_probe( B, name, x0, x1, y1 + 0.17, cz )
 	x0, x1, y0, y1, z0, z1 = bb( 'drop_mark' )
 	for i in range( 10 ):
 		za = z0 + i * ( z1 - z0 ) / 10

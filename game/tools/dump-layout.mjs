@@ -12,11 +12,11 @@ try {
 
 	const ctx = await browser.newContext( { viewport: { width: 800, height: 600 } } );
 	const page = await open( ctx, base + '?fresh&tier=low' );
-	const layout = await page.evaluate( () => window.__game.view.debug.S.layout );
+	const layout = await page.evaluate( () => ( { ...window.__game.view.debug.S.layout, surface: window.__game.view.debug.SF.layout } ) );
 	layout._about = 'The ship as src/ship.js builds it, written by game/tools/dump-layout.mjs. Metres; three.js frame (y up, bow along -z). Do not edit: change src/ship.js and run the tool again.';
 	const out = path.join( ROOT, '..', 'art', 'layout.json' );
 	writeFileSync( out, JSON.stringify( layout, null, 1 ) + '\n' );
-	console.log( `wrote ${ out }: ${ layout.rooms.length } rooms, ${ layout.terminals.length } consoles, ${ layout.props.length } props, ${ layout.signs.length } signs` );
+	console.log( `wrote ${ out }: ${ layout.rooms.length } rooms, ${ layout.terminals.length } consoles, ${ layout.props.length } props, ${ layout.signs.length } signs, and the walk at Stop 4 (${ layout.surface.samples.length } ground samples)` );
 
 } finally {
 
