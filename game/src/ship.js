@@ -16,6 +16,35 @@ export const LAYER_VOL = 10;
 const BOARD = { x: 4.41, y: 1.55, z: - 6.5, w: 2.8, h: 1.3 };
 const CARD_M = [ 0.46, 0.62 ], CARD_PX = [ 460, 620 ];
 const WALL_T = 0.2;
+// how far in front of a wall the things hung on it sit (signs, clocks, the gauge, the airlock control): clear of the
+// Blender ship's rack panels and posts, with a plate or bezel behind each one in the model
+const MOUNT = 0.07;
+// the modules, for the placards: each has a number and a colour (the colours are in game/tools/build-signs.mjs)
+const MODULE = {
+	bridge: { code: '01', name: 'BRIDGE', sub: 'FLIGHT DECK', icon: 'helm' },
+	lab: { code: '02', name: 'LAB', sub: 'ANALYTICAL LABORATORY', icon: 'flask' },
+	bay: { code: '03', name: 'PROBE BAY', sub: 'LAUNCH & RECOVERY', icon: 'probe' },
+	airlock: { code: '04', name: 'AIRLOCK', sub: 'EVA ACCESS', icon: 'hatch' }
+};
+// what each console's placard says under its name, its pictogram and its equipment code (the words come from what
+// src/consoles.js says each one is for)
+const PLACARD = {
+	throttle: { icon: 'lever' },
+	nav: { icon: 'compass', sub: 'TRIP LEGS · ORBITS · LAGRANGE', code: 'BRG-01' },
+	comms: { icon: 'antenna', sub: 'MESSAGES FROM EARTH', code: 'BRG-02' },
+	reserve: { icon: 'gauge', sub: 'SHIP’S RESERVE', code: 'BRG-03' },
+	vis: { icon: 'prism', sub: 'ATOMIC LINES', code: 'LAB-01' },
+	ir: { icon: 'irtrace', sub: '4000 – 600 cm⁻¹', code: 'LAB-02' },
+	gcms: { icon: 'peaks', sub: 'GAS CHROMATOGRAPH · MASS SPECTROMETER', code: 'LAB-03' },
+	nmr: { icon: 'triplet', sub: '¹H NUCLEAR MAGNETIC RESONANCE', code: 'LAB-04' },
+	polarimeter: { icon: 'polar', sub: 'OPTICAL ROTATION', code: 'LAB-05' },
+	gun: { icon: 'target', sub: 'IMPACTOR GUN · STOP 3', code: 'LAB-06' },
+	beacon: { icon: 'strobe', sub: 'STROBE AND SPECTRUM · STOP 5', code: 'LAB-07' },
+	board: { icon: 'board', sub: 'ONE CARD PER STOP', code: 'LAB-08' },
+	shelf: { icon: 'vials', sub: 'RETURNED SAMPLES', code: 'LAB-09' },
+	probes: { icon: 'probe', sub: 'RETURNED CONTAINERS', code: 'BAY-01' },
+	airlock: { icon: 'keypad' }
+};
 const FACE = { '+z': 0, '-z': Math.PI, '+x': Math.PI / 2, '-x': - Math.PI / 2 };
 const NORMAL = { '+z': new THREE.Vector3( 0, 0, 1 ), '-z': new THREE.Vector3( 0, 0, - 1 ), '+x': new THREE.Vector3( 1, 0, 0 ), '-x': new THREE.Vector3( - 1, 0, 0 ) };
 
@@ -141,16 +170,49 @@ export function buildShip( scene ) {
 
 	}
 
+	// A sign is a placard: game/tools/build-signs.mjs renders each one ahead of time from what is recorded here, to
+	// public/textures/signs/, and the game swaps that image in when it loads. Until then, or if it is missing, a plain
+	// canvas stands in.
+	//   kind    'door' (over a doorway, naming the module it leads to), 'console', 'label' or 'hazard'
+	//   sub     the line under the name;  icon  its pictogram;  module  the module whose colour it wears
+	//   code    the equipment code (on a hazard placard, its small print)
+	//   back    how far behind the sign its mounting surface is (the Blender ship puts a plate there)
+	//   stem    the plate stands on a post, as the labels over the consoles do
 	const signCache = {};
-	function sign( text, pos, face, { w = 1.6, h = 0.4, sub = '' } = {} ) {
+	function sign( text, pos, face, { w = 1.6, h = 0.4, sub = '', kind = 'label', icon = '', code = '', module = '', back = MOUNT, stem = false } = {} ) {
 
-		const key = 'sign:' + text + '|' + sub + '|' + w + 'x' + h;
-		if ( ! signCache[ key ] ) { pbr( key, { map: signTexture( text, sub, w, h ), roughness: 0.7 } ); signCache[ key ] = true; }
-		S.layout.signs.push( { text, pos: v3( pos ), face, w, h } );
+		const spec = { text, sub, kind, icon, code, module, w, h };
+		const key = 'sign:' + JSON.stringify( spec );
+		if ( ! signCache[ key ] ) {
+
+			const tex = signTexture( text, sub, w, h );
+			pbr( key, { map: tex, roughness: 0.55, metalness: 0.15 } );
+			// the placard is a different size from the stand-in, so it comes in as a new texture
+			placard( spec, img => {
+
+				const t = new THREE.Texture( img );
+				t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+				for ( const v of [ 'full', 'med', 'low' ] ) { mats[ key ][ v ].map = t; mats[ key ][ v ].needsUpdate = true; }
+				tex.dispose();
+
+			} );
+			signCache[ key ] = true;
+
+		}
+
+		S.layout.signs.push( { ...spec, pos: v3( pos ), face, back, stem } );
 		const tag = artTag; artTag = null; // a sign is the game's, even on a piece of furniture
 		const m = plane( w, h, key, pos, face );
 		artTag = tag;
 		return m;
+
+	}
+
+	// the placard over a doorway, naming the module it leads to, on the doorframe's head
+	function door( to, pos, face ) {
+
+		const M = MODULE[ to ];
+		return sign( M.name, pos, face, { w: 0.9, h: 0.2, kind: 'door', module: M.code, sub: M.sub, icon: M.icon, back: 0.13 } );
 
 	}
 
@@ -254,20 +316,20 @@ export function buildShip( scene ) {
 		it.setDone = v => { it.done = v; screen.userData.matKey = v ? 'screenDone' : 'screenIdle'; screen.material = mats[ screen.userData.matKey ][ S.variant || 'full' ]; };
 		S.interact.push( it );
 		const fw = NORMAL[ face ];
-		sign( def.label.toUpperCase(), pos.clone().add( new THREE.Vector3( 0, 1.72, 0 ) ).addScaledVector( fw, - 0.12 ), face, { w: 1.1, h: 0.24 } );
+		sign( def.label.toUpperCase(), pos.clone().add( new THREE.Vector3( 0, 1.72, 0 ) ).addScaledVector( fw, - 0.12 ), face, { w: 1.1, h: 0.24, kind: 'console', module: MODULE[ def.room ].code, ...PLACARD[ id ], back: 0.03, stem: true } );
 		return it;
 
 	}
 
 	// something on a wall that can be used: the reserve gauge, the board, the airlock control
-	function wallThing( id, key, w, h, pos, face, { label = true } = {} ) {
+	function wallThing( id, key, w, h, pos, face, { label = true, back = MOUNT } = {} ) {
 
 		const def = consoleById( id );
 		const mesh = plane( w, h, key, pos, face );
-		S.layout.wallThings.push( { id, pos: v3( pos ), w, h, face } );
+		S.layout.wallThings.push( { id, pos: v3( pos ), w, h, face, back } );
 		const it = { id, kind: 'wall', pos: pos.clone(), label: def.label, normal: NORMAL[ face ].clone(), mesh };
 		S.interact.push( it );
-		if ( label ) sign( def.label.toUpperCase(), pos.clone().add( new THREE.Vector3( 0, h / 2 + 0.2, 0 ) ), face, { w: Math.min( 1.6, w ), h: 0.22 } );
+		if ( label ) sign( def.label.toUpperCase(), pos.clone().add( new THREE.Vector3( 0, h / 2 + 0.2, 0 ) ), face, { w: Math.min( 1.6, w ), h: 0.22, module: MODULE[ def.room ].code, ...PLACARD[ id ], back } );
 		return it;
 
 	}
@@ -306,7 +368,7 @@ export function buildShip( scene ) {
 	function wallClock( pos, face ) {
 
 		const m = plane( 1.6, 0.625, 'clocks', pos, face );
-		S.layout.clocks.push( { pos: v3( pos ), face, w: 1.6, h: 0.625 } );
+		S.layout.clocks.push( { pos: v3( pos ), face, w: 1.6, h: 0.625, back: MOUNT } );
 		S.clockMeshes.push( m );
 		return m;
 
@@ -342,12 +404,13 @@ export function buildShip( scene ) {
 	S.setLever( 0 );
 	S.outlineLever = on => { leverKnob.userData.matKey = on ? 'outline' : 'knob'; leverKnob.material = mats[ leverKnob.userData.matKey ][ S.variant || 'full' ]; };
 	S.interact.push( { id: 'throttle', kind: 'terminal', pos: new THREE.Vector3( 0, 1.15, - 14.3 ), label: 'Throttle', normal: NORMAL[ '+z' ].clone() } );
-	sign( 'THROTTLE', new THREE.Vector3( 0, 0.7, - 13.99 ), '+z', { w: 0.6, h: 0.16 } );
+	sign( 'THROTTLE', new THREE.Vector3( 0, 0.7, - 13.982 ), '+z', { w: 0.6, h: 0.16, module: '01', ...PLACARD.throttle, back: 0.018 } );
 	terminal( 'nav', new THREE.Vector3( - 2.6, 0, - 14.2 ), '+x' );
 	terminal( 'comms', new THREE.Vector3( 2.6, 0, - 14.2 ), '-x' );
-	wallThing( 'reserve', 'gauge', 0.9, 0.45, new THREE.Vector3( 1.75, 1.55, - 11.21 ), '-z' );
-	wallClock( new THREE.Vector3( - 1.75, 2.1, - 11.21 ), '-z' );
-	sign( 'BRIDGE', new THREE.Vector3( - 2.99, 2.45, - 12.2 ), '+x', { w: 1.0, h: 0.26 } );
+	// the bridge's back wall is the lab's wall: its face is WALL_T in from the room's edge
+	wallThing( 'reserve', 'gauge', 0.9, 0.45, new THREE.Vector3( 1.75, 1.55, - 11 - WALL_T - MOUNT ), '-z' );
+	wallClock( new THREE.Vector3( - 1.75, 2.1, - 11 - WALL_T - MOUNT ), '-z' );
+	door( 'lab', new THREE.Vector3( 0, 2.445, - 11 - WALL_T - 0.13 ), '-z' );
 	S.spawns.bridge = { pos: new THREE.Vector3( 0, 1.65, - 12.4 ), yaw: 0 };
 
 	// --- lab: the observation window to port, the instruments, the evidence board and the sample shelf
@@ -434,17 +497,22 @@ export function buildShip( scene ) {
 	cap.position.set( 4.25, 1.425, - 4.3 );
 	S.shelfSlots = [ new THREE.Vector3( 4.25, 0.85, - 4.4 ), new THREE.Vector3( 4.25, 0.85, - 3.8 ), new THREE.Vector3( 4.25, 1.3, - 3.8 ), new THREE.Vector3( 4.25, 1.75, - 4.1 ) ];
 	S.interact.push( { id: 'shelf', kind: 'wall', pos: new THREE.Vector3( 4.2, 1.3, - 4.1 ), label: 'Sample shelf', normal: NORMAL[ '-x' ].clone() } );
-	sign( 'SAMPLE SHELF', new THREE.Vector3( 4.44, 2.05, - 4.1 ), '-x', { w: 1.1, h: 0.2 } );
-	sign( 'EVIDENCE BOARD', new THREE.Vector3( 4.44, 2.42, - 6.5 ), '-x', { w: 1.6, h: 0.22 } );
-	wallClock( new THREE.Vector3( 4.49, 2.1, - 9.5 ), '-x' );
-	sign( 'LAB', new THREE.Vector3( 0, 2.5, - 10.79 ), '+z', { w: 0.7, h: 0.24 } );
+	sign( 'SAMPLE SHELF', new THREE.Vector3( 4.5 - MOUNT, 2.05, - 4.1 ), '-x', { w: 1.1, h: 0.2, module: '02', ...PLACARD.shelf } );
+	// over the board, level with the front of its frame
+	sign( 'EVIDENCE BOARD', new THREE.Vector3( 4.38, 2.425, - 6.5 ), '-x', { w: 1.6, h: 0.2, module: '02', ...PLACARD.board, back: 0.12 } );
+	wallClock( new THREE.Vector3( 4.5 - MOUNT, 2.1, - 9.5 ), '-x' );
+	door( 'bridge', new THREE.Vector3( 0, 2.445, - 11 + WALL_T + 0.13 ), '+z' );
+	door( 'bay', new THREE.Vector3( 0, 2.445, - 1 - WALL_T - 0.13 ), '-z' );
 	S.spawns.lab = { pos: new THREE.Vector3( - 1.6, 1.65, - 6.0 ), yaw: Math.PI / 2 };
 
 	// --- probe bay: returning probes leave their containers here
 	room( 'bay', - 3.5, 3.5, - 1, 6, 3.2, [ { side: 'n', at: 0, w: 1.6 }, { side: 'e', at: 3, w: 1.4 } ] );
 	passage( 'ns', 0, - 1, 1.6 );
 	ceilingLight( 'bayLight', 0, 2.6, 3.2, 14, [ 1.6, 0.6 ] );
-	for ( const [ x, name, key ] of [ [ - 2.0, 'PLUME PROBE', 'cradle_plume' ], [ 0.0, 'DROP PROBE', 'cradle_drop' ], [ 2.0, 'BEACON', 'cradle_beacon' ] ] ) {
+	for ( const [ x, name, key, P ] of [
+		[ - 2.0, 'PLUME PROBE', 'cradle_plume', { icon: 'plume', sub: 'STOP 2 · PLUME MOON', code: 'BAY-02' } ],
+		[ 0.0, 'DROP PROBE', 'cradle_drop', { icon: 'drop', sub: 'STOP 3 · DRY LAKE BED', code: 'BAY-03' } ],
+		[ 2.0, 'BEACON', 'cradle_beacon', { icon: 'strobe', sub: 'STOP 5 · DARK COMPANION', code: 'BAY-04' } ] ] ) {
 
 		prop( key, () => {
 
@@ -452,7 +520,7 @@ export function buildShip( scene ) {
 			box( [ x - 0.6, 1.4, 5.3 ], [ x + 0.6, 1.46, 5.9 ], 'hazard', { cast: false } );
 
 		} );
-		sign( name, new THREE.Vector3( x, 1.7, 5.99 ), '-z', { w: 1.2, h: 0.22 } );
+		sign( name, new THREE.Vector3( x, 2.0, 6 - MOUNT ), '-z', { w: 1.2, h: 0.22, module: '03', ...P } );
 
 	}
 
@@ -484,8 +552,9 @@ export function buildShip( scene ) {
 
 	};
 	prop( 'drop_mark', () => box( [ - 0.5, 0, 3.1 ], [ 0.5, 0.05, 4.1 ], 'hazard', { cast: false } ) );
-	wallClock( new THREE.Vector3( - 3.49, 2.2, 3.6 ), '+x' );
-	sign( 'PROBE BAY', new THREE.Vector3( 0, 2.6, - 0.79 ), '+z', { w: 1.2, h: 0.26 } );
+	wallClock( new THREE.Vector3( - 3.5 + MOUNT, 2.2, 3.6 ), '+x' );
+	door( 'lab', new THREE.Vector3( 0, 2.445, - 1 + WALL_T + 0.13 ), '+z' );
+	door( 'airlock', new THREE.Vector3( 3.5 - WALL_T - 0.13, 2.445, 3 ), '-x' );
 	S.spawns.bay = { pos: new THREE.Vector3( 0, 1.65, 1.0 ), yaw: Math.PI };
 
 	// --- airlock: used once, at Stop 4
@@ -493,12 +562,12 @@ export function buildShip( scene ) {
 	passage( 'ew', 3, 3.5, 1.4 );
 	ceilingLight( 'airlockLight', 5, 3, 2.6, 8, [ 0.8, 0.5 ] );
 	prop( 'outer_hatch', () => box( [ 6.28, 0, 2.2 ], [ 6.5, 2.2, 3.8 ], 'hazard' ) ); // the outer hatch, closed
-	sign( 'OUTER HATCH', new THREE.Vector3( 6.27, 2.36, 3 ), '-x', { w: 1.2, h: 0.22 } );
-	const ac = wallThing( 'airlock', 'screenIdle', 0.4, 0.3, new THREE.Vector3( 6.27, 1.4, 1.65 ), '-x', { label: false } );
+	// beside the hatch: the airlock's ceiling is too low for a sign over it
+	sign( 'OUTER HATCH', new THREE.Vector3( 6.5 - MOUNT, 1.55, 4.47 ), '-x', { w: 0.75, h: 0.42, kind: 'hazard', module: '04', icon: 'hazard', sub: 'VACUUM BEYOND', code: 'OPEN ONLY FROM THE AIRLOCK CONTROL' } );
+	const ac = wallThing( 'airlock', 'screenIdle', 0.4, 0.3, new THREE.Vector3( 6.5 - MOUNT, 1.4, 1.65 ), '-x', { label: false } );
 	ac.mesh.userData.matKey = 'screenIdle';
-	sign( 'AIRLOCK CONTROL', new THREE.Vector3( 6.27, 1.75, 1.65 ), '-x', { w: 0.8, h: 0.16 } );
-	wallClock( new THREE.Vector3( 5, 2.0, 1.01 ), '+z' );
-	sign( 'AIRLOCK', new THREE.Vector3( 3.71, 2.3, 3 ), '+x', { w: 0.9, h: 0.24 } );
+	sign( 'AIRLOCK CONTROL', new THREE.Vector3( 6.5 - MOUNT, 1.75, 1.65 ), '-x', { w: 0.7, h: 0.16, module: '04', ...PLACARD.airlock } );
+	wallClock( new THREE.Vector3( 5, 1.95, 1 + MOUNT ), '+z' );
 	S.spawns.airlock = { pos: new THREE.Vector3( 4.6, 1.65, 3 ), yaw: - Math.PI / 2 };
 
 	// fill light: the ship is lit, so the corners are never black. Its ground colour is the light bouncing up off the
@@ -770,7 +839,26 @@ function stripeTexture() {
 
 }
 
-// sign texture: a title line and an optional smaller second line (from Daughter's level.js)
+// the pre-rendered placards (game/tools/build-signs.mjs): a manifest from each sign's spec to its image
+const SIGNS = import.meta.env.BASE_URL + 'textures/signs/';
+let signIndex = null;
+function placard( spec, done ) {
+
+	signIndex ??= fetch( SIGNS + 'signs.json' ).then( r => r.ok ? r.json() : {} ).catch( () => ( {} ) );
+	signIndex.then( index => {
+
+		const file = index[ JSON.stringify( spec ) ];
+		if ( ! file ) { console.info( `No placard for the sign ${ spec.text } (run game/tools/build-signs.mjs); a plain one stands in.` ); return; }
+		const img = new Image();
+		img.onload = () => done( img );
+		img.src = SIGNS + file;
+
+	} );
+
+}
+
+// sign texture: a title line and an optional smaller second line (from Daughter's level.js). The stand-in for a placard
+
 function signTexture( text, sub, w, h ) {
 
 	const px = 128, cw = Math.round( px * w / h * 0.5 ) * 2, ch = px;

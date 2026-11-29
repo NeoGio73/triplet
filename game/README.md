@@ -192,6 +192,13 @@ The ship's look comes from Blender: `../art/blender/build_ship.py` builds a whit
 graybox: the graybox still decides where the student walks and draws the screens, clocks, signs, board, cards and lever.
 Without the model, or with `?graybox` in the URL, the graybox shows. `../art/README.md` has the workflow and the rules.
 
+The signs are placards rendered ahead of time by `tools/build-signs.mjs` (Inter lettering, pictograms, a colour per module:
+01 bridge blue, 02 lab teal, 03 probe bay amber, 04 airlock red) into `public/textures/signs/`, so they look the same on
+every device and no font ships. `src/ship.js` records what each sign says (`sign()` and `door()`, with the `MODULE` and
+`PLACARD` tables) and swaps the image in when it loads; a plain canvas stands in until then, or if an image is missing.
+Over each doorway a module plate names where the door leads. After changing a sign:
+`node tools/dump-layout.mjs && node tools/build-signs.mjs`.
+
 ## Each student's mission (handoff 7.3)
 
 The title screen turns the name or ID into a seed (FNV-1a), and shows it as it is typed. With no name, the student flies seed 0, the storyboard run. `src/mission.js` turns the seed into every displayed number and accepted range. It is a line-for-line port of `tools/mission_values.py`, and `npm run test:seed` holds the two to the last digit. Card text and radio lines fill their `{section.name|d}` placeholders from it exactly as `tools/render_script.py` does. Line B1 has its own clip for each leg length: `public/audio/radio/B1-<leg in tenths of a light-year>.mp3`, for example `B1-120.mp3` at 12.0 light-years.
@@ -244,6 +251,7 @@ Both clocks hang on a wall in every room and also sit in the corner of the scree
 | `src/beats/departure.js`, `src/beats/stop1.js` to `src/beats/stop5.js`, `src/beats/return.js` | Departure, Stops 1 to 5 and the Return: each beat's consoles, answers, mistakes and ending |
 | `src/art.js` | Loads the Blender ship over the graybox, with its baked AO on Medium and Low, and `BLOCK_` boxes as walls |
 | `tools/dump-layout.mjs` | Writes the ship's layout to `../art/layout.json` for the Blender scripts |
+| `tools/build-signs.mjs` | Renders every sign in `../art/layout.json` as a placard into `public/textures/signs/` (`--sheet <file.png>` for a contact sheet) |
 | `src/code.js`, `src/config.js` | The completion code (Daughter's, unchanged), and its prefix and secret, registered in the private checker |
 | `src/surface.js` | The asteroid's surface for the walk at Stop 4: the ground, the path, the posts, the falling scoop |
 | `src/lagrange.js` | The Lagrange sandbox: the restricted three-body problem, integrated live |

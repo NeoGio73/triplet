@@ -15,7 +15,7 @@ Every third-party model, texture, sound, font or piece of code in the game is li
 
 ## Assets
 
-The ship's model and its baked lighting are the only model and image files so far, and both are original to this project.
+Every model and image file in the game is original to this project. The lettering on the signs is Inter, rendered into the images; no font file ships.
 
 | Kind | What is used | Source | License |
 | --- | --- | --- | --- |
@@ -25,6 +25,7 @@ The ship's model and its baked lighting are the only model and image files so fa
 | Worlds | Earth, the Moon, the planets, the gas giant, the asteroid and the stars | Spheres and points in `src/sky.js` | Original to this project |
 | Textures | The worlds' surfaces (`public/textures/planets/*.webp`): Earth, the Moon, the cold rocky planet, the gas giant, the icy plume moon, the asteroid | Baked for this project in Blender by `../art/blender/build_planets.py` from procedural materials | Original to this project |
 | Data | Earth's coastlines, filled into Earth's land (`../art/sources/land-50m.json`) | Natural Earth 1:50m land, via the npm package `world-atlas` 2.0.2 (Mike Bostock) | Natural Earth: public domain. The package: ISC |
-| Textures | Wall panels, deck plates, hazard stripes, signs, the clocks, the reserve gauge, the board | Drawn in code in `src/ship.js` | Original to this project |
+| Textures | Wall panels, deck plates, hazard stripes, the signs' plain stand-ins, the clocks, the reserve gauge, the board | Drawn in code in `src/ship.js` | Original to this project |
+| Textures | The signs (`public/textures/signs/*.webp`): placards with their pictograms | Rendered for this project by `tools/build-signs.mjs`; the pictograms are drawn there | Original to this project. The lettering is Inter (The Inter Project Authors, https://github.com/rsms/inter), SIL Open Font License 1.1; the subset used to render the placards is in `../art/fonts/` with its license, and is not part of the game |
 | Sounds | Ship hum, vents, footsteps, chime, switch, engine rumble, radio filter | Synthesized with the Web Audio API in `src/audio.js` and `src/voice.js` | Original to this project |
-| Fonts | The player's system fonts; none is downloaded or shipped | | Not redistributed |
+| Fonts | The interface uses the player's system fonts; none is downloaded or shipped. Inter appears only as lettering inside the sign images | | Not redistributed |

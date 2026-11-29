@@ -291,11 +291,12 @@
    "pos": [
     1.75,
     1.55,
-    -11.21
+    -11.27
    ],
    "w": 0.9,
    "h": 0.45,
-   "face": "-z"
+   "face": "-z",
+   "back": 0.07
   },
   {
    "id": "board",
@@ -306,18 +307,20 @@
    ],
    "w": 2.8,
    "h": 1.3,
-   "face": "-x"
+   "face": "-x",
+   "back": 0.07
   },
   {
    "id": "airlock",
    "pos": [
-    6.27,
+    6.43,
     1.4,
     1.65
    ],
    "w": 0.4,
    "h": 0.3,
-   "face": "-x"
+   "face": "-x",
+   "back": 0.07
   }
  ],
  "clocks": [
@@ -325,296 +328,479 @@
    "pos": [
     -1.75,
     2.1,
-    -11.21
+    -11.27
    ],
    "face": "-z",
    "w": 1.6,
-   "h": 0.625
+   "h": 0.625,
+   "back": 0.07
   },
   {
    "pos": [
-    4.49,
+    4.43,
     2.1,
     -9.5
    ],
    "face": "-x",
    "w": 1.6,
-   "h": 0.625
+   "h": 0.625,
+   "back": 0.07
   },
   {
    "pos": [
-    -3.49,
+    -3.43,
     2.2,
     3.6
    ],
    "face": "+x",
    "w": 1.6,
-   "h": 0.625
+   "h": 0.625,
+   "back": 0.07
   },
   {
    "pos": [
     5,
-    2,
-    1.01
+    1.95,
+    1.07
    ],
    "face": "+z",
    "w": 1.6,
-   "h": 0.625
+   "h": 0.625,
+   "back": 0.07
   }
  ],
  "signs": [
   {
    "text": "THROTTLE",
+   "sub": "",
+   "kind": "label",
+   "icon": "lever",
+   "code": "",
+   "module": "01",
+   "w": 0.6,
+   "h": 0.16,
    "pos": [
     0,
     0.7,
-    -13.99
+    -13.982
    ],
    "face": "+z",
-   "w": 0.6,
-   "h": 0.16
+   "back": 0.018,
+   "stem": false
   },
   {
    "text": "NAVIGATION",
+   "sub": "TRIP LEGS · ORBITS · LAGRANGE",
+   "kind": "console",
+   "icon": "compass",
+   "code": "BRG-01",
+   "module": "01",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     -2.72,
     1.72,
     -14.2
    ],
    "face": "+x",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "COMMS",
+   "sub": "MESSAGES FROM EARTH",
+   "kind": "console",
+   "icon": "antenna",
+   "code": "BRG-02",
+   "module": "01",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     2.72,
     1.72,
     -14.2
    ],
    "face": "-x",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "RESERVE GAUGE",
+   "sub": "SHIP’S RESERVE",
+   "kind": "label",
+   "icon": "gauge",
+   "code": "BRG-03",
+   "module": "01",
+   "w": 0.9,
+   "h": 0.22,
    "pos": [
     1.75,
     1.975,
-    -11.21
+    -11.27
    ],
    "face": "-z",
-   "w": 0.9,
-   "h": 0.22
+   "back": 0.07,
+   "stem": false
   },
   {
-   "text": "BRIDGE",
+   "text": "LAB",
+   "sub": "ANALYTICAL LABORATORY",
+   "kind": "door",
+   "icon": "flask",
+   "code": "",
+   "module": "02",
+   "w": 0.9,
+   "h": 0.2,
    "pos": [
-    -2.99,
-    2.45,
-    -12.2
+    0,
+    2.445,
+    -11.33
    ],
-   "face": "+x",
-   "w": 1,
-   "h": 0.26
+   "face": "-z",
+   "back": 0.13,
+   "stem": false
   },
   {
    "text": "VISIBLE SPECTROGRAPH",
+   "sub": "ATOMIC LINES",
+   "kind": "console",
+   "icon": "prism",
+   "code": "LAB-01",
+   "module": "02",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     -4.17,
     1.72,
     -9.3
    ],
    "face": "+x",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "IR SPECTROGRAPH",
+   "sub": "4000 – 600 cm⁻¹",
+   "kind": "console",
+   "icon": "irtrace",
+   "code": "LAB-02",
+   "module": "02",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     -4.17,
     1.72,
     -2.7
    ],
    "face": "+x",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "GC-MS",
+   "sub": "GAS CHROMATOGRAPH · MASS SPECTROMETER",
+   "kind": "console",
+   "icon": "peaks",
+   "code": "LAB-03",
+   "module": "02",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     -2.4,
     1.72,
     -10.67
    ],
    "face": "+z",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "NMR",
+   "sub": "¹H NUCLEAR MAGNETIC RESONANCE",
+   "kind": "console",
+   "icon": "triplet",
+   "code": "LAB-04",
+   "module": "02",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     2.4,
     1.72,
     -10.67
    ],
    "face": "+z",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "POLARIMETER",
+   "sub": "OPTICAL ROTATION",
+   "kind": "console",
+   "icon": "polar",
+   "code": "LAB-05",
+   "module": "02",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     4.17,
     1.72,
     -2.4
    ],
    "face": "-x",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "GUN CONSOLE",
+   "sub": "IMPACTOR GUN · STOP 3",
+   "kind": "console",
+   "icon": "target",
+   "code": "LAB-06",
+   "module": "02",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     -2.6,
     1.72,
     -1.33
    ],
    "face": "-z",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "BEACON CONSOLE",
+   "sub": "STROBE AND SPECTRUM · STOP 5",
+   "kind": "console",
+   "icon": "strobe",
+   "code": "LAB-07",
+   "module": "02",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     2.6,
     1.72,
     -1.33
    ],
    "face": "-z",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
    "text": "SAMPLE SHELF",
+   "sub": "RETURNED SAMPLES",
+   "kind": "label",
+   "icon": "vials",
+   "code": "LAB-09",
+   "module": "02",
+   "w": 1.1,
+   "h": 0.2,
    "pos": [
-    4.44,
+    4.43,
     2.05,
     -4.1
    ],
    "face": "-x",
-   "w": 1.1,
-   "h": 0.2
+   "back": 0.07,
+   "stem": false
   },
   {
    "text": "EVIDENCE BOARD",
+   "sub": "ONE CARD PER STOP",
+   "kind": "label",
+   "icon": "board",
+   "code": "LAB-08",
+   "module": "02",
+   "w": 1.6,
+   "h": 0.2,
    "pos": [
-    4.44,
-    2.42,
+    4.38,
+    2.425,
     -6.5
    ],
    "face": "-x",
-   "w": 1.6,
-   "h": 0.22
+   "back": 0.12,
+   "stem": false
   },
   {
-   "text": "LAB",
+   "text": "BRIDGE",
+   "sub": "FLIGHT DECK",
+   "kind": "door",
+   "icon": "helm",
+   "code": "",
+   "module": "01",
+   "w": 0.9,
+   "h": 0.2,
    "pos": [
     0,
-    2.5,
-    -10.79
+    2.445,
+    -10.67
    ],
    "face": "+z",
-   "w": 0.7,
-   "h": 0.24
-  },
-  {
-   "text": "PLUME PROBE",
-   "pos": [
-    -2,
-    1.7,
-    5.99
-   ],
-   "face": "-z",
-   "w": 1.2,
-   "h": 0.22
-  },
-  {
-   "text": "DROP PROBE",
-   "pos": [
-    0,
-    1.7,
-    5.99
-   ],
-   "face": "-z",
-   "w": 1.2,
-   "h": 0.22
-  },
-  {
-   "text": "BEACON",
-   "pos": [
-    2,
-    1.7,
-    5.99
-   ],
-   "face": "-z",
-   "w": 1.2,
-   "h": 0.22
+   "back": 0.13,
+   "stem": false
   },
   {
    "text": "PROBE BAY",
+   "sub": "LAUNCH & RECOVERY",
+   "kind": "door",
+   "icon": "probe",
+   "code": "",
+   "module": "03",
+   "w": 0.9,
+   "h": 0.2,
+   "pos": [
+    0,
+    2.445,
+    -1.33
+   ],
+   "face": "-z",
+   "back": 0.13,
+   "stem": false
+  },
+  {
+   "text": "PLUME PROBE",
+   "sub": "STOP 2 · PLUME MOON",
+   "kind": "label",
+   "icon": "plume",
+   "code": "BAY-02",
+   "module": "03",
+   "w": 1.2,
+   "h": 0.22,
+   "pos": [
+    -2,
+    2,
+    5.93
+   ],
+   "face": "-z",
+   "back": 0.07,
+   "stem": false
+  },
+  {
+   "text": "DROP PROBE",
+   "sub": "STOP 3 · DRY LAKE BED",
+   "kind": "label",
+   "icon": "drop",
+   "code": "BAY-03",
+   "module": "03",
+   "w": 1.2,
+   "h": 0.22,
+   "pos": [
+    0,
+    2,
+    5.93
+   ],
+   "face": "-z",
+   "back": 0.07,
+   "stem": false
+  },
+  {
+   "text": "BEACON",
+   "sub": "STOP 5 · DARK COMPANION",
+   "kind": "label",
+   "icon": "strobe",
+   "code": "BAY-04",
+   "module": "03",
+   "w": 1.2,
+   "h": 0.22,
+   "pos": [
+    2,
+    2,
+    5.93
+   ],
+   "face": "-z",
+   "back": 0.07,
+   "stem": false
+  },
+  {
+   "text": "PROBE BAY",
+   "sub": "RETURNED CONTAINERS",
+   "kind": "console",
+   "icon": "probe",
+   "code": "BAY-01",
+   "module": "03",
+   "w": 1.1,
+   "h": 0.24,
    "pos": [
     -2.97,
     1.72,
     1.6
    ],
    "face": "+x",
-   "w": 1.1,
-   "h": 0.24
+   "back": 0.03,
+   "stem": true
   },
   {
-   "text": "PROBE BAY",
+   "text": "LAB",
+   "sub": "ANALYTICAL LABORATORY",
+   "kind": "door",
+   "icon": "flask",
+   "code": "",
+   "module": "02",
+   "w": 0.9,
+   "h": 0.2,
    "pos": [
     0,
-    2.6,
-    -0.79
+    2.445,
+    -0.67
    ],
    "face": "+z",
-   "w": 1.2,
-   "h": 0.26
+   "back": 0.13,
+   "stem": false
   },
   {
-   "text": "OUTER HATCH",
+   "text": "AIRLOCK",
+   "sub": "EVA ACCESS",
+   "kind": "door",
+   "icon": "hatch",
+   "code": "",
+   "module": "04",
+   "w": 0.9,
+   "h": 0.2,
    "pos": [
-    6.27,
-    2.36,
+    3.17,
+    2.445,
     3
    ],
    "face": "-x",
-   "w": 1.2,
-   "h": 0.22
+   "back": 0.13,
+   "stem": false
+  },
+  {
+   "text": "OUTER HATCH",
+   "sub": "VACUUM BEYOND",
+   "kind": "hazard",
+   "icon": "hazard",
+   "code": "OPEN ONLY FROM THE AIRLOCK CONTROL",
+   "module": "04",
+   "w": 0.75,
+   "h": 0.42,
+   "pos": [
+    6.43,
+    1.55,
+    4.47
+   ],
+   "face": "-x",
+   "back": 0.07,
+   "stem": false
   },
   {
    "text": "AIRLOCK CONTROL",
+   "sub": "",
+   "kind": "label",
+   "icon": "keypad",
+   "code": "",
+   "module": "04",
+   "w": 0.7,
+   "h": 0.16,
    "pos": [
-    6.27,
+    6.43,
     1.75,
     1.65
    ],
    "face": "-x",
-   "w": 0.8,
-   "h": 0.16
-  },
-  {
-   "text": "AIRLOCK",
-   "pos": [
-    3.71,
-    2.3,
-    3
-   ],
-   "face": "+x",
-   "w": 0.9,
-   "h": 0.24
+   "back": 0.07,
+   "stem": false
   }
  ],
  "lights": [
@@ -1038,7 +1224,7 @@
    "pos": [
     1.75,
     1.55,
-    -11.21
+    -11.27
    ],
    "normal": [
     0,
@@ -1214,7 +1400,7 @@
    "id": "airlock",
    "kind": "wall",
    "pos": [
-    6.27,
+    6.43,
     1.4,
     1.65
    ],

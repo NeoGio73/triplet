@@ -19,6 +19,7 @@ pictures: they show the look, and nothing from them may go into the game.
 | `blender/export.py` | Bakes and exports the (dressed) ship into `game/public/models/` |
 | `blender/build_planets.py` | Bakes the worlds seen through the windows (Earth, the Moon, the rocky planet, the gas giant, the icy moon, the asteroid) into `game/public/textures/planets/` |
 | `sources/` | Earth's coastlines (Natural Earth, public domain), with their source |
+| `fonts/` | The Inter subset the sign placards are lettered in (SIL Open Font License, in `fonts/OFL.txt`). Used by `game/tools/build-signs.mjs` only; it never ships with the game |
 | `ship_base.blend` | What `build_ship.py` makes. Not in git (`*.blend` is ignored): rebuild it with the script, or ask Claude for a copy |
 
 Both scripts are written for **Blender 5.2 LTS** and are tested with it (the `bpy` 5.2.0 module).
@@ -75,6 +76,24 @@ room):
    export only
 4. one `ship.glb`, y up. Plain materials (constant colours, image textures) go in as they are; glowing materials keep
    their glow. Lights, cameras and `GAME_MARKERS` stay out: the game lights the ship itself
+
+## The signs, clocks and gauges
+
+The game draws its signs, clocks, the reserve gauge and the airlock control itself, 7 cm in front of the wall, clear of the
+rack panels and posts (the door plates stand 13 cm out, level with the door frames). `build_ship.py` mounts each one: a
+dark plate behind every sign, on a recessed block back to the wall or, over a console, on a post; a dark bezel round
+each clock, the gauge and the airlock control. Where two rooms meet, the game's walls are WALL_T (0.2 m) thick on each
+side, so the script puts the face of a shared wall 0.2 m in from the room's edge, where the game hangs things on it.
+
+The placards themselves are pictures, rendered by `game/tools/build-signs.mjs` from what `game/src/ship.js` says on each
+sign (its words, kind, pictogram, module and size), lettered in Inter from `fonts/`:
+
+```bash
+cd game && node tools/dump-layout.mjs && node tools/build-signs.mjs --sheet /tmp/signs.png
+```
+
+Dressing: keep the plates, blocks and bezels, or replace them with something that fills the same place; nothing may sit
+in front of a `SIGN_` or `CLOCK_` marker.
 
 ## The worlds through the windows
 

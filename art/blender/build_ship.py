@@ -12,7 +12,8 @@ output itself: run the script again whenever the game's layout changes, then bri
 What it makes (the naming contract with game/src/art.js; art/README.md has the whole list):
 
   collection SHIP            the art the game loads; one object per room, <room>_static, every piece of that room
-                             merged, one material slot per surface
+                             merged, one material slot per surface: walls, floor, ceiling, doors, windows, consoles,
+                             furniture, and the plates and bezels the game's signs, clocks and gauges are mounted on
   collection GAME_MARKERS    wireframe stand-ins for what the game draws itself (screens, clocks, signs, the board,
                              the evidence cards, the lever, the reticle, spawn points). Never exported: they show where
                              your dressing must leave room. Keep them visible while you work.
@@ -177,9 +178,9 @@ class Builder:
 
 class Wall:
 
-	def __init__( self, room, side ):
+	def __init__( self, room, side, off = 0.0 ):
 
-		self.room, self.side = room, side
+		self.room, self.side, self.off = room, side, off   # off: how far in from the room's edge the wall's face is
 		r = room
 		self.yN, self.yS = - r[ 'zN' ], - r[ 'zS' ]
 		if side in ( 'n', 's' ): self.u0, self.u1 = r[ 'x0' ], r[ 'x1' ]
@@ -193,6 +194,7 @@ class Wall:
 	def P( self, u, v, d ):
 		"""Wall coordinates to a Blender point. u is the game coordinate along the wall (x for n/s walls, z for e/w)."""
 		r = self.room
+		d += self.off
 		if self.side == 'n': return Vector( ( u, self.yN - d, v ) )
 		if self.side == 's': return Vector( ( u, self.yS + d, v ) )
 		if self.side == 'w': return Vector( ( r[ 'x0' ] + d, - u, v ) )
@@ -334,10 +336,11 @@ def door_frame( B, wall, o ):
 	"""A hatch-style doorway: a thick white frame with cut corners, bronze brackets and a dark reveal."""
 	u0, u1, top = o[ 'at' ] - o[ 'w' ] / 2, o[ 'at' ] + o[ 'w' ] / 2, o[ 'y1' ]
 	t, depth = 0.14, 0.12
-	# reveal through the wall's thickness
-	wall.box( B, u0 - 0.01, u0, 0, top, - 0.22, 0.0, 'frame_alu' )
-	wall.box( B, u1, u1 + 0.01, 0, top, - 0.22, 0.0, 'frame_alu' )
-	wall.box( B, u0, u1, top, top + 0.01, - 0.22, 0.0, 'frame_alu' )
+	# reveal through the wall's thickness (on a wall shared with the next room, to the middle: that room does the rest)
+	rd = - ( wall.off or 0.22 )
+	wall.box( B, u0 - 0.01, u0, 0, top, rd, 0.0, 'frame_alu' )
+	wall.box( B, u1, u1 + 0.01, 0, top, rd, 0.0, 'frame_alu' )
+	wall.box( B, u0, u1, top, top + 0.01, rd, 0.0, 'frame_alu' )
 	# the frame
 	wall.box( B, u0 - t, u0, 0, top + t, 0, depth, 'white_panel', 0.012 )
 	wall.box( B, u1, u1 + t, 0, top + t, 0, depth, 'white_panel', 0.012 )
@@ -354,7 +357,7 @@ def door_frame( B, wall, o ):
 	# a hazard edge on the threshold
 	for i in range( int( ( u1 - u0 ) / 0.1 ) ):
 		uu = u0 + i * 0.1
-		wall.box( B, uu, uu + 0.1, 0.0, 0.008, - 0.2, 0.0, 'hazard_yellow' if i % 2 == 0 else 'hazard_black' )
+		wall.box( B, uu, uu + 0.1, 0.0, 0.008, rd, 0.0, 'hazard_yellow' if i % 2 == 0 else 'hazard_black' )
 	# the panel over the door, up to the chamfer
 	ht = wall.h - CHAMFER
 	if ht - ( top + t ) > 0.05:
@@ -397,7 +400,8 @@ def window_frame( B, wall, o, r ):
 		wall.box( B, u0 - t, u1 + t, y1 + t + 0.02, ht - 0.02, 0, 0.03, 'white_panel', 0.008 )
 
 
-def floor_and_ceiling( B, room, lights, r ):
+def floor_and_ceiling( B, room, lights, r, off ):
+	"""off: how far in each wall's face is ('n', 's', 'e', 'w'), for the ceiling's bays and the corner columns."""
 
 	x0, x1, yS, yN, h = room[ 'x0' ], room[ 'x1' ], - room[ 'zS' ], - room[ 'zN' ], room[ 'h' ]
 	# floor: a dark base and beveled plates with seams
@@ -414,7 +418,7 @@ def floor_and_ceiling( B, room, lights, r ):
 			if r() < 0.25: B.box( ( a + 0.1, d - 0.16, 0.0 ), ( a + 0.22, d - 0.12, 0.002 ), 'blue_rail' )
 	# ceiling: a backing, ribs across the room, panels, and the light panels where the game's lights are
 	B.box( ( x0, yS, h ), ( x1, yN, h + 0.03 ), 'seam' )
-	ix0, ix1, iy0, iy1 = x0 + CHAMFER, x1 - CHAMFER, yS + CHAMFER, yN - CHAMFER
+	ix0, ix1, iy0, iy1 = x0 + off[ 'w' ] + CHAMFER, x1 - off[ 'e' ] - CHAMFER, yS + off[ 's' ] + CHAMFER, yN - off[ 'n' ] - CHAMFER
 	long_y = ( iy1 - iy0 ) >= ( ix1 - ix0 )
 	n = max( 1, round( ( ( iy1 - iy0 ) if long_y else ( ix1 - ix0 ) ) / 1.4 ) )
 	for i in range( n + 1 ):
@@ -448,7 +452,8 @@ def floor_and_ceiling( B, room, lights, r ):
 		B.box( ( cx - w / 2 - 0.05, cy - d / 2 - 0.05, h - 0.075 ), ( cx + w / 2 + 0.05, cy + d / 2 + 0.05, h - 0.04 ), 'frame_alu', 0.006 )
 		B.box( ( cx - w / 2, cy - d / 2, h - 0.085 ), ( cx + w / 2, cy + d / 2, h - 0.07 ), 'light_panel' )
 	# corner columns
-	for ( cx, cy, sx_, sy_ ) in ( ( x0, yS, 1, 1 ), ( x1, yS, - 1, 1 ), ( x0, yN, 1, - 1 ), ( x1, yN, - 1, - 1 ) ):
+	cx0, cx1, cyS, cyN = x0 + off[ 'w' ], x1 - off[ 'e' ], yS + off[ 's' ], yN - off[ 'n' ]
+	for ( cx, cy, sx_, sy_ ) in ( ( cx0, cyS, 1, 1 ), ( cx1, cyS, - 1, 1 ), ( cx0, cyN, 1, - 1 ), ( cx1, cyN, - 1, - 1 ) ):
 		B.box( ( cx, cy, 0 ), ( cx + sx_ * 0.2, cy + sy_ * 0.2, h ), 'white_panel', 0.015 )
 
 
@@ -615,6 +620,75 @@ def props( B_of, layout ):
 	B.box( G( x0 - 0.08, cy - 0.5, cz - 0.03 ), G( x0 - 0.02, cy + 0.0, cz + 0.03 ), 'bronze', 0.008 )
 
 
+# ---------------------------------------------------------------- shared walls
+
+WALL_T = 0.2   # the game's wall thickness (src/ship.js)
+
+
+def wall_offsets( layout ):
+	"""Where two rooms meet, the game builds each room's wall outward from its edge, so from inside a room the wall it
+	shares with the next one has its face WALL_T in from the edge: the art puts that wall's face there too, so what
+	hangs on it (clocks, the gauge, the door plates) sits on it, as in the game."""
+	R = layout[ 'rooms' ]
+	over = lambda a0, a1, b0, b1: a0 < b1 - 1e-6 and a1 > b0 + 1e-6
+	out = {}
+	for a in R:
+		o = {}
+		for side in 'nsew':
+			o[ side ] = 0.0
+			for b in R:
+				if b is a: continue
+				if ( side == 'n' and abs( b[ 'zS' ] - a[ 'zN' ] ) < 1e-6 and over( a[ 'x0' ], a[ 'x1' ], b[ 'x0' ], b[ 'x1' ] ) or
+				     side == 's' and abs( b[ 'zN' ] - a[ 'zS' ] ) < 1e-6 and over( a[ 'x0' ], a[ 'x1' ], b[ 'x0' ], b[ 'x1' ] ) or
+				     side == 'w' and abs( b[ 'x1' ] - a[ 'x0' ] ) < 1e-6 and over( a[ 'zN' ], a[ 'zS' ], b[ 'zN' ], b[ 'zS' ] ) or
+				     side == 'e' and abs( b[ 'x0' ] - a[ 'x1' ] ) < 1e-6 and over( a[ 'zN' ], a[ 'zS' ], b[ 'zN' ], b[ 'zS' ] ) ):
+					o[ side ] = WALL_T
+		out[ a[ 'name' ] ] = o
+	return out
+
+
+# ---------------------------------------------------------------- what the game's signs, clocks and gauges are mounted on
+
+NORMALS = { '+z': Vector( ( 0, 0, 1 ) ), '-z': Vector( ( 0, 0, - 1 ) ), '+x': Vector( ( 1, 0, 0 ) ), '-x': Vector( ( - 1, 0, 0 ) ) }
+
+
+def room_at( layout, p, m = 0.35 ):
+	return next( r[ 'name' ] for r in layout[ 'rooms' ] if r[ 'x0' ] - m <= p[ 0 ] <= r[ 'x1' ] + m and r[ 'zN' ] - m <= p[ 2 ] <= r[ 'zS' ] + m )
+
+
+def facing_box( B, centre, face, w, h, d0, d1, mat, bevel = 0.0, dy = 0.0 ):
+	"""A box on a plane the game draws (centre and face as in layout.json): w across, h up, from d0 to d1 along the
+	plane's normal (negative: behind it), its middle dy above the plane's centre."""
+	n = NORMALS[ face ]
+	a = Vector( ( - n.z, 0, n.x ) )   # across the plane
+	c = Vector( centre ) + Vector( ( 0, dy, 0 ) )
+	ring = lambda d: [ c + n * d + a * sx * w / 2 + Vector( ( 0, sy * h / 2, 0 ) ) for ( sx, sy ) in ( ( - 1, - 1 ), ( 1, - 1 ), ( 1, 1 ), ( - 1, 1 ) ) ]
+	pts = ring( d0 ) + ring( d1 )
+	return B.box_pts( [ G( p.x, p.y, p.z ) for p in pts ], mat, bevel )
+
+
+def mounts( B_of, layout ):
+	"""A plate behind every sign (the game draws the placard on its front), standing off the wall on a recessed block, or
+	on a post over a console; a bezel round each clock, the reserve gauge and the airlock control."""
+	PLATE = 0.014
+	for s in layout[ 'signs' ]:
+		B = B_of( room_at( layout, s[ 'pos' ] ) )
+		w, h, back = s[ 'w' ], s[ 'h' ], s[ 'back' ]
+		depth = min( PLATE, back - 0.002 )
+		facing_box( B, s[ 'pos' ], s[ 'face' ], w, h, - 0.002 - depth, - 0.002, 'dark_frame', 0.003 )
+		if s.get( 'stem' ):
+			# a post down into the console's screen housing
+			facing_box( B, s[ 'pos' ], s[ 'face' ], 0.05, 0.26, - 0.002 - depth - 0.02, - 0.002 - depth, 'frame_alu', 0.004, dy = - h / 2 - 0.08 )
+		elif back - depth > 0.006:
+			# a block, set in from the plate's edges, from the wall to the plate
+			facing_box( B, s[ 'pos' ], s[ 'face' ], max( 0.05, w - 0.07 ), max( 0.04, h - 0.06 ), - back - 0.01, - 0.002 - depth, 'frame_alu', 0.004 )
+	bezels = [ ( c[ 'pos' ], c[ 'face' ], c[ 'w' ], c[ 'h' ], c[ 'back' ] ) for c in layout[ 'clocks' ] ]
+	bezels += [ ( t[ 'pos' ], t[ 'face' ], t[ 'w' ], t[ 'h' ], t[ 'back' ] ) for t in layout[ 'wallThings' ] if t[ 'id' ] != 'board' ]   # the board has its frame
+	for ( pos, face, w, h, back ) in bezels:
+		B = B_of( room_at( layout, pos ) )
+		facing_box( B, pos, face, w + 0.05, h + 0.05, - back - 0.01, - 0.003, 'dark_frame', 0.008 )
+
+
 # ---------------------------------------------------------------- markers for what the game draws itself
 
 def markers( col, layout ):
@@ -662,13 +736,14 @@ def build():
 		if name not in builders: builders[ name ] = Builder( f'{ name }_static' )
 		return builders[ name ]
 
+	off = wall_offsets( layout )
 	for room in layout[ 'rooms' ]:
 		B = B_of( room[ 'name' ] )
 		r = rand( sum( ord( ch ) for ch in room[ 'name' ] ) * 97 )
 		lights = [ L for L in layout[ 'lights' ] if room[ 'x0' ] <= L[ 'x' ] <= room[ 'x1' ] and room[ 'zN' ] <= L[ 'z' ] <= room[ 'zS' ] ]
-		floor_and_ceiling( B, room, lights, r )
+		floor_and_ceiling( B, room, lights, r, off[ room[ 'name' ] ] )
 		for side in ( 'n', 's', 'e', 'w' ):
-			wall = Wall( room, side )
+			wall = Wall( room, side, off[ room[ 'name' ] ][ side ] )
 			wall.keepout = keepouts( room, side, layout )
 			wall_structure( B, wall, [ o for o in room[ 'openings' ] if o[ 'side' ] == side ], r )
 
@@ -678,6 +753,7 @@ def build():
 		room = next( rr for rr in layout[ 'rooms' ] if rr[ 'x0' ] <= x <= rr[ 'x1' ] and rr[ 'zN' ] <= z <= rr[ 'zS' ] )
 		console( B_of( room[ 'name' ] ), t )
 	props( B_of, layout )
+	mounts( B_of, layout )
 
 	for B in builders.values(): B.finish( ship, mats )
 	markers( mk, layout )
