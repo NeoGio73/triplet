@@ -1,6 +1,6 @@
 # Triplet: the game
 
-Build steps 1 to 8 of `HANDOFF.md` section 14, and most of step 9: the Blender ship with its signs, the worlds through the windows, and the recorded radio lines. Also in: the asteroid for the walk at Stop 4 and the props (the containers, the twin vial, the scoop), each filling the shelf after its stop. Still to come in step 9: the author's dressing of the ship with CC0 assets (`../art/README.md`).
+Build steps 1 to 8 of `HANDOFF.md` section 14, and most of step 9: the Blender ship with its signs, the worlds through the windows, and the recorded radio lines. Also in: the asteroid for the walk at Stop 4 and the props (the containers, the twin vial, the scoop), each filling the shelf after its stop. The ship is dressed with CC0 models from BlenderKit and an EVA helmet modelled here (`../art/blender/dress_ship.py`, credited in `CREDITS.md`).
 
 - **Step 1:** the shell from Daughter boots with the quality tiers, a graybox ship, the two clocks from Miller's Planet Lab, and saving at the start of every stop. There is no controller code.
 - **Step 2:** the seed function, which gives each student their own numbers from the name typed on the title screen, the reserve, the mission log and the evidence board.

@@ -15,12 +15,25 @@ Every third-party model, texture, sound, font or piece of code in the game is li
 
 ## Assets
 
-Every model and image file in the game is original to this project. The lettering on the signs is Inter, rendered into the images; no font file ships. The radio voices are AI speech made with Fish Audio, credited below.
+Every model and image file in the game is original to this project, except the CC0 models the ship is dressed with, each credited below. The lettering on the signs is Inter, rendered into the images; no font file ships. The radio voices are AI speech made with Fish Audio, credited below.
 
 | Kind | What is used | Source | License |
 | --- | --- | --- | --- |
 | Models | The ship's rooms, consoles, bench, shelf, board, probe bays and hatch | Built from three.js boxes and planes in `src/ship.js` | Original to this project |
 | Models | The styled ship (`public/models/ship.glb`): rack-panel walls, handrails, floors, ceilings, window and door frames, consoles, bench, shelf, board frame, probe cradles and probes, the outer hatch | Built for this project in Blender by `../art/blender/build_ship.py` from the game's own layout | Original to this project |
+| Models | Fire extinguishers by the doors of the bridge, the lab and the airlock: "Fire Extinguisher" by PBRPX (https://www.blenderkit.com/asset-gallery-detail/6eb485d0-3c33-4e56-bf06-ba971d520ff7/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | On the bridge's window ledge: "Binoculars" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/828d5add-97b0-4d72-8709-ca16ad09319b/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | On the bridge's window ledge: "Plastic Thermos" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/870e8c45-f92b-49ed-b6d0-7d877216467d/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | On the lab bench: "Industrial Microscope" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/e5936fd1-ec42-4c97-aaeb-12315735a81a/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | Glassware along the lab bench's far edge: "Chemistry Set" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/e85bc991-f034-45c6-8b0b-8ed9d8757a16/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | On the lab bench: "Clipboard" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/adfde9de-109d-4653-9748-de0381e169a3/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | On the lab's observation window sill: "Potted Plant 04" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/e9216e20-8531-4d9b-a933-a2322b2d4561/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | Storage tubs in the probe bay: "Plastic Container" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/9ed32e3c-dddc-4426-a92c-b74d6b0ff781/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | Toolboxes on the probe bay's tubs: "Metal Toolbox" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/b3e011a5-b5b1-4efd-9dab-4f3a4b6a4569/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | On a probe bay tub: "Drill 01" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/8a5008dd-538f-44ad-8dda-a9b9ba4e3dbf/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | First-aid box on the airlock wall: "Medical Box" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/27ae2d32-4f3c-42cd-a8a8-0c5f0c42a14a/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | On the airlock floor: "Portable Searchlight" by Poly Haven (https://www.blenderkit.com/asset-gallery-detail/219cacd5-120d-4268-86ce-4cf0cb192f50/), reduced and with smaller textures by `../art/blender/dress_ship.py` | BlenderKit | CC0 |
+| Models | The EVA helmet on the airlock shelf | Modelled for this project by `../art/blender/dress_ship.py` | Original to this project |
 | Models | The asteroid for the walk at Stop 4 (`public/models/asteroid.glb`): the regolith ground, boulders and pebbles, the ship seen overhead and the tether's anchor | Built for this project in Blender by `../art/blender/build_asteroid.py` from the game's own ground | Original to this project |
 | Models | The props (`public/models/props.glb`): the collector cartridge, the powder cup, the grain canister, the tube rack, the twin vial, the scoop and the carrier tray | Built for this project in Blender by `../art/blender/build_props.py` | Original to this project |
 | Textures | The asteroid's regolith, colour and normal (packed into `public/models/asteroid.glb`) | Baked for this project in Blender from a procedural material | Original to this project |
