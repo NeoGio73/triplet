@@ -10,7 +10,7 @@
     "bridge_thermos_1_plastic_thermos",
     "bridge_extinguisher_1_Fire Extinguisher"
    ],
-   "faces": 12971
+   "faces": 12935
   },
   "lab": {
    "objects": [
@@ -69,9 +69,11 @@
     "lab_microscope_1_industrial_microscope_cable",
     "lab_clipboard_1_clipboard",
     "lab_plant_1_potted_plant_04",
-    "lab_extinguisher_2_Fire Extinguisher"
+    "lab_extinguisher_2_Fire Extinguisher",
+    "lab_cargo_bags_w",
+    "lab_cargo_bags_e"
    ],
-   "faces": 26908
+   "faces": 27484
   },
   "bay": {
    "objects": [
@@ -111,7 +113,7 @@
   }
  },
  "warnings": [],
- "glb_bytes": 9765604,
- "ao_bytes": 1095424,
- "seconds": 282.3
+ "glb_bytes": 9844220,
+ "ao_bytes": 1095526,
+ "seconds": 274.3
 }

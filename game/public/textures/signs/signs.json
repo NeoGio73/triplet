@@ -2,6 +2,7 @@
  "{\"text\":\"THROTTLE\",\"sub\":\"\",\"kind\":\"label\",\"icon\":\"lever\",\"code\":\"\",\"module\":\"01\",\"w\":0.6,\"h\":0.16}": "label-throttle-0.6x0.16.webp",
  "{\"text\":\"NAVIGATION\",\"sub\":\"TRIP LEGS · ORBITS · LAGRANGE\",\"kind\":\"console\",\"icon\":\"compass\",\"code\":\"BRG-01\",\"module\":\"01\",\"w\":1.1,\"h\":0.24}": "console-navigation-1.1x0.24.webp",
  "{\"text\":\"COMMS\",\"sub\":\"MESSAGES FROM EARTH\",\"kind\":\"console\",\"icon\":\"antenna\",\"code\":\"BRG-02\",\"module\":\"01\",\"w\":1.1,\"h\":0.24}": "console-comms-1.1x0.24.webp",
+ "{\"text\":\"TRIPLET\",\"sub\":\"A THREE-BODY SOLUTION\",\"kind\":\"patch\",\"icon\":\"\",\"code\":\"CHM 2211\",\"module\":\"\",\"w\":0.56,\"h\":0.56}": "patch-triplet-0.56x0.56.webp",
  "{\"text\":\"RESERVE GAUGE\",\"sub\":\"SHIP’S RESERVE\",\"kind\":\"label\",\"icon\":\"gauge\",\"code\":\"BRG-03\",\"module\":\"01\",\"w\":0.9,\"h\":0.22}": "label-reserve-gauge-0.9x0.22.webp",
  "{\"text\":\"LAB\",\"sub\":\"ANALYTICAL LABORATORY\",\"kind\":\"door\",\"icon\":\"flask\",\"code\":\"\",\"module\":\"02\",\"w\":0.9,\"h\":0.2}": "door-lab-0.9x0.2.webp",
  "{\"text\":\"VISIBLE SPECTROGRAPH\",\"sub\":\"ATOMIC LINES\",\"kind\":\"console\",\"icon\":\"prism\",\"code\":\"LAB-01\",\"module\":\"02\",\"w\":1.1,\"h\":0.24}": "console-visible-spectrograph-1.1x0.24.webp",
@@ -15,11 +16,17 @@
  "{\"text\":\"EVIDENCE BOARD\",\"sub\":\"ONE CARD PER STOP\",\"kind\":\"label\",\"icon\":\"board\",\"code\":\"LAB-08\",\"module\":\"02\",\"w\":1.6,\"h\":0.2}": "label-evidence-board-1.6x0.2.webp",
  "{\"text\":\"BRIDGE\",\"sub\":\"FLIGHT DECK\",\"kind\":\"door\",\"icon\":\"helm\",\"code\":\"\",\"module\":\"01\",\"w\":0.9,\"h\":0.2}": "door-bridge-0.9x0.2.webp",
  "{\"text\":\"PROBE BAY\",\"sub\":\"LAUNCH & RECOVERY\",\"kind\":\"door\",\"icon\":\"probe\",\"code\":\"\",\"module\":\"03\",\"w\":0.9,\"h\":0.2}": "door-probe-bay-0.9x0.2.webp",
+ "{\"text\":\"BRIDGE\",\"sub\":\"\",\"kind\":\"floor\",\"icon\":\"arrow\",\"code\":\"\",\"module\":\"01\",\"w\":1.3,\"h\":0.46}": "floor-bridge-1.3x0.46.webp",
+ "{\"text\":\"PROBE BAY\",\"sub\":\"\",\"kind\":\"floor\",\"icon\":\"arrow\",\"code\":\"\",\"module\":\"03\",\"w\":1.3,\"h\":0.46}": "floor-probe-bay-1.3x0.46.webp",
  "{\"text\":\"PLUME PROBE\",\"sub\":\"STOP 2 · PLUME MOON\",\"kind\":\"label\",\"icon\":\"plume\",\"code\":\"BAY-02\",\"module\":\"03\",\"w\":1.2,\"h\":0.22}": "label-plume-probe-1.2x0.22.webp",
  "{\"text\":\"DROP PROBE\",\"sub\":\"STOP 3 · DRY LAKE BED\",\"kind\":\"label\",\"icon\":\"drop\",\"code\":\"BAY-03\",\"module\":\"03\",\"w\":1.2,\"h\":0.22}": "label-drop-probe-1.2x0.22.webp",
  "{\"text\":\"BEACON\",\"sub\":\"STOP 5 · DARK COMPANION\",\"kind\":\"label\",\"icon\":\"strobe\",\"code\":\"BAY-04\",\"module\":\"03\",\"w\":1.2,\"h\":0.22}": "label-beacon-1.2x0.22.webp",
  "{\"text\":\"PROBE BAY\",\"sub\":\"RETURNED CONTAINERS\",\"kind\":\"console\",\"icon\":\"probe\",\"code\":\"BAY-01\",\"module\":\"03\",\"w\":1.1,\"h\":0.24}": "console-probe-bay-1.1x0.24.webp",
  "{\"text\":\"AIRLOCK\",\"sub\":\"EVA ACCESS\",\"kind\":\"door\",\"icon\":\"hatch\",\"code\":\"\",\"module\":\"04\",\"w\":0.9,\"h\":0.2}": "door-airlock-0.9x0.2.webp",
+ "{\"text\":\"LAB\",\"sub\":\"\",\"kind\":\"floor\",\"icon\":\"arrow\",\"code\":\"\",\"module\":\"02\",\"w\":1.3,\"h\":0.46}": "floor-lab-1.3x0.46.webp",
+ "{\"text\":\"AIRLOCK\",\"sub\":\"\",\"kind\":\"floor\",\"icon\":\"arrow\",\"code\":\"\",\"module\":\"04\",\"w\":1.3,\"h\":0.46}": "floor-airlock-1.3x0.46.webp",
+ "{\"text\":\"PROBE RETURN\",\"sub\":\"KEEP CLEAR\",\"kind\":\"floor\",\"icon\":\"\",\"code\":\"\",\"module\":\"03\",\"w\":1,\"h\":0.22}": "floor-probe-return-1x0.22.webp",
  "{\"text\":\"OUTER HATCH\",\"sub\":\"VACUUM BEYOND\",\"kind\":\"hazard\",\"icon\":\"hazard\",\"code\":\"OPEN ONLY FROM THE AIRLOCK CONTROL\",\"module\":\"04\",\"w\":0.75,\"h\":0.42}": "hazard-outer-hatch-0.75x0.42.webp",
- "{\"text\":\"AIRLOCK CONTROL\",\"sub\":\"\",\"kind\":\"label\",\"icon\":\"keypad\",\"code\":\"\",\"module\":\"04\",\"w\":0.7,\"h\":0.16}": "label-airlock-control-0.7x0.16.webp"
+ "{\"text\":\"AIRLOCK CONTROL\",\"sub\":\"\",\"kind\":\"label\",\"icon\":\"keypad\",\"code\":\"\",\"module\":\"04\",\"w\":0.7,\"h\":0.16}": "label-airlock-control-0.7x0.16.webp",
+ "{\"text\":\"KEEP CLEAR\",\"sub\":\"OUTER HATCH\",\"kind\":\"floor\",\"icon\":\"hazard\",\"code\":\"\",\"module\":\"04\",\"w\":1.7,\"h\":0.9}": "floor-keep-clear-1.7x0.9.webp"
 }

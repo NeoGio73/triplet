@@ -5,13 +5,14 @@
 
 It builds the base ship (build_ship.py) and adds the things a working ship has lying about: glassware and a
 microscope on the lab bench, a plant on the observation window's sill, binoculars and a vacuum flask on the bridge's
-window ledge, fire extinguishers by the doors, storage tubs and tools in the probe bay's corners, and a first-aid box,
-a searchlight and an EVA helmet in the airlock. Every asset is CC0 (checked against BlenderKit as it is fetched,
-art/blender/blenderkit.py) and credited in game/CREDITS.md; the helmet is modelled here.
+window ledge, fire extinguishers by the doors, storage tubs and tools in the probe bay's corners, and a first-aid box
+and a searchlight in the airlock. Every one of those is CC0 (checked against BlenderKit as it is fetched,
+art/blender/blenderkit.py) and credited in game/CREDITS.md. Modelled here: an EVA helmet on a shelf in the airlock,
+and ISS-style cargo bags stacked in the lab's two north corners.
 
 Each piece is reduced to a few thousand triangles and its textures to 512 or 1024 px, named for its room (lab_...)
 so the export bakes it with that room, and kept clear of the game's markers and of where the student walks. The tubs
-in the probe bay get BLOCK_ boxes, so the student walks round them.
+and the cargo bags get BLOCK_ boxes, so the student walks round them.
 
 To change the dressing, edit PLACE below (game coordinates: metres, y up, the bow along -z) and run it again; or open
 the saved file in Blender, move things by hand, and export that.
@@ -182,6 +183,23 @@ def eva_helmet( ship, mats ):
 	B.finish( ship, mats )
 
 
+def cargo_bag( B, x, y, z, w, d, h, yaw ):
+	"""A cargo transfer bag, as the ISS's: a soft off-white box with rounded edges, dark straps round it, a label pocket
+	and a handle on top. (x, y, z) is the middle of its base, in the game's frame; w across, d deep, h tall."""
+	R = Matrix.Rotation( math.radians( yaw ), 3, 'Z' )
+	c = G( x, y, z )
+	def box( cx, cy, cz, sx, sy, sz, mat, bevel = 0.0 ):
+		pts = [ c + R @ Vector( ( cx + a * sx / 2, cy + b * sy / 2, cz + e * sz / 2 ) ) for e in ( - 1, 1 ) for b in ( - 1, 1 ) for a in ( - 1, 1 ) ]
+		order = [ 0, 1, 3, 2, 4, 5, 7, 6 ]
+		return B.box_pts( [ pts[ i ] for i in order ], mat, bevel )
+	box( 0, 0, h / 2, w, d, h, 'white_soft', 0.035 )
+	for k in ( - 1, 1 ):
+		box( k * w * 0.27, 0, h / 2, 0.045, d + 0.012, h + 0.012, 'seam' )          # straps over the top and down the sides
+	box( 0, - d / 2 - 0.004, h * 0.55, w * 0.34, 0.01, h * 0.34, 'white_panel', 0.004 )   # the label pocket
+	box( w * 0.06, - d / 2 - 0.009, h * 0.6, w * 0.16, 0.004, h * 0.08, 'blue_rail' )
+	box( 0, 0, h + 0.012, w * 0.3, 0.035, 0.022, 'seam', 0.006 )                   # the handle
+
+
 def dress():
 
 	layout = build_ship.build()
@@ -197,6 +215,17 @@ def dress():
 		count[ key ] = count.get( key, 0 ) + 1
 		place( roots[ key ], key, room, pos, face, turn, extra, count[ key ], ship )
 	eva_helmet( ship, mats )
+	# cargo bags stacked in the lab's two north corners, beside the GC-MS and the NMR, walked round
+	for name, x in ( ( 'lab_cargo_bags_w', - 3.98 ), ( 'lab_cargo_bags_e', 3.98 ) ):
+		B = build_ship.Builder( name )
+		cargo_bag( B, x, 0.0, - 10.33, 0.52, 0.42, 0.3, 4 )
+		cargo_bag( B, x + 0.03, 0.3, - 10.35, 0.44, 0.38, 0.24, - 9 if x < 0 else 11 )
+		cargo_bag( B, x - 0.02, 0.54, - 10.34, 0.36, 0.32, 0.2, 6 )
+		B.finish( ship, mats )
+		me = bpy.data.meshes.new( f'BLOCK_{ name }' )
+		bm = bmesh.new(); bmesh.ops.create_cube( bm, size = 1.0 ); bm.to_mesh( me ); bm.free()
+		b = bpy.data.objects.new( me.name, me ); ship.objects.link( b )
+		b.location = G( x, 0.4, - 10.33 ); b.scale = ( 0.6, 0.5, 0.8 ); b.display_type = 'WIRE'; b.hide_render = True
 	# the templates are not needed in the file
 	for o in list( stash.all_objects ): bpy.data.objects.remove( o )
 	bpy.data.collections.remove( stash )

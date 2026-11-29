@@ -196,10 +196,14 @@ The signs are placards rendered ahead of time by `tools/build-signs.mjs` (Inter 
 01 bridge blue, 02 lab teal, 03 probe bay amber, 04 airlock red) into `public/textures/signs/`, so they look the same on
 every device and no font ships. `src/ship.js` records what each sign says (`sign()` and `door()`, with the `MODULE` and
 `PLACARD` tables) and swaps the image in when it loads; a plain canvas stands in until then, or if an image is missing.
-Over each doorway a module plate names where the door leads. After changing a sign:
+Over each doorway a module plate names where the door leads, and arrows painted on the floor point the same way; a
+hazard frame is painted in front of the outer hatch, and the crew's mission patch hangs on the bridge (both rendered
+the same way, with transparent backgrounds). After changing a sign:
 `node tools/dump-layout.mjs && node tools/build-signs.mjs`.
 
-After the ship, two more models load in the background (`src/art.js`): the asteroid for the walk at Stop 4
+The title screen's Start button waits for the ship's model as well as the graphics check, and shows how much of it
+has loaded ("Loading the ship… 60%"), so nobody starts in the graybox on a slow network; after a minute it lets them
+start anyway. After the ship, two more models load in the background (`src/art.js`): the asteroid for the walk at Stop 4
 (`public/models/asteroid.glb`, `loadSurfaceArt`), whose ground keeps to `groundHeight()` in `src/surface.js` wherever
 the student can stand, and the props (`public/models/props.glb`, `loadPropsArt`). The probe bay then shows the container
 a probe brings back in its carrier tray, the sample shelf fills with each stop's container after the stop (cartridge,

@@ -100,7 +100,9 @@ each clock, the gauge and the airlock control. Where two rooms meet, the game's 
 side, so the script puts the face of a shared wall 0.2 m in from the room's edge, where the game hangs things on it.
 
 The placards themselves are pictures, rendered by `game/tools/build-signs.mjs` from what `game/src/ship.js` says on each
-sign (its words, kind, pictogram, module and size), lettered in Inter from `fonts/`:
+sign (its words, kind, pictogram, module and size), lettered in Inter from `fonts/`. Two kinds have transparent
+backgrounds: the mission patch on the bridge (round, on an aluminium disc the script mounts behind it) and the
+markings painted on the floors (`up+z` and so on in `layout.json`: flat, and nothing is mounted under them):
 
 ```bash
 cd game && node tools/dump-layout.mjs && node tools/build-signs.mjs --sheet /tmp/signs.png
