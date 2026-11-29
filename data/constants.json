@@ -19,7 +19,7 @@
     "giant_mass_kg": 6.0e26,
     "star_mass_kg": 1.99e30,
     "stop1": { "frost_temperature_K": 150, "sodium_snap_nm": 0.02 },
-    "stop2": { "noise_floor_percent": 10, "probe_camera_pass_s": 20 },
+    "stop2": { "noise_floor_percent": 10, "probe_camera_pass_s": 20, "grains_clean_pass": 340, "grains_thin_pass": 24 },
     "stop3": { "orbital_speed_km_per_s": 3.4, "free_impactors": 2, "lake_pH": 8.0, "acid_pKa": 4.8 },
     "stop4": {
       "asteroid_radius_km": 50, "asteroid_density_kg_per_m3": 1000,

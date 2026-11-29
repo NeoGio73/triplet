@@ -7,7 +7,9 @@ A browser game for Organic Chemistry 2 (CHM 2211, Daytona State College). The st
 ## What is here now
 
 - `HANDOFF.md`: the full build brief, with every task, answer and accepted range.
-- `data/`: spectra as number tables, atomic lines, links, constants, the script and cards, and the expected numbers for four test seeds.
+- `game/`: the game itself. Every beat is played, from the throttle at Departure to the verdict and the completion code, in 3D and in Flat mode for devices without 3D, with touch controls. Each student flies their own numbers from a seed. It is in the last step of the handoff's build order, the art pass: the ship is modelled in Blender (a bright, ISS-like interior with baked lighting), the signs are spacecraft placards, the worlds seen through the windows are baked textures, and mission control's radio lines are recorded (Fish Audio). Still to come: the author's dressing of the ship, the asteroid's surface for the walk at Stop 4, and the small props. See `game/README.md`.
+- `art/`: the Blender scripts that build, bake and export the ship and the worlds, and the workflow for dressing the ship with CC0 assets. See `art/README.md`.
+- `data/`: spectra as number tables, atomic lines, links, constants, the script and cards, the consoles' feedback (`feedback.json`), and the expected numbers for four test seeds.
 - `docs/script.md`: the radio script, mission cards and evidence cards, written out for reading.
 - `docs/data-check-log.md`: what was checked against which source.
 - `tools/verify_numbers.py`: recomputes every number in the brief. Run `python3 tools/verify_numbers.py`.

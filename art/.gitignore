@@ -1,0 +1,3 @@
+# Blender files: the base file is rebuilt by build_ship.py; dressed files stay on the author's machine
+*.blend
+*.blend1
