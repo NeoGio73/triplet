@@ -259,7 +259,7 @@ try {
 
 } catch ( e ) {
 
-	ok( 'the test ran to the end', false, e.message.split( '\n' )[ 0 ] );
+	ok( 'the test ran to the end', false, e.message.split( '\n' ).slice( 0, 12 ).join( ' / ' ) );
 
 } finally {
 
