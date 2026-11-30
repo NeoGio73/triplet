@@ -151,7 +151,7 @@ export function createStop5( ctx ) {
 
 			// the first spectrum: is the film still polystyrene?
 			const s = m().stop5, fb = s[ 'first_bands_cm-1' ];
-			const v = { b1: fb[ 0 ], b3: fb[ 2 ], ratio: fmt( fb[ 0 ] / fb[ 2 ], 3 ) };
+			const v = { b1: fb[ 0 ], b3: fb[ 2 ], ratio: fmt( fb[ 0 ] / fb[ 2 ], 2 ) };
 			const choices = B.film_choices.map( c => say( c, G.fctx, v ) );
 			const reasons = Object.fromEntries( Object.entries( B.film_reasons ).map( ( [ k, t ] ) => [ say( k, G.fctx, v ), say( t, G.fctx, v ) ] ) );
 			b.append( el( 'p', { class: 'hint', text: `First reading: bands at ${ fb.join( ', ' ) } cm⁻¹.` } ) );

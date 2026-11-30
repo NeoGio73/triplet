@@ -102,6 +102,7 @@
   th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--seam); }
   th { font: 600 11.5px var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
   td.n { white-space: nowrap; }
+  .nw { white-space: nowrap; }
   kbd { padding: 1px 6px; font: 600 13px var(--mono); background: #fff; border: 1px solid #9aa4ab; border-bottom-width: 2px; border-radius: 3px; white-space: nowrap; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
   .eq { margin: 12px 0; padding: 10px 16px; background: #fff; border: 1px solid var(--seam); border-left: 4px solid var(--lab); font: 19px/1.45 var(--text); overflow-x: auto; }
@@ -117,6 +118,7 @@
   .explorer .body { padding: 12px 14px 14px; }
   .explorer p { margin: 8px 0; }
   .explorer .help { color: var(--c-dim); font-size: 13px; }
+  .explorer sup { font-size: 12px; }
   .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
   .ctrl .lbl { min-width: 110px; color: var(--c-dim); }
   .ctrl output { min-width: 7em; color: #fff; }
@@ -147,14 +149,15 @@
   .mol .bond:focus { outline: none; }
   .mol .bond:focus .hit { stroke: var(--c-blue); stroke-dasharray: 3 3; }
   .mol .bond.cut line { stroke: var(--c-warn); stroke-dasharray: 5 5; }
-  .mol .alpha { font: 600 11px var(--mono); fill: var(--c-warn); }
+  .mol .alpha { font: 600 12px var(--mono); fill: var(--c-warn); pointer-events: none; }
+  .mol .grp { pointer-events: none; } /* a tap near a group's label still reaches the bond's hit area */
   .mol .grp.left text:not(.mass) { fill: var(--c-blue); }
   .mol .grp.right text:not(.mass) { fill: #c8a6ff; }
 
   /* self-check */
   .quiz { margin: 10px 0; padding: 0; list-style: none; }
   .quiz > li { margin: 0 0 14px; padding: 14px 16px; background: #fff; border: 1px solid var(--seam); border-left: 4px solid var(--plate-dim); }
-  .q-tag { font: 600 11px var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+  .q-tag { font: 600 12px var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
   .q-text { margin: 4px 0 10px; font-weight: 700; }
   .options { display: flex; flex-wrap: wrap; gap: 8px; }
   .options button { padding: 8px 12px; text-align: left; font: 15.5px/1.4 var(--text); color: var(--ink); background: var(--hull); border: 1px solid #aab3b9; cursor: pointer; }
@@ -197,8 +200,16 @@
     .memo dt { margin-top: 4px; }
     .ctrl .lbl { flex-basis: 100%; min-width: 0; }
     .eq { font-size: 17px; }
+    /* touch targets of at least 44 px */
+    .explorer button { min-height: 44px; }
   }
-  @media (max-width: 460px) { .route { grid-template-columns: 1fr; } }
+  @media (max-width: 460px) {
+    .route { grid-template-columns: 1fr; }
+    /* tables wrap inside the column instead of running off the side */
+    table { font-size: 14.5px; }
+    th, td { padding: 6px 6px; }
+    td.n { white-space: normal; }
+  }
   @media print {
     html, body { background: #fff; }
     .dossier { margin: 0; box-shadow: none; }
@@ -296,14 +307,14 @@
         <table>
           <thead><tr><th>Group</th><th>Where (cm⁻¹)</th><th>What to look for</th></tr></thead>
           <tbody>
-            <tr><td>Alkane C–H</td><td class="n">2850–2960</td><td>Strong. Almost every organic compound has it<sup class="cite" data-cite="ox-12-8"></sup></td></tr>
-            <tr><td>Alcohol O–H</td><td class="n">3400–3650</td><td>Broad and intense<sup class="cite" data-cite="ox-12-8"></sup></td></tr>
-            <tr><td>Amine N–H</td><td class="n">3300–3500</td><td>Sharper and weaker than O–H. Two bands for –NH₂, one for an N–H<sup class="cite" data-cite="ox-12-8"></sup></td></tr>
-            <tr><td>Aromatic ring</td><td class="n">3030; 1450–1600</td><td>A weak C–H band, and a series of medium bands from the ring<sup class="cite" data-cite="ox-12-8"></sup></td></tr>
-            <tr><td>Ketone C=O</td><td class="n">1715</td><td>Saturated, open-chain ketones and cyclohexanones<sup class="cite" data-cite="ox-19-14"></sup></td></tr>
-            <tr><td>Aldehyde C=O</td><td class="n">1730</td><td>Plus two C–H bands, at 2700–2760 and 2800–2860. They tell an aldehyde from a ketone<sup class="cite" data-cite="ox-19-14"></sup></td></tr>
-            <tr><td>Ester C=O</td><td class="n">1735</td><td>Plus two strong C–O bands between 1000 and 1300<sup class="cite" data-cite="ox-12-8 ox-21-10"></sup></td></tr>
-            <tr><td>Carboxylic acid C=O</td><td class="n">1710</td><td>Plus an O–H band so broad it runs from 2500 to 3300<sup class="cite" data-cite="ox-20-8"></sup></td></tr>
+            <tr><td>Alkane <span class="nw">C–H</span></td><td class="n"><span class="nw">2850–2960</span></td><td>Strong. Almost every organic compound has it<sup class="cite" data-cite="ox-12-8"></sup></td></tr>
+            <tr><td>Alcohol <span class="nw">O–H</span></td><td class="n"><span class="nw">3400–3650</span></td><td>Broad and intense<sup class="cite" data-cite="ox-12-8"></sup></td></tr>
+            <tr><td>Amine <span class="nw">N–H</span></td><td class="n"><span class="nw">3300–3500</span></td><td>Sharper and weaker than O–H. Two bands for –NH₂, one for an N–H<sup class="cite" data-cite="ox-12-8"></sup></td></tr>
+            <tr><td>Aromatic ring</td><td class="n"><span class="nw">3030</span>; <span class="nw">1450–1600</span></td><td>A weak C–H band, and a series of medium bands from the ring<sup class="cite" data-cite="ox-12-8"></sup></td></tr>
+            <tr><td>Ketone <span class="nw">C=O</span></td><td class="n"><span class="nw">1715</span></td><td>Saturated, open-chain ketones and cyclohexanones<sup class="cite" data-cite="ox-19-14"></sup></td></tr>
+            <tr><td>Aldehyde <span class="nw">C=O</span></td><td class="n"><span class="nw">1730</span></td><td>Plus two C–H bands, at 2700–2760 and 2800–2860. They tell an aldehyde from a ketone<sup class="cite" data-cite="ox-19-14"></sup></td></tr>
+            <tr><td>Ester <span class="nw">C=O</span></td><td class="n"><span class="nw">1735</span></td><td>Plus two strong C–O bands between 1000 and 1300<sup class="cite" data-cite="ox-12-8 ox-21-10"></sup></td></tr>
+            <tr><td>Carboxylic acid <span class="nw">C=O</span></td><td class="n"><span class="nw">1710</span></td><td>Plus an O–H band so broad it runs from 2500 to 3300<sup class="cite" data-cite="ox-20-8"></sup></td></tr>
           </tbody>
         </table>
       </div>
@@ -327,7 +338,7 @@
         </div>
       </div>
 
-      <p class="onship"><span class="tag">On the ship</span>At Stop 1 you aim the IR spectrograph at a pale frost on a cold planet and name the compound in it, from four. The first spectrum is raw: the ship is closing on the planet fast, and its motion moves every band. You correct it with the star's sodium lines, whose true positions are known, and then read the spectrum again. <a href="#s5">Stop 5</a> shows what motion does to a spectrum.</p>
+      <p class="onship"><span class="tag">On the ship</span>At Stop 1 you aim the ship's spectrographs through the observation window, at the star and at a pale frost on a cold planet. You read the frost's IR spectrum and name the compound in it, from four.</p>
     </section>
 
     <!-- Stop 2: MS -->
@@ -370,7 +381,7 @@
             <button type="button" id="ms-reset">Clear the cuts</button>
           </div>
           <div class="stage"><svg id="ms-chart" viewBox="0 0 600 130" role="img" aria-label="An m/z axis from 0 to 100, marking the molecular ion and every ion found so far."></svg></div>
-          <p class="help">Click or tab to a bond between two groups and press Enter to cut it. The chart marks where each ion would land; it does not show how tall the peaks are.</p>
+          <p class="help">Tap or click a bond, or tab to it and press Enter, to cut it. The chart marks where each ion would land; it does not show how tall the peaks are.</p>
           <div class="readout" id="ms-out" aria-live="polite"></div>
         </div>
       </div>
@@ -447,7 +458,7 @@
       </div>
 
       <h3>Sugars in rings</h3>
-      <p>In water, glucose closes into a six-membered ring, a <b>pyranose</b>. Closing the ring makes a new chirality centre at C1, the <b>anomeric carbon</b>, so there are two forms, the <b>α</b> and <b>β anomers</b>. Glucose settles to a 37 : 63 mixture of α and β<sup class="cite" data-cite="ox-25-5"></sup>. C1 is the only ring carbon bonded to two oxygens, so the hydrogen on it stands apart from the other ring hydrogens in the NMR spectrum.</p>
+      <p>In water, glucose closes into a six-membered ring, a <b>pyranose</b>. Closing the ring makes a new chirality centre at C1, the <b>anomeric carbon</b>, so there are two forms, the <b>α</b> and <b>β anomers</b>. Glucose settles to a 37 : 63 mixture of α and β<sup class="cite" data-cite="ox-25-5"></sup> (36 : 64 when worked out from the rotations below). C1 is the only ring carbon bonded to two oxygens, so the hydrogen on it stands apart from the other ring hydrogens in the NMR spectrum.</p>
       <p>Pure α-D-glucopyranose has a specific rotation of +112.2, and pure β has +18.7. Dissolved in water, either one slowly changes until the solution reads +52.6. This is <b>mutarotation</b>: the ring opens and closes again until the two anomers reach equilibrium<sup class="cite" data-cite="ox-25-5"></sup>.</p>
 
       <h3>Optical rotation</h3>
@@ -473,7 +484,6 @@
 
       <h3>Overview: which hand does life use?</h3>
       <p>Most sugars in nature are D sugars<sup class="cite" data-cite="ox-25-3"></sup>, and the amino acids in proteins are only one of the two enantiomers, the L form<sup class="cite" data-cite="ox-26-1"></sup>. Chemistry with no guiding hand does not choose. When a reaction makes a new chirality centre at a flat, sp² carbon, it can happen from the top face or the bottom face equally well, and the product is racemic<sup class="cite" data-cite="ox-8-12"></sup>. The <b>aldol reaction</b> is an example of building up: it joins two carbonyl compounds carbon to carbon into a β-hydroxy carbonyl compound<sup class="cite" data-cite="ox-23-1"></sup>, the same pattern of C–C bonds and OH groups that a sugar is made of.</p>
-      <p>So a sample with only one hand would point toward life, and a sample with both, in equal amounts, would not. NASA has reported glucose in the samples returned from asteroid Bennu, and says these sugars are not evidence of life<sup class="cite" data-cite="nasa-bennu-sugars"></sup>. Bennu's amino acids are an equal mixture of both mirror-image forms, while life on Earth almost exclusively makes the left-handed kind<sup class="cite" data-cite="nasa-bennu-mix"></sup>.</p>
 
       <p class="onship"><span class="tag">On the ship</span>At Stop 4 you take your one walk outside, on a dark asteroid, and scoop up grains by hand. Back in the lab, an NMR shows two doublets standing apart from the crowd, and the console gives you one rule for reading their splitting. Then the polarimeter: first the ship's reference tube of D-glucose, to show that the instrument works, then the asteroid sample.</p>
     </section>
@@ -508,7 +518,7 @@
         </div>
       </div>
 
-      <p class="onship"><span class="tag">On the ship</span>At Stop 5 there is nothing to see: the dark companion gives off no light. The crew drops a beacon toward it, carrying a polystyrene film whose bands are known, and its spectrum stretches as it falls. You stretch the received bands back onto their rest marks, and the factor tells you how deep the beacon has fallen. It is the same correction you make at Stop 1, the other way round.</p>
+      <p class="onship"><span class="tag">On the ship</span>At Stop 5 there is nothing to see: the dark companion gives off no light. The crew drops a beacon toward it, carrying a polystyrene film whose bands are known, and its spectrum stretches as it falls. You stretch the received bands back onto their rest marks, and the factor tells you how deep the beacon has fallen.</p>
     </section>
 
     <!-- Return: enols and racemization -->
@@ -577,7 +587,7 @@
           <thead><tr><th>Where</th><th>You work out</th><th>From</th></tr></thead>
           <tbody>
             <tr><td>Departure</td><td>How long the trip takes on the ship's clock</td><td>A moving clock runs at √(1 − <i>v</i>²/<i>c</i>²) of Earth's rate</td></tr>
-            <tr><td>Stop 1</td><td>The factor that corrects the spectra, and the ship's speed</td><td>The star's sodium lines: rest wavelength ÷ observed wavelength</td></tr>
+            <tr><td>Stop 1</td><td>Your closing speed</td><td>The star's sodium lines</td></tr>
             <tr><td>Stop 2</td><td>When to fly through the plume</td><td>Kepler's third law, for the moon's orbit</td></tr>
             <tr><td>Stop 3</td><td>How hot the impact was</td><td>Wien's law, from the colour where the glow peaks</td></tr>
             <tr><td>Stop 4</td><td>Whether the asteroid's corner of the triangle is stable</td><td>The ratio of the star's mass to the planet's</td></tr>
@@ -663,8 +673,6 @@
     ox('ox-26-1', '26.1', 'Structures of Amino Acids', '26-1-structures-of-amino-acids'),
     { id: 'jpl-cassini', text: 'NASA Jet Propulsion Laboratory. “NASA Cassini Study Finds Organics ‘Fresh’ From Ocean of Enceladus.”', url: 'https://www.jpl.nasa.gov/news/nasa-cassini-study-finds-organics-fresh-from-ocean-of-enceladus/' },
     { id: 'jpl-curiosity', text: 'NASA Jet Propulsion Laboratory. “NASA’s Curiosity Rover Detects Largest Organic Molecules Found on Mars.”', url: 'https://www.jpl.nasa.gov/news/nasas-curiosity-rover-detects-largest-organic-molecules-found-on-mars/' },
-    { id: 'nasa-bennu-sugars', text: 'NASA. “Sugars, ‘Gum,’ Stardust Found in NASA’s Asteroid Bennu Samples.”', url: 'https://www.nasa.gov/missions/osiris-rex/sugars-gum-stardust-found-in-nasas-asteroid-bennu-samples/' },
-    { id: 'nasa-bennu-mix', text: 'NASA. “NASA’s Asteroid Bennu Sample Reveals Mix of Life’s Ingredients.”', url: 'https://www.nasa.gov/news-release/nasas-asteroid-bennu-sample-reveals-mix-of-lifes-ingredients/' },
     { id: 'nasa-doppler', text: 'NASA Science, Webb. “Doppler Shift of a Star’s Spectrum.”', url: 'https://science.nasa.gov/asset/webb/doppler-shift-of-a-stars-spectrum/' },
     { id: 'nasa-time', text: 'NASA Space Place. “Is Time Travel Possible?”', url: 'https://spaceplace.nasa.gov/time-travel/' }
   ];
@@ -750,7 +758,7 @@
     var Y = function (t) { return T + (1 - t) * (H - T - B); };
     g.clearRect(0, 0, W, H);
     if (opt.shadeCO) { g.fillStyle = 'rgba(87,214,189,.08)'; g.fillRect(X(1780), T, X(1670) - X(1780), H - T - B); }
-    g.strokeStyle = C.grid; g.lineWidth = 1; g.fillStyle = C.dim; g.font = font(11); g.textAlign = 'center'; g.textBaseline = 'top';
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.fillStyle = C.dim; g.font = font(12); g.textAlign = 'center'; g.textBaseline = 'top';
     var step = W < 420 ? 1000 : 500;
     for (var k = Math.ceil(lo / step) * step; k <= hi; k += step) {
       g.beginPath(); g.moveTo(X(k) + .5, T); g.lineTo(X(k) + .5, H - B); g.stroke();
@@ -770,7 +778,7 @@
     }
     g.stroke();
     if (opt.labels) {
-      g.font = font(W < 420 ? 10 : 11); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.font = font(12); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       var rows = [];
       opt.labels.slice().sort(function (a, b) { return b[0] - a[0]; }).forEach(function (lb) {
         var x = X(lb[0]), w = g.measureText(lb[1]).width + 8, row = 0;
@@ -881,7 +889,10 @@
           var bg = el('g', { 'class': 'bond' + (cuts[i] ? ' cut' : ''), tabindex: '0', role: 'button',
             'aria-label': 'Cut the bond between ' + grp[0] + ' and ' + m.groups[i + 1][0] + ' (group ' + (i + 1) + ' and group ' + (i + 2) + ')' + (isA ? ', an α bond' : ''),
             'aria-pressed': cuts[i] ? 'true' : 'false' }, svg);
-          el('rect', { x: bx1 - 4, y: 70, width: bx2 - bx1 + 8, height: 34, 'class': 'hit' }, bg);
+          // the transparent hit area: 48 × 48 px at least, centred on the bond (a unit is about a pixel here), so a
+          // touch target stays above 44 px however the box rounds its width
+          var hw = Math.max(48, bx2 - bx1 + 8);
+          el('rect', { x: (bx1 + bx2) / 2 - hw / 2, y: 65, width: hw, height: 48, 'class': 'hit' }, bg);
           el('line', { x1: bx1, y1: 89, x2: bx2, y2: 89 }, bg);
           if (isA) { var al = el('text', { x: (bx1 + bx2) / 2, y: 70, 'text-anchor': 'middle', 'class': 'alpha' }, svg); al.textContent = 'α'; }
           (function (k) {
@@ -901,9 +912,9 @@
       for (var z = 0; z <= 100; z += 10) {
         el('line', { x1: X(z), y1: base, x2: X(z), y2: base + 5, stroke: '#56636b' }, svg);
         if (BW < 480 && z % 20) continue;
-        var t = el('text', { x: X(z), y: base + 18, 'text-anchor': 'middle', fill: '#8e9aa2', 'font-size': 11, 'font-family': MONO }, svg); t.textContent = z;
+        var t = el('text', { x: X(z), y: base + 18, 'text-anchor': 'middle', fill: '#8e9aa2', 'font-size': 12, 'font-family': MONO }, svg); t.textContent = z;
       }
-      var tl = el('text', { x: R, y: 14, 'text-anchor': 'end', fill: '#8e9aa2', 'font-size': 11, 'font-family': MONO }, svg); tl.textContent = 'm/z';
+      var tl = el('text', { x: R, y: 14, 'text-anchor': 'end', fill: '#8e9aa2', 'font-size': 12, 'font-family': MONO }, svg); tl.textContent = 'm/z';
       el('line', { x1: X(M), y1: base, x2: X(M), y2: 36, stroke: C.warn, 'stroke-width': 2.5, 'stroke-dasharray': '4 3' }, svg);
       var ml = el('text', { x: X(M), y: 28, 'text-anchor': 'middle', fill: C.warn, 'font-size': 12, 'font-family': MONO }, svg); ml.textContent = 'M⁺ ' + M;
       Object.keys(found).map(Number).sort(function (a, b) { return a - b; }).forEach(function (z, i) {
@@ -962,7 +973,7 @@
       var grad = g.createLinearGradient(L, 0, W - R, 0);
       grad.addColorStop(0, '#b8504a'); grad.addColorStop(.5, '#4f8a5c'); grad.addColorStop(1, '#3c5fa8');
       g.fillStyle = grad; g.fillRect(L, 30, W - L - R, 10);
-      g.fillStyle = C.dim; g.font = font(11); g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillStyle = C.dim; g.font = font(12); g.textAlign = 'center'; g.textBaseline = 'top';
       for (var p = 0; p <= 14; p += 2) g.fillText(String(p), X(p), 44);
       g.textBaseline = 'alphabetic'; g.font = font(12);
       g.fillStyle = C.warn; g.fillRect(X(v.k) - 1, 22, 2, 24); g.fillText('pKₐ ' + v.k.toFixed(2), Math.max(L + 30, Math.min(W - R - 30, X(v.k))), 16);
@@ -1017,7 +1028,7 @@
       var g = st.ctx, W = st.W, H = st.Hpx, L = 20, R = 20, T = 30, B = 32, J = Number(jIn.value), d0 = 2.0, half = 0.2;
       var X = function (d) { return L + (d0 + half - d) / (2 * half) * (W - L - R); };
       g.clearRect(0, 0, W, H);
-      g.strokeStyle = C.line; g.fillStyle = C.dim; g.font = font(11); g.textAlign = 'center'; g.textBaseline = 'top';
+      g.strokeStyle = C.line; g.fillStyle = C.dim; g.font = font(12); g.textAlign = 'center'; g.textBaseline = 'top';
       g.beginPath(); g.moveTo(L, H - B + .5); g.lineTo(W - R, H - B + .5); g.stroke();
       for (var d = d0 - half; d <= d0 + half + 1e-9; d += 0.1) { g.beginPath(); g.moveTo(X(d), H - B); g.lineTo(X(d), H - B + 5); g.stroke(); g.fillText(d.toFixed(1), X(d), H - B + 8); }
       g.textAlign = 'right'; g.fillText('δ (ppm)', W - R, H - 13);
@@ -1030,7 +1041,7 @@
         if (px === L) g.moveTo(px, y); else g.lineTo(px, y);
       }
       g.stroke();
-      g.fillStyle = C.warn; g.font = font(11); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.fillStyle = C.warn; g.font = font(12); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       if (sp * (W - L - R) / (2 * half) > 14) row.forEach(function (v, k) { g.fillText(String(v), X(d0 + (k - n / 2) * sp), T - 6 + (1 - v / max) * (H - B - T)); });
     }
     function update() {
@@ -1047,7 +1058,7 @@
   (function () {
     var SAMPLES = [
       ['eq', 'D-glucose, at equilibrium', 52.6], ['a', 'α-D-glucopyranose, freshly dissolved', 112.2], ['b', 'β-D-glucopyranose, freshly dissolved', 18.7],
-      ['l', 'L-glucose, at equilibrium', -52.6], ['rac', 'Equal amounts of D- and L-glucose', 0]
+      ['l', 'L-glucose, at equilibrium', -52.6]
     ];
     var st = stage($('pol-canvas'), 200, draw), sample = 0, dm = 1, cIn = $('pol-c'), dIn = $('pol-d'), sBtns = [];
     SAMPLES.forEach(function (s, i) {
@@ -1089,7 +1100,6 @@
       if (Math.abs(dial - alpha) <= 0.15) {
         msg = '<span class="ok">Dark.</span> The dial reads <span class="big">' + signed(dial, 2) + '°</span>, so that is the observed rotation. Check: ' + signed(s[2], 1) + ' × ' + dm.toFixed(2) + ' dm × ' + c.toFixed(3) + ' g/mL = ' + signed(alpha, 2) + '°.';
         if (s[0] === 'eq') msg += ' At equilibrium, +52.6 = x(+112.2) + (1 − x)(+18.7) gives x = 0.36: about 36% α. The textbook rounds the mixture to 37 : 63.';
-        if (s[0] === 'rac') msg += ' The two enantiomers turn the light equally in opposite directions, so a racemic mixture reads 0.00° at any concentration.';
         if (s[0] === 'l') msg += ' L-Glucose is the mirror image of D-glucose: the same size of rotation, the other way.';
       } else {
         msg = 'The field is at ' + pct(b) + '% brightness. Turn the dial until it goes dark.';
@@ -1133,7 +1143,7 @@
       if (mode === 'move') {
         if (ref === 'ps') {
           var p = s.bands.map(function (b) { return Math.round(b[0] * f); });
-          out = 'Received ÷ sent = <span class="big">' + f.toFixed(3) + '</span>. The bands arrive at <span class="big">' + p.join(', ') + ' cm⁻¹</span>. The ratio of the outer two is ' + (3027 * f / (1601 * f)).toFixed(3) + ' (no unit), the same as at rest, ' + (3027 / 1601).toFixed(3) + '. ' + (f < 1 ? 'Below 1: the source is moving away, or climbing out of a gravity well.' : f > 1 ? 'Above 1: the source and the ship are closing.' : 'At 1, nothing has moved.');
+          out = 'Received ÷ sent = <span class="big">' + f.toFixed(3) + '</span>. The bands arrive at <span class="big">' + p.join(', ') + ' cm⁻¹</span>. The ratio of the outer two is ' + (3027 * f / (1601 * f)).toFixed(2) + ' (no unit), the same as at rest, ' + (3027 / 1601).toFixed(2) + '. ' + (f < 1 ? 'Below 1: the source is moving away, or its light is climbing out of a gravity well.' : f > 1 ? 'Above 1: the source and the ship are closing.' : 'At 1, nothing has moved.');
         } else {
           var k = Math.round(1715 * f);
           out = 'Received ÷ sent = <span class="big">' + f.toFixed(3) + '</span>. The C=O, sent at 1715 cm⁻¹, arrives at <span class="big">' + k + ' cm⁻¹</span>. ' + family(k);
@@ -1181,7 +1191,7 @@
         g.beginPath(); g.arc(x + 7 + d.x * (w - 14), top + 12 + d.y * (hgt - w / 2 - 14), 3.4, 0, 2 * Math.PI); g.fill();
       });
       g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = font(12, '600'); g.fillText(title, cx, top + hgt + 18);
-      g.fillStyle = C.dim; g.font = font(11); g.fillText(sub, cx, top + hgt + 33);
+      g.fillStyle = C.dim; g.font = font(12); g.fillText(sub, cx, top + hgt + 33);
     }
     function draw() {
       var g = st.ctx, W = st.W, H = st.Hpx, v = vals(), w = Math.min(70, W / 6), hgt = H - 70;
@@ -1242,9 +1252,9 @@
     { tag: 'Stop 4 · Polarimeter', q: 'D-Glucose at equilibrium ([α]D = +52.6) at 0.100 g/mL in a 2.00 dm tube. What is the observed rotation?',
       o: ['+10.5°', '+5.26°', '+52.6°', '0.00°'], a: 0,
       w: ['Right: +52.6 × 2.00 dm × 0.100 g/mL = +10.5°.', 'That is for a 1.00 dm tube.', 'That is the specific rotation, for 1 dm and 1 g/mL.', 'A one-handed sample turns the light.'] },
-    { tag: 'Stop 4 · Polarimeter', q: 'A sample holds a chiral sugar, yet reads 0.00° in a polarimeter that reads its reference tube correctly. What is the best explanation?',
-      o: ['Equal amounts of both enantiomers: a racemic mixture', 'The polarimeter is broken', 'The sample holds no sugar', 'All of the sugar is the β anomer'], a: 0,
-      w: ['Right. The two enantiomers cancel. That is why you read a reference tube first.', 'The reference tube just showed that it works.', 'The sugar is there; it is the rotation that cancels.', 'β-D-Glucopyranose turns the light too, by +18.7 × l × c.'] },
+    { tag: 'Stop 4 · Polarimeter', q: 'A bottle of butan-2-ol, CH₃CH(OH)CH₂CH₃, reads 0.00° in a polarimeter that reads its reference tube correctly. What is the best explanation?',
+      o: ['Equal amounts of (R)- and (S)-butan-2-ol: a racemic mixture', 'The polarimeter is broken', 'Butan-2-ol has no chirality centre', 'The tube is too short to show a rotation'], a: 0,
+      w: ['Right. The two enantiomers turn the light equally in opposite directions, so they cancel.', 'The reference tube just showed that it works.', 'C2 carries four different groups (H, OH, CH₃ and CH₂CH₃), so it is a chirality centre.', 'A shorter tube gives a smaller rotation, not none: α = [α]D × l × c.'] },
     { tag: 'Home · Enols', q: 'Why does a chirality centre next to a C=O slowly racemize in acid or base?',
       o: ['Through the enol, which is flat at that carbon, so the H can come back on either face', 'The C=O bond breaks and re-forms', 'Light from the polarimeter flips it', 'Water adds to the C=O'], a: 0,
       w: ['Right. The keto form re-forms from the flat enol as either enantiomer.', 'The C=O stays; the α carbon is what changes.', 'Measuring the rotation does not change the sample.', 'Adding water would not make the α carbon flat.'] }

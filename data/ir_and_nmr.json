@@ -11,7 +11,7 @@
       "propan-2-one":     { "name": "Propan-2-one (acetone)", "key_bands": [ { "cm-1": 1715, "what": "C=O stretch, ketone" } ] },
       "methyl_ethanoate": { "name": "Methyl ethanoate",       "key_bands": [ { "cm-1": 1735, "what": "C=O stretch, ester" } ] },
       "propanal":         { "name": "Propanal",               "key_bands": [ { "cm-1": 1730, "what": "C=O stretch, aldehyde" }, { "cm-1": 2720, "what": "aldehyde C-H" }, { "cm-1": 2820, "what": "aldehyde C-H" } ] },
-      "propanoic_acid":   { "name": "Propanoic acid",         "key_bands": [ { "cm-1": 1710, "what": "C=O stretch, acid" }, { "cm-1": [2500, 3100], "what": "O-H stretch, very broad" } ] }
+      "propanoic_acid":   { "name": "Propanoic acid",         "key_bands": [ { "cm-1": 1710, "what": "C=O stretch, acid" }, { "cm-1": [2500, 3300], "what": "O-H stretch, very broad" } ] }
     },
     "raw_reading_cm-1": 1735,
     "corrected_reading_cm-1": 1715,

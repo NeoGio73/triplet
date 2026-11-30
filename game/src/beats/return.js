@@ -31,7 +31,7 @@ export function createReturn( ctx ) {
 		ctx.openPanel( F.vials.title, b => {
 
 			const R = m().return, f = F.vials;
-			b.append( el( 'p', { text: f.intro } ), el( 'p', { class: 'hint', text: f.placeholder } ) );
+			b.append( el( 'p', { text: f.intro } ) );
 			b.append( racemizeScheme(), el( 'p', { text: f.why } ), el( 'p', { class: 'q', text: ctx.fill( f.half ) } ) );
 			const half = ( age ) => fmt( age / R.ee_half_life_yr, 2 );
 			numberQuestion( b, {

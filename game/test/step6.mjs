@@ -56,7 +56,7 @@ try {
 		// the vials
 		await page.evaluate( () => window.__game.game.use( 'shelf' ) ); await sleep( 300 );
 		const body = await text( page, '#panelBody' );
-		ok( 'the vials: the placeholder ketone, and why each racemizes', body.includes( '(R)-3-methylpentan-2-one' ) && body.includes( FR.vials.placeholder ) && body.includes( 'The enol form is flat at that carbon' ) );
+		ok( 'the vials: (R)-2-methylcyclohexanone, and why each racemizes', body.includes( '(R)-2-methylcyclohexanone' ) && body.includes( 'The enol form is flat at that carbon' ) );
 		ok( 'the scheme of the enol step is drawn', await visible( page, '#panel .scheme svg' ) );
 		await page.fill( '#panel input.num', '5' ); await page.keyboard.press( 'Enter' ); await sleep( 150 );
 		ok( 'a wrong Earth vial: count the half-lives', ( await lastFeedback( page ) ) === 'Count the half-lives first: age ÷ 4.00 yr. Then ee = 100% × (1/2) to the power of that number.' );
