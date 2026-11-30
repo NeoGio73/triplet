@@ -1129,10 +1129,10 @@
         drawIR(st, s.bands, { f: shown, hi: l.hi, lo: l.lo, rest: rest, color: locked ? C.good : C.blue, labels: null });
       }
     }
+    // says only whether the band still sits at the ketone value: naming the group a shifted band happens to match would
+    // give away Stop 1
     function family(k) {
-      var best = null;
-      [['ketone', 1715], ['carboxylic acid', 1710], ['aldehyde', 1730], ['ester', 1735]].forEach(function (c) { if (Math.abs(k - c[1]) <= 2.5 && (!best || Math.abs(k - c[1]) < Math.abs(k - best[1]))) best = c; });
-      return best ? 'Read raw, that is the table value for ' + (best[0] === 'ester' ? 'an ester' : best[0] === 'aldehyde' ? 'an aldehyde' : best[0] === 'ketone' ? 'a ketone' : 'a carboxylic acid') + '.' : (k > 1780 || k < 1670 ? 'Read raw, it is outside the carbonyl region altogether.' : 'Read raw, it matches no family in the table exactly.');
+      return k === 1715 ? 'It still sits at the ketone value, 1715 cm⁻¹.' : 'It no longer sits at the ketone value, 1715 cm⁻¹.';
     }
     function update() {
       var f = Number(fIn.value), s = spec();
