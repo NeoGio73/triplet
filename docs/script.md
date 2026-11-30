@@ -98,7 +98,7 @@ These are text on a screen or visor, not recorded.
 | stop4 | Visor, after both bodies are marked | Angle between the star and the gas giant: 60.0°. You are standing on the third corner of the triangle. |
 | stop4 | Polarimeter, after the reference tube | Reference tube, D-glucose at 0.100 g/mL in a 1.00 dm tube: +5.26°. The instrument works. Now load the asteroid sample. |
 | stop5 | Beacon console, before the replay | The beacon's strobe flashes green, at 550 nm, every 5.00 ms on its own clock. The last 2,660 km took the beacon 64 ms, so its signals reached you in one burst. This replay is 100 times slower. |
-| stop5 | Beacon console, after a wrong first distance | That reading is gone: the beacon has fallen on. Use the middle reading instead, with bands at 2422, 2281 and 1281 cm⁻¹. |
+| stop5 | Beacon console, after a wrong first distance | That reading is gone: the beacon has fallen on. Use the middle reading instead, with bands at 2421, 2280 and 1281 cm⁻¹. |
 
 ## Mission cards
 
@@ -198,7 +198,7 @@ Credit: European Space Agency (Gaia). This one is not a NASA result.
 
 ### Card 5: The method card
 
-- **Front shows:** Two small spectra with arrows: the Stop 1 band sliding down to 1715 cm⁻¹, and the Stop 5 bands stretching back up to 3027, 2851 and 1601 cm⁻¹.
+- **Front shows:** Two small spectra with arrows: the Stop 1 band sliding down to 1715 cm⁻¹, and the Stop 5 bands stretching back up to 3026, 2850 and 1601 cm⁻¹.
 - **Front text:** No chemistry evidence. Every spectrum on this board had to be corrected before it could be trusted.
 - **What it says about the question:** It answers a different question: can the other four cards be believed? Yes, because each correction was measured, not assumed.
 - **Back:**

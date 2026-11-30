@@ -41,18 +41,18 @@ The game uses vacuum wavelengths.
 | Item | Used at | What the game relies on | Source | Status |
 | --- | --- | --- | --- | --- |
 | Acetone, gas | Stop 1 (why the sample is a frost) | C=O strongest at 1729 to 1750 cm⁻¹ across three gas spectra | NIST Chemistry WebBook | Checked |
-| Acetone, solution | Stop 1 | C=O near 1720 cm⁻¹ (10% in CCl₄) | NIST Chemistry WebBook | Checked |
+| Acetone, solution | Stop 1 | C=O near 1720 cm⁻¹ (10% in CCl₄) | NIST Chemistry WebBook | Checked. Re-read 2026-11-30 in NIST's two CCl₄ spectra (Western Regional Research, USDA; Dow Chemical): the band is saturated, centred at 1719 and 1720 cm⁻¹ at half height (1708 to 1731 cm⁻¹) |
 | Acetone, solid | Stop 1 | C=O at 1711.4 cm⁻¹ (amorphous, 10 K) and 1698.8 to 1715.2 cm⁻¹ (crystalline, 125 K). The game shows the textbook 1715 cm⁻¹ | Hudson, Gerakines and Ferrante, *Spectrochim. Acta A* 2018, 193, 33–39 (NASA Goddard) | Checked |
 | Acetone, liquid film | Stop 1 | C=O position | SDBS | **Not checked** |
-| Propanal, methyl ethanoate, propanoic acid | Stop 1 (wrong choices) | Group values: 1730, 1735 and 1710 cm⁻¹; aldehyde C–H near 2720 and 2820 cm⁻¹; acid O–H from 2500 to 3300 cm⁻¹ | McMurry's IR table; the acid O–H from Section 20.8 (row below) | **Not checked** against SDBS |
+| Propanal, methyl ethanoate, propanoic acid | Stop 1 (wrong choices) | Group values: 1730, 1735 and 1710 cm⁻¹; aldehyde C–H near 2720 and 2820 cm⁻¹; acid O–H from 2500 to 3300 cm⁻¹ | McMurry's IR table; the acid O–H from Section 20.8 (row below). NIST Chemistry WebBook IR spectra, read 2026-11-30 | Checked against NIST where it has a spectrum to compare. **Methyl ethanoate:** in CCl₄ (Dow Chemical) the C=O band is saturated and centred at 1747 cm⁻¹ at half height (1734 to 1759 cm⁻¹), 28 cm⁻¹ above acetone's 1719 cm⁻¹ in the same solvent: the ester sits above the ketone, as the puzzle needs (the textbook's gap is 20 cm⁻¹). **Propanal:** NIST has the gas only, where the C=O is shifted up to 1753 cm⁻¹; its two aldehyde C–H bands are at 2719 and 2807 cm⁻¹, inside the textbook's ranges (2700–2760 and 2800–2860). **Propanoic acid:** NIST has the gas only, which is the monomer (C=O at 1774 and 1790 cm⁻¹, a sharp free O–H at 3578 cm⁻¹), so the dimer's 1710 cm⁻¹ and broad 2500–3300 cm⁻¹ rest on OpenStax Section 20.8. Gas-phase C=O bands of all four compounds sit 15 to 40 cm⁻¹ above the condensed phase, so only the condensed-phase spectra test the game's values. **SDBS** (liquid film) is still to check by hand |
 | Carboxylic acid O–H band, very broad | Stop 1 (the propanoic acid choice and the acid feedback), the pre-flight briefing | 2500 to 3300 cm⁻¹ | OpenStax *Organic Chemistry*, Section 20.8 (text). Table 12.1, in Section 12.7, gives 2500–3100 cm⁻¹ | Checked 2026-11-29. The game and the briefing both use Section 20.8's range, the one given where carboxylic acids are taught. It was 2500 to 3100 cm⁻¹ in the game until then |
-| Polystyrene film | Stop 5 | 3027.1, 2850.7 and 1601.4 cm⁻¹ | IUPAC calibration table, as reprinted in a CRC handbook | Checked against that reprint. The NIST SRM 1921 certificate is still to read |
+| Polystyrene film | Stop 5 | 3026.44, 2850.20 and 1601.38 cm⁻¹, shown as 3026, 2850 and 1601 | NIST SRM 1921b certificate (issued 15 September 2026), Table 2: certified band centroids, in vacuum, at 23 °C | Checked 2026-11-30. The uncertainties are ± 0.09, 0.12 and 0.11 cm⁻¹ (the band minima in Table 4 are 3025.99, 2849.48 and 1601.29 cm⁻¹). Chosen by the author on 2026-11-30 in place of the IUPAC calibration table's 3027.1, 2850.7 and 1601.4 cm⁻¹ (as reprinted in a CRC handbook), whose first two bands sit 0.7 and 0.5 cm⁻¹ above NIST's; every Stop 5 band was recomputed |
 
 ## NMR and optical rotation
 
 | Item | Used at | What the game relies on | Source | Status |
 | --- | --- | --- | --- | --- |
-| D-Glucose, ¹H NMR in D₂O | Stop 4 | H on C1: 5.22 ppm (α) and 4.63 ppm with J = 7.9 Hz (β). The α splitting is quoted from 3.5 to 3.8 Hz and shown as 3.7 Hz | A published data table on PubMed Central (PMC2854524) | Found in the literature. **Not checked** against SDBS |
+| D-Glucose, ¹H NMR in D₂O | Stop 4 | H on C1: 5.22 ppm (α) and 4.63 ppm with J = 7.9 Hz (β). The α splitting is quoted from 3.5 to 3.8 Hz and shown as 3.7 Hz | Damager, Engelsen, Blennow, Møller and Motawia, *Chem. Rev.* 2010, 110, 2049–2080, doi:10.1021/cr900227t (PubMed Central PMC2854524), Table 1 and the maltose table | Re-read 2026-11-30 in that table: α-D-glucopyranose 5.22 ppm, J = 3.5 Hz; β-D-glucopyranose 4.63 ppm, J = 7.9 Hz; other α-glucose units in the same tables 3.6 to 3.8 Hz (maltose: α 5.22 ppm, 3.6 Hz; β 4.64 ppm, 8.0 Hz). Matches. **SDBS** still to check by hand |
 | (R)-2-Methylcyclohexanone racemizes in acid or base, through its enol | Return (the twin vials) | That a ketone with its chirality centre next to the C=O loses its one-handedness this way. The half-life of the ee is invented (`data/constants.json`) | OpenStax *Organic Chemistry*, Chapter 22, Problem 22-51; Sections 22.1 and 8.12 for the flat enol and the two faces | Checked 2026-11-29. Chosen by the author in place of the placeholder (R)-3-methylpentan-2-one |
 | D-Glucose, specific rotation | Stop 4 | +112.2 (α), +18.7 (β), +52.6 at equilibrium | OpenStax *Organic Chemistry*, section 25.5 | Checked. The rotations give 36.3% α; the textbook rounds the mixture to 37 : 63 |
 
@@ -116,7 +116,7 @@ None of these is a measurement. Each is either invented for the game or computed
 | Beacon's fall time | 65.6 s on its own clock | τ = (2/3)(rₛ/c)((r₁/rₛ)^1.5 − (r₂/rₛ)^1.5) | Computed | Recomputed with rₛ = 29.5 km, the value on screen. The unrounded rₛ, 29.53 km, gives 65.7 s. The game uses 29.5 km throughout |
 | Strobe | 550 nm, every 5.00 ms | Chosen so the replay shows about 13 flashes at seed 0 | Invented | Across all students the last leg holds 6 to 22 flashes |
 | Strobe as received | 0.56 s and 611 nm at 100 rₛ; 0.63 s and 688 nm at 25 rₛ; 0.64 s and 700 nm at 21.8 rₛ; 0.73 s and 804 nm at 10 rₛ | Spacing and wavelength ÷ (1 − √(rₛ/r)), replayed 100 times slower | Computed | Recomputed |
-| Middle beacon reading | 25 rₛ, factor 0.800 (no unit), bands 2422, 2281 and 1281 cm⁻¹ | The same formula | Computed | Recomputed |
+| Middle beacon reading | 25 rₛ, factor 0.800 (no unit), bands 2421, 2280 and 1281 cm⁻¹ | The same formula | Computed | Recomputed |
 | Stretch control | 0.900 and 0.684 (no unit) | 1 − √(rₛ/r) at 100 and 10 rₛ | Computed | Recomputed |
 | Stretch along the beacon at 295 km | Passes 10,000 g per metre (10,500 g per metre) | 2GM/r³ | Computed | Recomputed. This storyboard number had no check before |
 | Reference D-glucose tube | +5.26° at 0.100 g/mL in 1.00 dm | The textbook's equilibrium rotation, +52.6 | Computed | Recomputed |
@@ -164,10 +164,10 @@ For each of these four seeds, every number from `tools/mission_values.py` is rec
 | Reference tube (degrees) | +5.26 | +6.26 | +4.58 | +4.63 |
 | Beacon's first reading (rₛ) | 100 | 86 | 106 | 95 |
 | First factor (no unit) | 0.900 | 0.892 | 0.903 | 0.897 |
-| First bands (cm⁻¹) | 2724, 2566, 1441 | 2701, 2543, 1429 | 2733, 2574, 1446 | 2717, 2558, 1437 |
+| First bands (cm⁻¹) | 2724, 2565, 1441 | 2700, 2543, 1429 | 2732, 2573, 1446 | 2716, 2558, 1437 |
 | Beacon's last reading (rₛ) | 10.0 | 13.5 | 11.0 | 9.5 |
 | Last factor (no unit) | 0.684 | 0.728 | 0.698 | 0.676 |
-| Last bands (cm⁻¹) | 2070, 1949, 1095 | 2203, 2075, 1166 | 2114, 1991, 1119 | 2045, 1926, 1082 |
+| Last bands (cm⁻¹) | 2069, 1949, 1095 | 2203, 2074, 1166 | 2114, 1991, 1119 | 2045, 1925, 1082 |
 | Last leg (km, and ms on the beacon's clock) | 2,660 km, 64 ms | 2,140 km, 49 ms | 2,800 km, 69 ms | 2,520 km, 59 ms |
 | Stretch along the beacon passes (g per metre) | 10,000 | 4,000 | 7,000 | 10,000 |
 | Half-life of the enantiomeric excess (yr) | 4.00 | 4.25 | 4.15 | 3.85 |

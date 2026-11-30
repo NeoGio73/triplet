@@ -37,7 +37,7 @@ MSUN = 1.98847e30         # kg
 WIEN = 2.897771955e6      # nm K
 RS_SHOWN = 29.5           # km, the value on screen
 NA = (589.158, 589.756)   # nm, vacuum
-PS = (3027.1, 2850.7, 1601.4)  # cm^-1, polystyrene at rest
+PS = (3026.44, 2850.20, 1601.38)  # cm^-1, polystyrene at rest: NIST SRM 1921b certified band centroids (vacuum)
 SEEDS = (0, 1, 42, 2211)
 
 failures = []
@@ -137,10 +137,10 @@ check("rotation if all D", 52.6 * 1.00 * 0.100, 5.25, 5.27, "degrees")
 rs = 2 * G * 10 * MSUN / (C * 1e3) ** 2 / 1e3
 check("Schwarzschild radius, 10 solar masses", rs, 29.4, 29.6, "km")
 for n, band in ((100, 1441), (10, 1095)):
-    check(f"1601 band at {n} rs", 1601.4 * falling(n), band - 0.6, band + 0.6, "cm^-1")
-check("3027 band at 100 rs", 3027.1 * 0.9, 2723.5, 2725.0, "cm^-1")
-check("2851 band at 100 rs", 2850.7 * 0.9, 2565.0, 2566.5, "cm^-1")
-check("band spacing", 3027.1 / 1601.4, 1.889, 1.891, "(no unit)")
+    check(f"1601 band at {n} rs", PS[2] * falling(n), band - 0.6, band + 0.6, "cm^-1")
+check("3026 band at 100 rs", PS[0] * 0.9, 2723.5, 2724.5, "cm^-1")
+check("2850 band at 100 rs", PS[1] * 0.9, 2564.5, 2565.5, "cm^-1")
+check("band spacing", PS[0] / PS[2], 1.885, 1.895, "(no unit, shown as 1.89)")
 check("clock rate at 10 rs", 1 - 1 / 10, 0.9, 0.9, "(no unit)")
 check("distance at 100 rs", 100 * rs, 2940, 2960, "km")
 check("distance at 10 rs", 10 * rs, 294, 296, "km")
@@ -177,7 +177,7 @@ for n, spacing_shown, wavelength_shown in ((100, 0.56, 611), (25, 0.63, 688), (2
     near(f"strobe colour received at {n} rs", 550 / falling(n), wavelength_shown, 0, "nm")
 check("strobe flashes in the last leg, 64 ms / 5.00 ms", fall_time(100, 10, RS_SHOWN) * 1000 / 5.00, 12, 14, "flashes")
 near("middle reading at 25 rs, factor", falling(25), 0.800, 3, "(no unit)")
-for rest, shown in zip(PS, (2422, 2281, 1281)):
+for rest, shown in zip(PS, (2421, 2280, 1281)):
     near(f"middle reading, {rest} band", rest * falling(25), shown, 0, "cm^-1")
 near("stretch control, first spectrum", falling(100), 0.900, 3, "(no unit)")
 near("stretch control, last spectrum", falling(10), 0.684, 3, "(no unit)")
@@ -217,9 +217,9 @@ STORYBOARD = {
     "stop3": {"flash_peak_nm": 725, "flash_temperature_K": 4000, "accept_temperature_K": [3900, 4100]},
     "stop4": {"concentration_g_per_mL": 0.100, "reference_tube_deg": 5.26, "sample_deg": 0.00,
               "accept_mass_ratio": [3200, 3400], "accept_alpha_percent": [36, 37], "accept_angle_deg": [59, 61]},
-    "stop5": {"first_reading_rs": 100, "first_factor": 0.900, "first_bands_cm-1": [2724, 2566, 1441],
+    "stop5": {"first_reading_rs": 100, "first_factor": 0.900, "first_bands_cm-1": [2724, 2565, 1441],
               "first_distance_km": 2950, "first_speed_c": 0.100, "accept_first_reading_rs": [95, 105],
-              "last_reading_rs": 10.0, "last_factor": 0.684, "last_bands_cm-1": [2070, 1949, 1095],
+              "last_reading_rs": 10.0, "last_factor": 0.684, "last_bands_cm-1": [2069, 1949, 1095],
               "last_distance_km": 295, "last_clock_rate": 0.900, "accept_last_reading_rs": [9.5, 10.5],
               "last_tidal_passes_g_per_m": 10000,
               "last_leg_km": 2660, "last_leg_beacon_ms": 64, "strobe_flashes_in_last_leg": 13},

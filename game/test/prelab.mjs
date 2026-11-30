@@ -154,7 +154,7 @@ for ( const run of RUNS ) {
 
 	// explorer 6: a spectrum that moved
 	await setRange( 'sh-f', 0.9 );
-	ok( tag( 'the polystyrene film at 0.900 arrives at 2724, 2566 and 1441, spaced 1.89 as at rest' ), /arrive at 2724, 2566, 1441 cm⁻¹.*1\.89 \(no unit\), the same as at rest, 1\.89\. Below 1: the source is moving away, or its light is climbing out of a gravity well\./.test( await out( 'sh-out' ) ) );
+	ok( tag( 'the polystyrene film at 0.900 arrives at 2724, 2565 and 1441, spaced 1.89 as at rest' ), /arrive at 2724, 2565, 1441 cm⁻¹.*1\.89 \(no unit\), the same as at rest, 1\.89\. Below 1: the source is moving away, or its light is climbing out of a gravity well\./.test( await out( 'sh-out' ) ) );
 	await click( '[data-sh-ref="ketone"]' );
 	await setRange( 'sh-f', 1.012 ); // the slider moves in steps of 0.001
 	ok( tag( 'a ketone seen from a closing ship no longer sits at 1715' ), /arrives at 1736 cm⁻¹\. It no longer sits at the ketone value, 1715 cm⁻¹\.$/.test( await out( 'sh-out' ) ) );

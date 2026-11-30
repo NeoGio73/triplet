@@ -154,7 +154,7 @@ A wrong answer never stops the student at a locked console. It costs reserve or 
 | 3 | The impactor misses the basin | A faint flash with no readable lines | The second impactor is free. A third costs 1 unit. |
 | 3 | Wrong alkane or wrong acid | The feedback in section 8 | Re-run, 1 unit |
 | 4 | Wrong anomer or wrong sugar | The feedback in section 8 | Re-run, 1 unit |
-| 5 | Wrong answer on the first spectrum: the factor, or the distance worked out from it | That reading is lost as the beacon falls on | A middle reading is used instead: 25 rₛ, bands at 2422, 2281 and 1281 cm⁻¹, factor 0.800 (no unit). No reserve is spent. |
+| 5 | Wrong answer on the first spectrum: the factor, or the distance worked out from it | That reading is lost as the beacon falls on | A middle reading is used instead: 25 rₛ, bands at 2421, 2280 and 1281 cm⁻¹, factor 0.800 (no unit). No reserve is spent. |
 
 **How play goes on after a mistake.** These rules are what make rule 1 true. They were added while folding in the addendum (section 15).
 
@@ -385,7 +385,7 @@ The shift here runs the opposite way from Stop 1, toward lower wavenumber.
 
 - **Scene.** No disk and no glow. Radio A7 plays.
 - **The search.** Nothing marks the dark companion. The student sweeps the star field through the window and finds the place where the background stars smear into arcs. Locking on starts the stop.
-- **The beacon.** The ship keeps a wide orbit at 10,000 rₛ (295,000 km). Nothing can hover close in, so the crew drops a beacon. It falls freely and keeps sending two things: the flashes of a green strobe, at 550 nm every 5.00 ms on its own clock, and the IR spectrum of a polystyrene film, the film used to calibrate IR instruments. At rest the film's marker bands sit at 3027, 2851 and 1601 cm⁻¹.
+- **The beacon.** The ship keeps a wide orbit at 10,000 rₛ (295,000 km). Nothing can hover close in, so the crew drops a beacon. It falls freely and keeps sending two things: the flashes of a green strobe, at 550 nm every 5.00 ms on its own clock, and the IR spectrum of a polystyrene film, the film used to calibrate IR instruments. At rest the film's marker bands sit at 3026, 2850 and 1601 cm⁻¹ (NIST SRM 1921b certified centroids: 3026.44, 2850.20 and 1601.38 cm⁻¹).
 - **See it first: the fall.** The student releases the beacon and watches it drop away for about a minute. The fall takes 65.6 s on the beacon's clock.
 - **The burst.** The last 2,660† km take 64† ms on the beacon's clock, so everything from that stretch arrives at once. The console replays the burst 100 times slower. The flashes spread apart and change colour as the beacon falls, until the light leaves the visible range.
 
@@ -396,7 +396,7 @@ The shift here runs the opposite way from Stop 1, toward lower wavenumber.
 | 21.8 rₛ | 0.64 s | 700 nm, the edge of what the eye sees |
 | 10.0† rₛ | 0.73† s | 804† nm, invisible |
 
-- **First reading.** The IR spectrum arrives with bands at 2724†, 2566† and 1441† cm⁻¹. Asked what the film is now, a student may see the first band and think of an aldehyde C–H. The check is the spacing: 2724† cm⁻¹ ÷ 1441† cm⁻¹ = 1.89 (no unit), the same as 3027 cm⁻¹ ÷ 1601 cm⁻¹. It is still polystyrene, with every band multiplied by one factor.
+- **First reading.** The IR spectrum arrives with bands at 2724†, 2565† and 1441† cm⁻¹. Asked what the film is now, a student may see the first band and think of an aldehyde C–H. The check is the spacing: 2724† cm⁻¹ ÷ 1441† cm⁻¹ = 1.89 (no unit), the same as 3026 cm⁻¹ ÷ 1601 cm⁻¹. It is still polystyrene, with every band multiplied by one factor.
 - **The stretch.** The student stretches the received bands back onto the rest marks. The control reads 0.900† (no unit).
 - **Calculation 1.** For a falling beacon, received ÷ sent = 1 − √(rₛ/r). So √(rₛ/r) = 0.100† and r = 100† rₛ. With rₛ = 29.5 km for 10 solar masses, the beacon is 2,950† km out and falling at 0.100† c. Accept 95† to 105† rₛ. A wrong answer loses this reading (section 7.2).
 - **Last reading.** The 1601 cm⁻¹ band arrives at 1095† cm⁻¹. The stretch control reads 0.684† (no unit).
@@ -477,7 +477,7 @@ All links are in `data/nasa_links.json`. Each opens in a new browser tab so the 
 
 **Rule:** a spectrum value or a real-mission fact goes into the game only if it has a row in the check log. Keep values in these files, not in code, because the physics reader may change some.
 
-**Still draft:** the IR band tables for the four Stop 1 candidates hold only the bands the puzzle relies on, from textbook group values. Full tables follow the SDBS check. The glucose NMR values are from the literature and also await the SDBS check.
+**Still draft:** the IR band tables for the four Stop 1 candidates hold only the bands the puzzle relies on, from textbook group values. Full tables follow the SDBS check. The glucose NMR values are from the literature and also await the SDBS check. On 2026-11-30 the Stop 1 bands were checked against the NIST Chemistry WebBook where it has a spectrum to compare, the glucose values re-read in their source, and the polystyrene bands moved to the NIST SRM 1921b certificate's values (the check log has the results).
 
 ## 13. Checks before release
 

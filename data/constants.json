@@ -33,7 +33,7 @@
       "ship_orbit_in_rs": 10000,
       "strobe_wavelength_nm": 550, "strobe_period_ms": 5.00, "replay_slowdown": 100,
       "middle_reading_in_rs": 25, "red_edge_of_sight_nm": 700,
-      "polystyrene_rest_cm-1": [3027.1, 2850.7, 1601.4],
+      "polystyrene_rest_cm-1": [3026.44, 2850.20, 1601.38],
       "stretch_snap_cm-1": 2
     },
     "sodium_rest_vacuum_nm": [589.158, 589.756],

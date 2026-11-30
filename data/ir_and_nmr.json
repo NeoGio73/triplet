@@ -5,7 +5,7 @@
   },
   "stop1_ir": {
     "note": "The console draws the whole spectrum from 4000 to 600 cm^-1. The raw display multiplies every band of the correct compound by the Doppler factor 1.0117 (no unit). Only the bands the puzzle and the feedback rely on are listed. Full band tables come after the SDBS check.",
-    "status": "DRAFT. Textbook group values (McMurry). Not yet checked against SDBS.",
+    "status": "DRAFT. Textbook group values (McMurry). Checked against the NIST Chemistry WebBook where it has a spectrum to compare (2026-11-30; docs/data-check-log.md). Not yet checked against SDBS.",
     "correct": "propan-2-one",
     "candidates": {
       "propan-2-one":     { "name": "Propan-2-one (acetone)", "key_bands": [ { "cm-1": 1715, "what": "C=O stretch, ketone" } ] },
@@ -22,14 +22,14 @@
     ]
   },
   "stop5_polystyrene": {
-    "status": "Checked against the IUPAC calibration table as reprinted in a CRC handbook. NIST SRM 1921 certificate still to read.",
-    "rest_bands_cm-1": [3027.1, 2850.7, 1601.4],
-    "shown_rest_cm-1": [3027, 2851, 1601],
-    "reading_at_100_rs_cm-1": [2724, 2566, 1441],
-    "reading_at_10_rs_cm-1": [2070, 1949, 1095]
+    "status": "Checked 2026-11-30 against the NIST SRM 1921b certificate (issued 15 September 2026), Table 2: certified band centroids in vacuum at 23 °C, 3026.44 ± 0.09, 2850.20 ± 0.12 and 1601.38 ± 0.11 cm^-1. The game uses these (data/constants.json). Until then it used the IUPAC calibration table as reprinted in a CRC handbook, 3027.1, 2850.7 and 1601.4 cm^-1.",
+    "rest_bands_cm-1": [3026.44, 2850.20, 1601.38],
+    "shown_rest_cm-1": [3026, 2850, 1601],
+    "reading_at_100_rs_cm-1": [2724, 2565, 1441],
+    "reading_at_10_rs_cm-1": [2069, 1949, 1095]
   },
   "stop4_glucose_nmr": {
-    "status": "From a published data table (PubMed Central PMC2854524). Not yet checked against SDBS.",
+    "status": "From a published data table (Chem. Rev. 2010, doi:10.1021/cr900227t, PubMed Central PMC2854524), re-read 2026-11-30 and matching. Not yet checked against SDBS.",
     "solvent": "D2O",
     "signals": [
       { "what": "H on C1, alpha anomer", "shift_ppm": 5.22, "multiplicity": "doublet", "J_Hz": 3.7, "area": 0.36 },

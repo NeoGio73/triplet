@@ -56,7 +56,7 @@
     { "id": "stop4.triangle", "beat": "stop4", "where": "Visor, after both bodies are marked", "text": "Angle between the star and the gas giant: 60.0°. You are standing on the third corner of the triangle." },
     { "id": "stop4.reference_tube", "beat": "stop4", "where": "Polarimeter, after the reference tube", "text": "Reference tube, D-glucose at {stop4.concentration_g_per_mL|3} g/mL in a 1.00 dm tube: +{stop4.reference_tube_deg|2}°. The instrument works. Now load the asteroid sample." },
     { "id": "stop5.strobe", "beat": "stop5", "where": "Beacon console, before the replay", "text": "The beacon's strobe flashes green, at 550 nm, every 5.00 ms on its own clock. The last {stop5.last_leg_km|0,} km took the beacon {stop5.last_leg_beacon_ms|0} ms, so its signals reached you in one burst. This replay is 100 times slower." },
-    { "id": "stop5.lost_reading", "beat": "stop5", "where": "Beacon console, after a wrong first distance", "text": "That reading is gone: the beacon has fallen on. Use the middle reading instead, with bands at 2422, 2281 and 1281 cm⁻¹." }
+    { "id": "stop5.lost_reading", "beat": "stop5", "where": "Beacon console, after a wrong first distance", "text": "That reading is gone: the beacon has fallen on. Use the middle reading instead, with bands at 2421, 2280 and 1281 cm⁻¹." }
   ],
 
   "mission_cards": [
@@ -126,7 +126,7 @@
         "rule": "Light question. It is logged, costs no reserve and never blocks."
       } },
     { "stop": 5, "id": "method", "title": "The method card",
-      "front_shows": "Two small spectra with arrows: the Stop 1 band sliding down to 1715 cm⁻¹, and the Stop 5 bands stretching back up to 3027, 2851 and 1601 cm⁻¹.",
+      "front_shows": "Two small spectra with arrows: the Stop 1 band sliding down to 1715 cm⁻¹, and the Stop 5 bands stretching back up to 3026, 2850 and 1601 cm⁻¹.",
       "front_text": "No chemistry evidence. Every spectrum on this board had to be corrected before it could be trusted.",
       "says": "It answers a different question: can the other four cards be believed? Yes, because each correction was measured, not assumed.",
       "back": [

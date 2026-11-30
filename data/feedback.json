@@ -505,7 +505,7 @@
     },
     "beacon": {
       "orbit": "The ship keeps a wide orbit at {{orbit}} rₛ ({{orbit_km}} km). Nothing can hover close in, so the beacon falls freely, sending its strobe and its film's IR spectrum all the way.",
-      "film_rest": "Polystyrene film at rest: marker bands at 3027, 2851 and 1601 cm⁻¹.",
+      "film_rest": "Polystyrene film at rest: marker bands at 3026, 2850 and 1601 cm⁻¹.",
       "release": "Release the beacon",
       "clock": "Beacon clock: {{t}} s",
       "fell": "The fall took {{t}} s on the beacon's own clock.",
@@ -525,9 +525,9 @@
         "A different polymer"
       ],
       "film_reasons": {
-        "Still polystyrene, with every band multiplied by one factor": "Right. Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601 = 1.89. Every band moved by one factor.",
-        "An aldehyde: {{b1}} cm⁻¹ is its C–H": "An aldehyde C–H does sit near 2720 cm⁻¹, but check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601. The whole spectrum moved by one factor.",
-        "A different polymer": "Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601. The film has not changed; its light has."
+        "Still polystyrene, with every band multiplied by one factor": "Right. Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3026 ÷ 1601 = 1.89. Every band moved by one factor.",
+        "An aldehyde: {{b1}} cm⁻¹ is its C–H": "An aldehyde C–H does sit near 2720 cm⁻¹, but check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3026 ÷ 1601. The whole spectrum moved by one factor.",
+        "A different polymer": "Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3026 ÷ 1601. The film has not changed; its light has."
       },
       "stretch_how": "Stretch the received bands back onto the rest marks: drag the spectrum sideways, or use ← and → (Shift for small steps).",
       "stretch_read": "Stretch: {{f}} (no unit)",
