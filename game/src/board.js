@@ -7,6 +7,7 @@ import { fillText } from './mission.js';
 import { el } from './ui.js';
 import { multipleChoice } from './widgets.js';
 import { cardFigure } from './cardfigs.js';
+import { aldolFigure } from './aldolanim.js';
 
 export const CARD_STOPS = SCRIPT.evidence_cards.map( c => c.stop );
 
@@ -27,7 +28,7 @@ export function cardFor( stop, m ) {
  * The board as a panel: the question, then every pinned card, front or back.
  * opts: { cards, flipped (Set of stops shown back up), questionState, onFlip( stop ), onAnswer( choice, ok ) }
  */
-export function renderBoard( body, { cards, flipped, questionState, onFlip, onAnswer } ) {
+export function renderBoard( body, { cards, flipped, questionState, onFlip, onAnswer, reduced = false } ) {
 
 	body.append( el( 'p', { class: 'board-q', text: SCRIPT.mission_question } ) );
 	if ( ! cards.length ) { body.append( el( 'p', { class: 'hint', text: 'No cards yet. One is pinned here after each stop.' } ) ); return; }
@@ -50,7 +51,7 @@ export function renderBoard( body, { cards, flipped, questionState, onFlip, onAn
 		} else {
 
 			for ( const p of c.back ) card.append( el( 'p', { text: p } ) );
-			if ( c.animation ) card.append( el( 'figure', { class: 'cardfig', text: 'Graybox: the computed animation of the aldol step goes here.' } ) );
+			if ( c.animation ) card.append( aldolFigure( { reduced } ) ); // the computed aldol step (src/aldolanim.js)
 			if ( c.question ) multipleChoice( card, { prompt: c.question.prompt, choices: c.question.choices, answer: c.question.answer, state: questionState, onPick: onAnswer } );
 
 		}

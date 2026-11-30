@@ -8,6 +8,7 @@ import links from '../../data/nasa_links.json';
 import atomic from '../../data/atomic_lines.json';
 import irnmr from '../../data/ir_and_nmr.json';
 import massSpectra from '../../data/mass_spectra.json';
+import aldolPath from '../../data/aldol_path.json';
 import { createMissions, roundTo, fillText } from './mission.js';
 
 export const K = constants;
@@ -17,6 +18,7 @@ export const LINKS = links.links;
 export const ATOMIC = atomic;
 export const IR_NMR = irnmr;
 export const MS = massSpectra.compounds;
+export const ALDOL = aldolPath; // the computed aldol step on the back of card 4 (tools/aldol_path.py)
 export const MISSIONS = createMissions( constants ); // the seed function (src/mission.js)
 export { roundTo };
 

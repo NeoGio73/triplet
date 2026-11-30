@@ -1,6 +1,6 @@
 # Triplet: credits and licenses
 
-Every third-party model, texture, sound, font or piece of code in the game is listed here with its source and license. Third-party assets go in only when their license is CC0 (handoff section 5).
+Every third-party model, texture, sound, font or piece of code in the game is listed here with its source and license. Third-party assets go in only when their license is CC0 (handoff section 5). The project's own code is under the MIT License and its own content under CC BY 4.0 (`../LICENSE`, `../LICENSE-CONTENT.md`); what is listed here keeps its own terms.
 
 ## Code
 
@@ -43,6 +43,7 @@ Every model and image file in the game is original to this project, except the C
 | Data | Earth's coastlines, filled into Earth's land (`../art/sources/land-50m.json`) | Natural Earth 1:50m land, via the npm package `world-atlas` 2.0.2 (Mike Bostock) | Natural Earth: public domain. The package: ISC |
 | Textures | Wall panels, deck plates, hazard stripes, the signs' plain stand-ins, the clocks, the reserve gauge, the board | Drawn in code in `src/ship.js` | Original to this project |
 | Textures | The signs (`public/textures/signs/*.webp`): placards with their pictograms, the mission patch on the bridge, and the markings painted on the floors | Rendered for this project by `tools/build-signs.mjs`; the pictograms are drawn there | Original to this project. The lettering is Inter (The Inter Project Authors, https://github.com/rsms/inter), SIL Open Font License 1.1; the subset used to render the placards is in `../art/fonts/` with its license, and is not part of the game |
+| Animation | The aldol step on the back of card 4 (`src/aldolanim.js`, `../data/aldol_path.json`) | Computed for this project by `../tools/aldol_path.py` with GFN2-xTB (the tblite package, LGPL, used as a tool and not shipped) and ASE; drawn in code | Original to this project |
 | Images | The pictures on the evidence cards' fronts: an IR spectrum, three mass spectra, a gas chromatogram, two polarimeter fields and the two corrections | Drawn in code by `src/cardfigs.js` from the game's own data (`../data/`) | Original to this project |
 | Sounds | Ship hum, vents, footsteps, chime, switch, engine rumble, radio filter | Synthesized with the Web Audio API in `src/audio.js` and `src/voice.js` | Original to this project |
 | Voice | The flight director's seven radio lines, A1 to A7 (`public/audio/radio/A*.mp3`) | AI-generated speech: Fish Audio text-to-speech API, model `s2.1-pro` (paid), "Wise Professor", a voice the author trained on Fish Audio (id 99ae0fc334dd4331bd7ec75b6f6f2b30); generated 2026-11-29 on the author's account by `tools/record-radio.mjs`. The radio sound is added in the game (`src/voice.js`) | The author's own voice model, used under Fish Audio's terms (https://fish.audio/terms/) |

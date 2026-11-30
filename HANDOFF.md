@@ -374,7 +374,7 @@ The student leaves the ship, collects the grains by hand, and sees the three-bod
   2. Then with the asteroid sample at the same concentration, which goes dark at 0.00°.
 - **Why the reference tube.** It makes the zero a finding and not a faulty instrument.
 - **Task 4.** What does 0.00° mean? Equal amounts of D- and L-glucose. NMR cannot tell mirror images apart, and the polarimeter can.
-- **The overview, now on the back of card 4.** The overview console is removed. How such a sugar is built: small aldehydes joined carbon to carbon by aldol reactions, which make both mirror images in equal amounts. The card back plays the author's computed animation of the aldol step and asks one light question, the reaction type. A closing line notes that life on Earth uses D-sugars and L-amino acids, so a one-handed sample would have been the surprise.
+- **The overview, now on the back of card 4.** The overview console is removed. How such a sugar is built: small aldehydes joined carbon to carbon by aldol reactions, which make both mirror images in equal amounts. The card back plays the author's computed animation of the aldol step and asks one light question, the reaction type. A closing line notes that life on Earth uses D-sugars and L-amino acids, so a one-handed sample would have been the surprise. The animation shows acetaldehyde's enolate adding to acetaldehyde (Section 23.1), computed with GFN2-xTB in implicit water by `tools/aldol_path.py` (`data/aldol_path.json`), from above and from below the C=O, ending as (S)- and (R)-3-hydroxybutanal.
 - **Reward.** Card 4 pinned, the Bennu and Lucy cards, then the burn for the dark companion.
 
 The 0.00° reading is invented. NASA's release on the Bennu sugars does not say whether they are one-handed. The mission card says so, and must not claim otherwise.
@@ -534,7 +534,6 @@ None of these blocks the build. Build with the current values.
 - **The Stop 3 evidence card.** The even-carbon argument is now checked against sources (check log). It holds as a statement about biology. It is evidence, not proof, and the card says so.
 - **The rating and the points.** Recommended: all three ratings earn the same 8 points.
 - **The two voices,** and the final wording of every line in `data/script.json`.
-- **The aldol animation.** Which step the computed animation shows, and the file itself. Until it arrives the card back shows a still scheme.
 - **The choices in section 15.**
 
 **For the physics reader**

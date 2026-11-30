@@ -183,6 +183,16 @@ try {
 		} );
 		ok( 'the 3D card 4 shows its picture too', dark > 5000, `${ dark } dark pixels` );
 		await page.click( '#panel .ecard[data-card="4"] .flip' );
+		// the computed aldol step on the back (src/aldolanim.js): drawn, and moving
+		const aldolShot = () => page.$eval( '#panel .ecard[data-card="4"] figure.cardfig.anim canvas', c => {
+			const d = c.getContext( '2d' ).getImageData( 0, 0, c.width, c.height ).data; let n = 0, h = 0;
+			for ( let i = 0; i < d.length; i += 4 ) if ( d[ i + 3 ] > 0 ) { n ++; h = ( h * 31 + d[ i ] + 7 * d[ i + 1 ] + 13 * d[ i + 2 ] + i ) % 1000000007; }
+			return { n, h };
+		} );
+		await page.waitForTimeout( 300 );
+		const shotA = await aldolShot(); await page.waitForTimeout( 700 ); const shotB = await aldolShot();
+		const back4 = await text( page, '#panel .ecard[data-card="4"]' );
+		ok( 'card 4\'s back plays the computed aldol step, not a placeholder', shotA.n > 5000 && shotA.h !== shotB.h && ! /Graybox/.test( back4 ) && /GFN2-xTB/.test( back4 ), `${ shotA.n } pixels drawn` );
 		const q = SCRIPT.evidence_cards.find( c => c.stop === 4 ).back_question;
 		const wrongChoice = q.choices.find( c => c !== q.answer );
 		const reserveBefore = ( await G( page ) ).reserve;
