@@ -474,10 +474,29 @@ record(bad == 0, f"all {len(legs) * len(halves)} pairs of leg and half-life: bot
 
 # ---------------------------------------------------------------------------
 section("6. Data files, script and seed vectors")
-for name in ("mass_spectra.json", "atomic_lines.json", "ir_and_nmr.json", "nasa_links.json", "constants.json", "script.json", "seed_vectors.json"):
+for name in ("mass_spectra.json", "atomic_lines.json", "ir_and_nmr.json", "nasa_links.json", "constants.json", "script.json", "seed_vectors.json", "aldol_path.json"):
     with open(os.path.join(DATA, name), encoding="utf-8") as fh:
         json.load(fh)
     record(True, f"{name} parses", name)
+
+# the computed aldol step on the back of card 4 (tools/aldol_path.py): the new C-C bond forms, and the path as
+# computed ends at (R)-3-hydroxybutanal (its alkoxide), so its mirror image, drawn beside it, is (S)
+with open(os.path.join(DATA, "aldol_path.json"), encoding="utf-8") as fh:
+    ald = json.load(fh)
+nu, el_c = ald["roles"]["nucleophile_C"], ald["roles"]["electrophile_C"]
+first, last = ald["frames"][0], ald["frames"][-1]
+check("aldol path: new C-C at the start", math.dist(first[nu], first[el_c]), 2.9, 3.1, "Angstrom")
+check("aldol path: new C-C in the product", math.dist(last[nu], last[el_c]), 1.45, 1.75, "Angstrom")
+record(all(math.dist(a[nu], a[el_c]) >= math.dist(b[nu], b[el_c]) - 1e-9 for a, b in zip(ald["frames"], ald["frames"][1:])),
+       "aldol path: the new C-C bond only ever shortens", "aldol path")
+near_atoms = sorted(range(len(last)), key=lambda j: math.dist(last[j], last[el_c]))[1:5]   # the stereocentre's four neighbours
+sym = ald["atoms"]
+o_ = next(j for j in near_atoms if sym[j] == "O"); h_ = next(j for j in near_atoms if sym[j] == "H")
+me = next(j for j in near_atoms if sym[j] == "C" and j != nu)
+vec = lambda j: [last[j][k] - last[h_][k] for k in range(3)]
+a_, b_, c_ = vec(o_), vec(nu), vec(me)   # CIP order: O > CH2CHO > CH3, viewed with H away
+triple = (a_[1] * b_[2] - a_[2] * b_[1]) * c_[0] + (a_[2] * b_[0] - a_[0] * b_[2]) * c_[1] + (a_[0] * b_[1] - a_[1] * b_[0]) * c_[2]
+record(triple < 0, "aldol path: the computed product is (R), its mirror image (S)", "aldol path")
 
 with open(os.path.join(DATA, "mass_spectra.json"), encoding="utf-8") as fh:
     ms = json.load(fh)["compounds"]

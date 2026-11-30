@@ -285,6 +285,7 @@ export function createGame( { params } ) {
 		G.flags.aldol ??= { crossed: [], solved: false };
 		openPanel( 'Evidence board', b => renderBoard( b, {
 			cards: cardsList(), flipped, questionState: G.flags.aldol,
+			reduced: options.motion || matchMedia( '(prefers-reduced-motion: reduce)' ).matches,
 			onFlip( stop ) { if ( flipped.has( stop ) ) flipped.delete( stop ); else flipped.add( stop ); view.flipCard( stop, flipped.has( stop ) ); audio.switchClick(); openBoard(); },
 			// the light question: logged, costs no reserve, never blocks
 			onAnswer( choice, ok ) { answer( 'Card 4: the reaction that joins the two aldehydes', choice, ok ); }
