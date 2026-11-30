@@ -45,8 +45,8 @@ This runs every check but the links, each of which can also be run on its own:
 | Command | What it checks |
 | --- | --- |
 | `npm run test:seed` | The seed function in `src/mission.js` against `../data/seed_vectors.json` (seeds 0, 1, 42 and 2211, the generator and the name hash), then against `../tools/mission_values.py` itself for 600 more seeds, 14 names (accents, other scripts, spaces), every script and feedback line with a number, and both vial readings for all 861 leg and half-life pairs. Node only, about a second |
-| `npm run test:shell` | Build step 1 in headless Chromium (88 checks) |
-| `npm run test:step2` | Build step 2 in headless Chromium (72 checks), with the game's numbers compared with `../data/seed_vectors.json`, not with the game's own function, and the picture on each card's front, on the board panel and on the 3D card |
+| `npm run test:shell` | Build step 1 in headless Chromium (89 checks) |
+| `npm run test:step2` | Build step 2 in headless Chromium (79 checks), with the game's numbers compared with `../data/seed_vectors.json`, not with the game's own function, and the picture on each card's front, on the board panel and on the 3D card, and the time played in each beat: in the log beside the plan, not counted while paused, and kept through a reload |
 | `npm run test:step4` | Build step 4 in headless Chromium (55 checks): Stop 2 in 3D with a wrong period and the wait of one orbit, in Flat mode with the noisy spectra (all three grains still named), and with the carry left to finish by itself |
 | `npm run test:step3` | Build step 3 in headless Chromium (76 checks): Departure and Stop 1 played by hand in 3D (seed 0, with the mistakes of handoff 7.2) and in Flat mode (seed 42, with every hands-on action left to finish by itself) |
 | `npm run test:step5` | Build step 5 in headless Chromium (160 checks): Stops 3, 4 and 5 played by hand in 3D at seed 0 with the mistakes of handoff 7.2, and in Flat mode at seeds 42 and 2211 with this student's numbers and the hands-on actions left to finish by themselves |
@@ -249,6 +249,8 @@ The title screen turns the name or ID into a seed (FNV-1a), and shows it as it i
 `game.mistake( { what, recovery, cost } )` logs a mistake and spends 1 unit of reserve while there is any. At 0 units the recovery still happens and the mistake is only logged. `game.answer( question, given, ok )` logs an answer. Steps 3 to 5 call these from each console. The rating is Clean at 6 units, Recovered at 1 to 5 and Rough at 0, taken from `../data/constants.json`.
 
 The mission log is on the pause screen (Mission log). It shows the seed, both clocks, the reserve, the rating so far and every entry. In the debrief (step 6) it also lists all the links.
+
+Under the entries, "Time played" gives the minutes and seconds spent in each beat beside its planned minutes (`time_budget_min` in `../data/constants.json`: Departure 3, Stops 1 to 3 and 5 8 each, Stop 4 12, Return and debrief 5, 52 in all) and the difference, shown in yellow when over; beats not reached say "not yet". The count (`G.played`, seconds per beat) runs while the student plays, the time-lapses and any restarts of a stop included, and stops on the pause screen, while the tab is hidden and at the debrief. It is saved with the game, not with the checkpoint, so neither "Restart this stop" nor a reload takes time back: it is written at the start of each beat, on the pause screen, and when the tab is hidden or closed. A timed play-through can read each stop's time from the log, on the pause screen or in the debrief.
 
 ## The evidence board (handoff 7.1)
 

@@ -111,9 +111,11 @@ try {
 		await page.evaluate( () => window.__game.game.showPause() );
 		ok( 'the pause screen shows the beat, the reserve, the seed and the tier', /Return: Return and debrief · reserve 6 of 6 units · seed 0 · graphics/.test( await text( page, '#pauseInfo' ) ), await text( page, '#pauseInfo' ) );
 		ok( 'the pause screen has the tier buttons', ( await page.$$( '#tierBarPause button' ) ).length === 5 );
+		const before = await page.evaluate( () => ( { ...window.__game.G.played } ) );
 		await page.click( '#btnRestartBeat' );
 		await page.waitForTimeout( 500 );
 		ok( 'Restart this stop goes back to its start', ( await G( page ) ).beat === 'return' && ! ( await visible( page, '#pause' ) ) );
+		ok( 'Restart this stop keeps the time already played', await page.evaluate( b => Object.keys( b ).length === 7 && Object.entries( b ).every( ( [ k, v ] ) => window.__game.G.played[ k ] >= v ) && window.__game.G.played.return > b.return, before ), JSON.stringify( before ) );
 		// choosing a tier by hand is remembered with the save
 		await page.evaluate( () => window.__game.game.showPause() );
 		await page.click( '#tierBarPause button[data-tier="low"]' );

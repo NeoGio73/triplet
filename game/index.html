@@ -118,6 +118,8 @@
 	table.log .kind { color: var(--dim); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
 	table.log tr.k-mistake td { color: var(--bad); }
 	.logscroll { max-height: 40vh; overflow: auto; border-top: 1px solid var(--line); }
+	table.log.time { width: auto; } table.log.time th:not(:first-child) { text-align: right; padding-right: 16px; } table.log.time td:not(:first-child) { font-family: var(--mono); font-size: 12px; text-align: right; padding-right: 16px; }
+	table.log.time tr.over td:nth-child(4) { color: var(--warn); } table.log.time tr.total td { border-top: 1px solid var(--line); }
 	.pauselog { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
 	ul.links-list { margin: 2px 0 8px; padding-left: 18px; } ul.links-list a { color: var(--blue); }
 	#flatPin.outlined, .outlined { outline: 3px solid var(--warn); outline-offset: 3px; animation: pulse 1.2s ease-in-out infinite; }

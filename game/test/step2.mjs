@@ -97,7 +97,23 @@ try {
 		const logText = await text( page, '#pauseLog' );
 		ok( 'the mission log shows the seed, both clocks, the reserve and the rating', logText.includes( '42' ) && /Ship clock\s*\d/.test( logText ) && /Earth clock\s*\d/.test( logText ) && /0 of 6 units/.test( logText ) && /Rough/.test( logText ) );
 		ok( 'the mission log lists the mistakes, the recoveries and the answers', /A correction burn/.test( logText ) && /Spent 1 unit/.test( logText ) && /No reserve spent/.test( logText ) && /ester \(wrong\)/.test( logText ) );
+
+		// ---- time played: per beat, beside the plan, not counted while paused, kept in the save
+		const played = () => page.evaluate( () => ( { ...window.__game.G.played } ) );
+		const p1 = await played();
+		ok( 'time played is counted for each beat reached', p1.departure > 0 && p1.stop1 > 0 && p1.stop2 === undefined, JSON.stringify( p1 ) );
+		await page.waitForTimeout( 700 );
+		ok( 'time on the pause screen is not counted', ( await played() ).stop1 === p1.stop1 );
+		ok( 'pausing saves the time played so far', ( await saved( page ) ).played?.stop1 === p1.stop1 );
+		const rows = await page.$$eval( '#pauseLog table.time tr', trs => trs.map( tr => [ ...tr.children ].map( c => c.textContent.trim() ) ) );
+		const budget = K.game.time_budget_min, plan = { Departure: budget.departure, 'Stop 1': budget.stop1, 'Stop 2': budget.stop2, 'Stop 3': budget.stop3, 'Stop 4': budget.stop4, 'Stop 5': budget.stop5, Return: budget.return_and_debrief };
+		const byName = Object.fromEntries( rows.slice( 1 ).map( r => [ r[ 0 ], r ] ) );
+		const mm = sec => { const s = Math.round( sec ); return `${ Math.floor( s / 60 ) }:${ String( s % 60 ).padStart( 2, '0' ) }`; };
+		ok( 'the log\'s "Time played" lists every beat beside its planned minutes, from data/constants.json', /Time played/.test( logText ) && rows.length === 9 && Object.entries( plan ).every( ( [ k, v ] ) => byName[ k ]?.[ 2 ] === `${ v } min` ) && byName.Total?.[ 2 ] === `${ Object.values( budget ).reduce( ( a, b ) => a + b, 0 ) } min`, JSON.stringify( rows ) );
+		ok( 'beats played show m:ss and the difference from the plan; the rest say "not yet"', byName.Departure[ 1 ] === mm( p1.departure ) && byName[ 'Stop 1' ][ 1 ] === mm( p1.stop1 ) && /^\u2212\d+:\d\d$/.test( byName[ 'Stop 1' ][ 3 ] ) && byName[ 'Stop 2' ][ 1 ] === 'not yet' && byName.Return[ 1 ] === 'not yet' && byName.Total[ 1 ] === mm( p1.departure + p1.stop1 ), JSON.stringify( rows ) );
 		await page.click( '#btnResume' );
+		await page.waitForTimeout( 400 );
+		ok( 'the count goes on after the pause', ( await played() ).stop1 > p1.stop1 );
 
 		// ---- the evidence board: the card comes out, is carried, and is pinned at the board
 		await finishStop( page );
@@ -153,6 +169,7 @@ try {
 		g = await G( page );
 		ok( 'after a reload: the same seed, reserve and cards', g.seed === 42 && g.reserve === 0 && g.cards.join() === '1,2' );
 		ok( 'after a reload the cards hang on the board again', await page.evaluate( () => window.__game.view.debug.S.cards[ 1 ].group.visible && window.__game.view.debug.S.cards[ 2 ].group.visible ) );
+		ok( 'after a reload the time played is kept', await page.evaluate( p => [ 'departure', 'stop1', 'stop2' ].every( k => window.__game.G.played[ k ] === p[ k ] ) && window.__game.G.played.stop3 >= ( p.stop3 || 0 ), s.played ) && s.played.stop2 > 0 );
 
 		// ---- card 4 and its light question: logged, costs nothing, crossed out when wrong
 		await advance( page ); // Stop 4

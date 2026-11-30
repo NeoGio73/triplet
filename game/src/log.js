@@ -31,6 +31,39 @@ export function entry( G, kind, text, extra = {} ) {
 
 const KIND = { beat: 'Stop', answer: 'Answer', mistake: 'Mistake', card: 'Card', verdict: 'Verdict', note: 'Note' };
 
+/** Seconds as m:ss; with `sign`, a difference such as +1:20 or −0:45. */
+export function mmss( sec, sign = false ) {
+
+	const s = Math.round( Math.abs( sec ) ), t = `${ Math.floor( s / 60 ) }:${ String( s % 60 ).padStart( 2, '0' ) }`;
+	return sign ? ( s === 0 ? '0:00' : ( sec > 0 ? '+' : '−' ) + t ) : t;
+
+}
+
+/** The time played in each beat beside the plan (data/constants.json, time_budget_min), and the totals. */
+function timeTable( G ) {
+
+	const played = G.played || {}, now = BEATS.findIndex( b => b.key === G.beat );
+	const t = el( 'table', { class: 'log time' } );
+	t.append( el( 'tr', {}, ...[ 'Where', 'Played', 'Planned', 'Difference' ].map( h => el( 'th', { text: h } ) ) ) );
+	let sum = 0, plan = 0, all = true;
+	BEATS.forEach( ( b, i ) => {
+
+		const p = played[ b.key ], reached = p !== undefined || i <= now, planned = b.min * 60;
+		plan += planned;
+		if ( reached ) sum += p || 0; else all = false;
+		const diff = ( p || 0 ) - planned;
+		t.append( el( 'tr', { class: 'beat-' + b.key + ( reached && diff > 0 ? ' over' : '' ) },
+			el( 'td', { text: beatName( b.key ).replace( /:.*/, '' ) } ),
+			el( 'td', { text: reached ? mmss( p || 0 ) : 'not yet' } ),
+			el( 'td', { text: `${ b.min } min` } ),
+			el( 'td', { text: reached ? mmss( diff, true ) : '' } ) ) );
+
+	} );
+	t.append( el( 'tr', { class: 'total' }, el( 'td', { text: 'Total' } ), el( 'td', { text: mmss( sum ) } ), el( 'td', { text: `${ plan / 60 } min` } ), el( 'td', { text: all ? mmss( sum - plan, true ) : '' } ) ) );
+	return t;
+
+}
+
 /** The mission log as a page: the facts at the top, every entry, the rating, and (at the end) all the links. */
 export function renderLog( body, G, { links = false, final = false, verdict = '' } = {} ) {
 
@@ -56,6 +89,10 @@ export function renderLog( body, G, { links = false, final = false, verdict = ''
 	}
 
 	body.append( el( 'div', { class: 'logscroll' }, t ) );
+
+	body.append( el( 'h3', { text: 'Time played' } ) );
+	body.append( timeTable( G ) );
+	body.append( el( 'p', { class: 'hint', text: 'Counted while you play, restarts included. Time on the pause screen or with the tab hidden is left out, and the count stops at the debrief. The plan is a guide, not a limit.' } ) );
 
 	if ( links ) {
 
