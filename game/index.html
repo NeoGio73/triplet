@@ -86,7 +86,7 @@
 
 	/* the evidence board and its cards */
 	.board-q { font-size: 16px; border-left: 3px solid var(--blue); padding: 4px 10px; margin: 4px 0 12px; }
-	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
 	.ecard { background: #f3efe4; color: #1d2226; padding: 10px 12px; border-radius: 3px; display: flex; flex-direction: column; }
 	.ecard.back { background: #e6e0cf; }
 	.ecard.strongest { box-shadow: 0 0 0 2px #c79a3a; }
@@ -95,6 +95,10 @@
 	.ecard p { margin: 5px 0; font-size: 13px; }
 	.ecard .says { font-weight: 600; }
 	.ecard .cardfig { margin: 4px 0; padding: 14px 8px; border: 1px dashed #8a877c; color: #5a5a52; font-size: 12px; font-style: italic; text-align: center; }
+	/* the picture on a card's front (src/cardfigs.js), with what it shows under it */
+	.ecard .cardfig.pic { padding: 6px 4px 4px; border: 1px solid #d6d0bf; background: #f8f5ec; font-style: normal; }
+	.ecard .cardfig.pic svg { display: block; width: 100%; height: auto; }
+	.ecard .cardfig.pic figcaption { margin-top: 4px; color: #5a5a52; font-size: 11.5px; font-style: italic; }
 	.ecard .actions { margin-top: auto; padding-top: 6px; }
 	.ecard .btn.ghost { color: #1d2226; border-color: #8a877c; padding: 4px 10px; }
 	.ecard .choice { background: #fff; color: #1d2226; border-color: #8a877c; }

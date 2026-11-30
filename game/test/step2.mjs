@@ -162,6 +162,26 @@ try {
 		await page.waitForSelector( '#panel .ecard[data-card="4"]' );
 		ok( 'card 4 is marked as the strongest card', ( await text( page, '#panel .ecard[data-card="4"] header' ) ).includes( 'the strongest card' ) );
 		ok( 'card 4\'s front gives this student\'s reference tube', ( await text( page, '#panel .ecard[data-card="4"]' ) ).includes( `+${ m.stop4.reference_tube_deg.toFixed( 2 ) }°` ) );
+
+		// ---- the pictures on the fronts (src/cardfigs.js): the spectrum or reading that earned each card
+		const figs = await page.$$eval( '#panel .ecard:not(.back)', cards => Object.fromEntries( cards.map( c => {
+			const svg = c.querySelector( 'figure.cardfig.pic svg' ), cap = c.querySelector( 'figure.cardfig.pic figcaption' );
+			return [ c.dataset.card, { svg: !! svg, words: svg ? [ ...svg.querySelectorAll( 'text' ) ].map( t => t.textContent ) : [], label: svg?.getAttribute( 'aria-label' ), cap: cap?.textContent, wide: svg ? svg.getBoundingClientRect().width : 0 } ];
+		} ) ) );
+		ok( 'cards 1 to 4 each have a picture, described by its caption', [ 1, 2, 3, 4 ].every( s => figs[ s ]?.svg && figs[ s ].cap && figs[ s ].label === figs[ s ].cap ), JSON.stringify( Object.keys( figs ) ) );
+		ok( 'the pictures are drawn large enough to read', [ 1, 2, 3, 4 ].every( s => figs[ s ].wide >= 280 ), [ 1, 2, 3, 4 ].map( s => Math.round( figs[ s ].wide ) ).join() );
+		ok( 'card 1: the corrected IR spectrum, C=O at 1715', figs[ 1 ].words.includes( 'C=O 1715 cm⁻¹' ) );
+		ok( 'card 2: three mass spectra with tallest peaks 43, 91 and 30', [ '43', '91', '30', 'M⁺ 102', 'M⁺ 120', 'M⁺ 73' ].every( w => figs[ 2 ].words.includes( w ) ) );
+		ok( 'card 3: three GC peaks, C₁₁, C₁₂ and C₁₃', [ 'C₁₁', 'C₁₂', 'C₁₃' ].every( w => figs[ 3 ].words.includes( w ) ) );
+		ok( 'card 4: the sample at 0.00° beside this student\'s reference tube', figs[ 4 ].words.includes( '0.00°' ) && figs[ 4 ].words.includes( `+${ m.stop4.reference_tube_deg.toFixed( 2 ) }°` ) );
+		// the 3D card carries the same picture: card 4's two dark fields of view are painted on its front texture
+		await page.waitForTimeout( 500 );
+		const dark = await page.evaluate( () => {
+			const cv = window.__game.view.debug.S.cards[ 4 ].faces.front.canvas, d = cv.getContext( '2d' ).getImageData( 0, 120, cv.width, 240 ).data;
+			let n = 0; for ( let i = 0; i < d.length; i += 4 ) if ( d[ i ] < 70 && d[ i + 1 ] < 70 && d[ i + 2 ] < 70 ) n ++;
+			return n;
+		} );
+		ok( 'the 3D card 4 shows its picture too', dark > 5000, `${ dark } dark pixels` );
 		await page.click( '#panel .ecard[data-card="4"] .flip' );
 		const q = SCRIPT.evidence_cards.find( c => c.stop === 4 ).back_question;
 		const wrongChoice = q.choices.find( c => c !== q.answer );
@@ -183,6 +203,8 @@ try {
 		await finishStop( page );
 		await page.evaluate( () => window.__game.game.use( 'board' ) );
 		await page.evaluate( () => window.__game.game.use( 'board' ) );
+		const fig5 = await page.$$eval( '#panel .ecard[data-card="5"] figure.cardfig.pic svg text', t => t.map( x => x.textContent ) );
+		ok( 'card 5: both corrections, with this student\'s raw band', fig5.includes( String( m.stop1[ 'raw_band_cm-1' ] ) ) && fig5.includes( '1715' ) && fig5.includes( '3027, 2851, 1601 cm⁻¹' ), fig5.join( ' | ' ) );
 		await page.click( '#panel .ecard[data-card="5"] .flip' );
 		const back5 = await text( page, '#panel .ecard[data-card="5"]' );
 		ok( 'card 5\'s back gives this student\'s three factors', back5.includes( m.stop1.doppler_factor.toFixed( 4 ) ) && back5.includes( m.stop5.first_factor.toFixed( 3 ) ) && back5.includes( m.stop5.last_factor.toFixed( 3 ) ) );
