@@ -487,7 +487,7 @@ Extend Daughter's automated playthrough test to prove these eight things.
 - [ ] Three other seeds (1, 42 and 2211) finish, with every answer matching `data/seed_vectors.json`, which is computed independently of the game's own function.
 - [ ] No state exists in which the student cannot reach the completion code. The test plays one run with every answer wrong, the reserve at 0 and all impactors missed.
 - [ ] Every action completes in Flat mode.
-- [ ] Each physical action takes under 30 s in the test run, and the whole run takes 52 min, give or take 5 min.
+- [ ] Each physical action takes under 30 s in the test run, and the whole run takes 52 min, give or take 5 min. The mission log's "Time played" gives each stop's time beside its budget.
 - [ ] Saving and resuming works at the start of every stop.
 - [ ] Every recorded line, including the new voice on return, shows captions.
 - [ ] No part of the game asks for or responds to a controller.

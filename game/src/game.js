@@ -41,6 +41,15 @@ const ACTION_PANEL = { throttle: 'throttle', star: 'window', basin: 'window', mo
 const ARRIVAL_RADIO = { departure: 'A1', stop2: 'A4', stop3: 'A5', stop4: 'A6', stop5: 'A7', return: 'B1' };
 const stopNumber = key => { const m = /^stop(\d)$/.exec( key || '' ); return m ? + m[ 1 ] : null; };
 
+// the saved seconds per beat, kept only for known beats and finite, non-negative numbers
+function playedFrom( p ) {
+
+	const out = {};
+	if ( p && typeof p === 'object' ) for ( const b of BEATS ) if ( Number.isFinite( p[ b.key ] ) && p[ b.key ] >= 0 ) out[ b.key ] = p[ b.key ];
+	return out;
+
+}
+
 export function createGame( { params } ) {
 
 	const audio = new AudioRig();
@@ -64,6 +73,9 @@ export function createGame( { params } ) {
 		tier: saved?.tier || null, // { key, auto } from the 3D view; Flat mode leaves it as it was
 		// kept from the saved game, so saving a preference on the title screen never loses it
 		checkpoint: saved?.checkpoint || null, ended: !! saved?.ended,
+		// seconds of play in each beat, for the mission log's "Time played" (kept outside the checkpoint, so restarting a
+		// stop or reloading the page never takes time back)
+		played: playedFrom( saved?.played ),
 		playing: false, paused: false, busy: false
 	};
 
@@ -72,8 +84,12 @@ export function createGame( { params } ) {
 
 	// ---------------------------------------------------------------- saving (handoff 7.5)
 
-	const record = () => ( { v: SAVE_VERSION, options, tier: G.tier, ended: G.ended, checkpoint: G.checkpoint || null } );
+	const record = () => ( { v: SAVE_VERSION, options, tier: G.tier, ended: G.ended, checkpoint: G.checkpoint || null, played: G.played } );
 	const savePrefs = () => store.set( record() );
+	// the time played so far is saved when the tab is hidden or closed, not only at the start of each beat
+	const keepPlayed = () => { if ( G.playing ) savePrefs(); };
+	document.addEventListener( 'visibilitychange', () => { if ( document.hidden ) keepPlayed(); } );
+	addEventListener( 'pagehide', keepPlayed );
 
 	// the snapshot taken at the start of a beat: what Continue and "Restart this stop" go back to
 	function takeCheckpoint() {
@@ -605,7 +621,7 @@ export function createGame( { params } ) {
 
 		setSeed( titleSeed() );
 		G.name = $( 'nameInput' ).value.trim();
-		G.reserve = RESERVE; G.log = []; G.cards = []; G.flags = {}; G.clocks = createClocks(); G.ended = false;
+		G.reserve = RESERVE; G.log = []; G.cards = []; G.flags = {}; G.clocks = createClocks(); G.ended = false; G.played = {};
 		enter();
 		beginBeat( 'departure' );
 
@@ -624,6 +640,7 @@ export function createGame( { params } ) {
 
 		if ( ! G.playing || G.paused ) return;
 		G.paused = true;
+		savePrefs(); // keeps the time played so far
 		const where = store.persistent === false ? 'This browser is not letting the game save, so progress lasts only until the page is closed. Opening the game in a new tab may help.' : 'The game saves in this browser at the start of every stop.';
 		$( 'pauseInfo' ).textContent = `${ beatName( G.beat ) } · reserve ${ G.reserve } of ${ RESERVE } units · seed ${ G.seed } · ${ view.pauseInfo() }`;
 		$( 'pauseSave' ).textContent = where;
@@ -698,6 +715,8 @@ export function createGame( { params } ) {
 	function tick( dt ) {
 
 		if ( G.playing && ! G.paused && ! G.busy ) { G.clocks.tickSeconds( dt ); refreshClocks(); }
+		// time played: everything but the pause screen and a hidden tab, the time-lapses included; it stops at the debrief
+		if ( G.playing && ! G.paused && ! G.ended && G.beat && ! document.hidden ) G.played[ G.beat ] = ( G.played[ G.beat ] || 0 ) + dt;
 		tickHandsOn( dt );
 		beat?.tick?.( dt );
 
