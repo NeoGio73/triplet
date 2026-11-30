@@ -8,7 +8,7 @@
 //   the clock rate there, and why the signal ends  ->  card 5  ->  the Gaia BH1 card  ->  the burn for home
 //
 // Mistakes (handoff 7.2): a wrong first reading, the factor or the distance from it, loses that reading as the beacon
-// falls on; the middle reading is used instead (25 rₛ, bands at 2422, 2281 and 1281 cm⁻¹, factor 0.800), and no
+// falls on; the middle reading is used instead (25 rₛ, bands at 2421, 2280 and 1281 cm⁻¹, factor 0.800), and no
 // reserve is spent. The film question, the middle and the last distance cost nothing (feedback, then the worked
 // answer). The search and the stretches are hands-on: outlined after 20 s, done by themselves after 30 s.
 //

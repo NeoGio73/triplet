@@ -224,7 +224,7 @@ def fixed_values():
             "ship_orbit_km": round_to(s5["ship_orbit_in_rs"] * RS_KM, 0),
             "beacon_fall_time_s": round_to(fall_time_s(s5["ship_orbit_in_rs"], mid), 1),
             "rest_bands_shown_cm-1": [round_to(x, 0) for x in POLYSTYRENE],
-            "band_spacing_3027_over_1601": round_to(POLYSTYRENE[0] / POLYSTYRENE[2], 3),
+            "band_spacing_3026_over_1601": round_to(POLYSTYRENE[0] / POLYSTYRENE[2], 3),
             "middle_reading": {
                 "at_rs": mid,
                 "factor": round_to(falling_factor(mid), 3),

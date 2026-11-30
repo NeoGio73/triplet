@@ -204,7 +204,7 @@ try {
 		await page.evaluate( () => window.__game.game.use( 'board' ) );
 		await page.evaluate( () => window.__game.game.use( 'board' ) );
 		const fig5 = await page.$$eval( '#panel .ecard[data-card="5"] figure.cardfig.pic svg text', t => t.map( x => x.textContent ) );
-		ok( 'card 5: both corrections, with this student\'s raw band', fig5.includes( String( m.stop1[ 'raw_band_cm-1' ] ) ) && fig5.includes( '1715' ) && fig5.includes( '3027, 2851, 1601 cm⁻¹' ), fig5.join( ' | ' ) );
+		ok( 'card 5: both corrections, with this student\'s raw band', fig5.includes( String( m.stop1[ 'raw_band_cm-1' ] ) ) && fig5.includes( '1715' ) && fig5.includes( '3026, 2850, 1601 cm⁻¹' ), fig5.join( ' | ' ) );
 		await page.click( '#panel .ecard[data-card="5"] .flip' );
 		const back5 = await text( page, '#panel .ecard[data-card="5"]' );
 		ok( 'card 5\'s back gives this student\'s three factors', back5.includes( m.stop1.doppler_factor.toFixed( 4 ) ) && back5.includes( m.stop5.first_factor.toFixed( 3 ) ) && back5.includes( m.stop5.last_factor.toFixed( 3 ) ) );

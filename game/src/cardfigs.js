@@ -5,7 +5,7 @@
 //
 // The SVG carries its own colours and fonts, because an SVG drawn as an image onto a canvas gets no CSS from the page.
 
-import { MS } from './data.js';
+import { MS, K } from './data.js';
 import { irTransmittance } from './spectra.js';
 
 export const FIG_W = 300, FIG_H = 140;
@@ -117,12 +117,12 @@ function card5( m ) {
 	}
 	// Stop 5: the received bands (dashed) and the rest marks they stretch back to (solid)
 	{
-		const got = m.stop5[ 'first_bands_cm-1' ], rest = [ 3027, 2851, 1601 ], lo = 1300, hi = 3200, box = { x: 138, y: 30, w: 154, h: 72 };
+		const got = m.stop5[ 'first_bands_cm-1' ], rest = K.game.stop5[ 'polystyrene_rest_cm-1' ].map( Math.round ), lo = 1300, hi = 3200, box = { x: 138, y: 30, w: 154, h: 72 };
 		const a = irTrace( got.map( v => [ v, 0.7, 14 ] ), lo, hi, box, { stroke: DIM, dash: '3 2' } ), b = irTrace( rest.map( v => [ v, 0.7, 14 ] ), lo, hi, box );
 		s += txt( box.x + box.w / 2, 11, 'Stop 5: stretched back up', { size: 10.5, weight: 600 } );
 		s += line( box.x, box.y + box.h, box.x + box.w, box.y + box.h, DIM ) + a.svg + b.svg;
 		got.forEach( ( v, i ) => { const y = box.y - 4 - ( i % 2 ) * 7; s += line( a.X( v ), y, b.X( rest[ i ] ) + 6, y, MARK, 1.4 ) + arrowHead( b.X( rest[ i ] ), y, - 1, MARK ); } );
-		// 3027 and 2851 sit too close to label one by one, so the three rest positions are one line under the axis
+		// the two highest rest bands sit too close to label one by one, so the three rest positions are one line under the axis
 		s += txt( box.x + box.w / 2, box.y + box.h + 13, rest.join( ', ' ) + ' cm⁻¹', { size: 10, weight: 600 } );
 	}
 	s += txt( FIG_W / 2, FIG_H - 2, 'dashed: as received · solid: corrected', { size: 10, fill: DIM } );

@@ -53,17 +53,17 @@
    "ship_orbit_km": 295000,
    "beacon_fall_time_s": 65.6,
    "rest_bands_shown_cm-1": [
-    3027,
-    2851,
+    3026,
+    2850,
     1601
    ],
-   "band_spacing_3027_over_1601": 1.89,
+   "band_spacing_3026_over_1601": 1.89,
    "middle_reading": {
     "at_rs": 25,
     "factor": 0.8,
     "bands_cm-1": [
-     2422,
-     2281,
+     2421,
+     2280,
      1281
     ],
     "accept_rs": [
@@ -200,7 +200,7 @@
     "first_factor": 0.9,
     "first_bands_cm-1": [
      2724,
-     2566,
+     2565,
      1441
     ],
     "first_distance_km": 2950,
@@ -212,7 +212,7 @@
     "last_reading_rs": 10.0,
     "last_factor": 0.684,
     "last_bands_cm-1": [
-     2070,
+     2069,
      1949,
      1095
     ],
@@ -398,7 +398,7 @@
     "first_reading_rs": 86,
     "first_factor": 0.892,
     "first_bands_cm-1": [
-     2701,
+     2700,
      2543,
      1429
     ],
@@ -412,7 +412,7 @@
     "last_factor": 0.728,
     "last_bands_cm-1": [
      2203,
-     2075,
+     2074,
      1166
     ],
     "last_distance_km": 398,
@@ -597,8 +597,8 @@
     "first_reading_rs": 106,
     "first_factor": 0.903,
     "first_bands_cm-1": [
-     2733,
-     2574,
+     2732,
+     2573,
      1446
     ],
     "first_distance_km": 3130,
@@ -796,7 +796,7 @@
     "first_reading_rs": 95,
     "first_factor": 0.897,
     "first_bands_cm-1": [
-     2717,
+     2716,
      2558,
      1437
     ],
@@ -810,7 +810,7 @@
     "last_factor": 0.676,
     "last_bands_cm-1": [
      2045,
-     1926,
+     1925,
      1082
     ],
     "last_distance_km": 280,

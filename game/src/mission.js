@@ -204,7 +204,7 @@ export function createMissions( K ) {
 				ship_orbit_km: roundTo( s5.ship_orbit_in_rs * RS_KM, 0 ),
 				beacon_fall_time_s: roundTo( fallTimeS( s5.ship_orbit_in_rs, mid ), 1 ),
 				'rest_bands_shown_cm-1': POLYSTYRENE.map( x => roundTo( x, 0 ) ),
-				band_spacing_3027_over_1601: roundTo( POLYSTYRENE[ 0 ] / POLYSTYRENE[ 2 ], 3 ),
+				band_spacing_3026_over_1601: roundTo( POLYSTYRENE[ 0 ] / POLYSTYRENE[ 2 ], 3 ),
 				middle_reading: {
 					at_rs: mid,
 					factor: roundTo( fallingFactor( mid ), 3 ),
