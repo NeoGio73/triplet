@@ -477,7 +477,7 @@ All links are in `data/nasa_links.json`. Each opens in a new browser tab so the 
 
 **Rule:** a spectrum value or a real-mission fact goes into the game only if it has a row in the check log. Keep values in these files, not in code, because the physics reader may change some.
 
-**Still draft:** the IR band tables for the four Stop 1 candidates hold only the bands the puzzle relies on, from textbook group values. Full tables follow the SDBS check. The glucose NMR values are from the literature and also await the SDBS check.
+**Still draft:** the IR band tables for the four Stop 1 candidates hold only the bands the puzzle relies on, from textbook group values. Full tables follow the SDBS check. The glucose NMR values are from the literature and also await the SDBS check. On 2026-11-30 the Stop 1 bands were checked against the NIST Chemistry WebBook where it has a spectrum to compare, the glucose values re-read in their source, and the polystyrene bands read against the NIST SRM 1921b certificate (the check log has the results, and one decision for the author).
 
 ## 13. Checks before release
 
