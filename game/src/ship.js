@@ -821,9 +821,33 @@ export function drawBoard( canvas, question, pinned ) {
 
 }
 
-/** One side of an evidence card (the words come from data/script.json through src/board.js cardFor). */
-export function drawCard( canvas, card, side ) {
+// the card pictures (src/cardfigs.js) as images, one per distinct SVG, decoded once
+const figImages = new Map();
+function figureImage( svg, onLoad ) {
 
+	let img = figImages.get( svg );
+	if ( ! img ) {
+
+		img = new Image();
+		figImages.set( svg, img );
+		img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent( svg );
+
+	}
+
+	if ( img.complete && img.naturalWidth ) return img;
+	img.addEventListener( 'load', onLoad, { once: true } );
+	return null;
+
+}
+
+/**
+ * One side of an evidence card (the words come from data/script.json through src/board.js cardFor, the front's
+ * picture from src/cardfigs.js). The picture is an image that may still be decoding: then the card is drawn without
+ * it, drawn again when it arrives, and onRedraw() is called so the caller can update its texture.
+ */
+export function drawCard( canvas, card, side, onRedraw ) {
+
+	canvas.__card = card;
 	const x = canvas.getContext( '2d' ), W = canvas.width, H = canvas.height;
 	x.fillStyle = side === 'front' ? '#f6f3ea' : '#e9e3d2'; x.fillRect( 0, 0, W, H );
 	if ( card.strongest ) { x.strokeStyle = '#c79a3a'; x.lineWidth = 10; x.strokeRect( 5, 5, W - 10, H - 10 ); }
@@ -836,7 +860,14 @@ export function drawCard( canvas, card, side ) {
 	const para = ( t, font, lh, gapAfter = 10 ) => { x.font = font; y = wrapLeft( x, t, 22, y, W - 44, lh ) + gapAfter; };
 	if ( side === 'front' ) {
 
-		x.fillStyle = '#5a5a52'; para( card.frontShows, `italic 400 19px ${ FONT }`, 23, 14 );
+		// the picture: the spectrum or reading that earned the card, full width under the title
+		const fw = W - 40, fh = Math.round( fw * 140 / 300 );
+		x.fillStyle = '#f8f5ec'; x.fillRect( 20, y - 6, fw, fh + 12 );
+		x.strokeStyle = '#d6d0bf'; x.lineWidth = 2; x.strokeRect( 20, y - 6, fw, fh + 12 );
+		// (a picture that arrives after this canvas has moved on to another card is not painted over it)
+		const img = card.figure ? figureImage( card.figure, () => { if ( canvas.__card !== card ) return; drawCard( canvas, card, side, onRedraw ); onRedraw?.(); } ) : null;
+		if ( img ) x.drawImage( img, 20, y, fw, fh );
+		y += fh + 32;
 		x.fillStyle = '#1d2226'; para( card.frontText, `400 21px ${ FONT }`, 26, 14 );
 		para( card.says, `600 21px ${ FONT }`, 26 );
 

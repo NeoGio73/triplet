@@ -6,6 +6,7 @@ import { SCRIPT } from './data.js';
 import { fillText } from './mission.js';
 import { el } from './ui.js';
 import { multipleChoice } from './widgets.js';
+import { cardFigure } from './cardfigs.js';
 
 export const CARD_STOPS = SCRIPT.evidence_cards.map( c => c.stop );
 
@@ -16,7 +17,7 @@ export function cardFor( stop, m ) {
 	const f = t => fillText( t, m );
 	return {
 		stop, id: c.id, title: f( c.title ), strongest: !! c.strongest,
-		frontShows: f( c.front_shows ), frontText: f( c.front_text ), says: f( c.says ),
+		frontShows: f( c.front_shows ), figure: cardFigure( stop, m, f( c.front_shows ) ), frontText: f( c.front_text ), says: f( c.says ),
 		back: c.back.map( f ), animation: !! c.back_animation, question: c.back_question || null
 	};
 
@@ -38,8 +39,11 @@ export function renderBoard( body, { cards, flipped, questionState, onFlip, onAn
 		card.append( el( 'header', {}, el( 'span', { class: 'lbl', text: `Card ${ c.stop } · Stop ${ c.stop }${ c.strongest ? ' · the strongest card' : '' }` } ), el( 'h4', { text: c.title } ) ) );
 		if ( ! back ) {
 
-			// the picture on the front (the spectrum or reading that earned it) arrives with its stop, in build steps 3 to 5
-			card.append( el( 'figure', { class: 'cardfig', text: c.frontShows } ) );
+			// the picture on the front: the spectrum or reading that earned the card (src/cardfigs.js), and what it shows
+			const fig = el( 'figure', { class: 'cardfig pic' } );
+			fig.innerHTML = c.figure;
+			fig.append( el( 'figcaption', { text: c.frontShows } ) );
+			card.append( fig );
 			card.append( el( 'p', { text: c.frontText } ) );
 			card.append( el( 'p', { class: 'says', text: c.says } ) );
 

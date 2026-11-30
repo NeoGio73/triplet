@@ -710,7 +710,7 @@ export async function createView3D( game, renderer, params ) {
 			for ( const [ stop, c ] of Object.entries( S.cards ) ) {
 
 				const card = cards.find( k => k.stop === + stop );
-				if ( card && ! c.drawn ) { for ( const side of [ 'front', 'back' ] ) { drawCard( c.faces[ side ].canvas, card, side ); c.faces[ side ].tex.needsUpdate = true; } c.drawn = true; }
+				if ( card && ! c.drawn ) { for ( const side of [ 'front', 'back' ] ) { const face = c.faces[ side ]; drawCard( face.canvas, card, side, () => { face.tex.needsUpdate = true; } ); face.tex.needsUpdate = true; } c.drawn = true; }
 				if ( ! card ) { c.drawn = false; c.flip = c.flipGoal = 0; c.group.rotation.y = - Math.PI / 2; }
 				c.group.visible = shown.has( + stop );
 				c.pop = + stop === pinned ? 0 : 1;
@@ -722,7 +722,7 @@ export async function createView3D( game, renderer, params ) {
 		holdCard( card ) {
 
 			handCard.visible = !! card;
-			if ( card ) { drawCard( handCanvas, card, 'front' ); handTex.needsUpdate = true; }
+			if ( card ) { drawCard( handCanvas, card, 'front', () => { handTex.needsUpdate = true; } ); handTex.needsUpdate = true; }
 
 		},
 		// a container: on the probe bay's drop mark, in the student's hand, or put away (null)
