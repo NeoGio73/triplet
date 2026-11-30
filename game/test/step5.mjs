@@ -510,7 +510,7 @@ try {
 		ok( 'the replay\'s rows: 611, 688, 700 and 804 nm', rows.map( r => r[ 2 ] ).join( ' | ' ) === '611 nm, orange | 688 nm, deep red | 700 nm, the edge of what the eye sees | 804 nm, invisible', rows.map( r => r.join( ' ' ) ).join( ' | ' ) );
 		ok( 'spaced 0.56 to 0.73 s', rows.map( r => r[ 1 ] ).join() === '0.56 s,0.63 s,0.64 s,0.73 s' );
 		await page.click( '#panel .choice:has-text("An aldehyde")' ); await sleep( 200 );
-		ok( 'the aldehyde idea is checked by the spacing, at no cost', ( await lastFeedback( page ) ).includes( '2724 ÷ 1441 = 1.890' ) && ( await G( page ) ).reserve === 6 );
+		ok( 'the aldehyde idea is checked by the spacing, at no cost', ( await lastFeedback( page ) ).includes( '2724 ÷ 1441 = 1.89 (no unit)' ) && ( await G( page ) ).reserve === 6 );
 		await page.click( '#panel .choice:has-text("Still polystyrene")' ); await sleep( 900 );
 		const slide = v => page.evaluate( v => { const r = document.querySelector( '#panel .dialRange' ); r.value = String( v ); r.dispatchEvent( new Event( 'input' ) ); }, v );
 		await slide( 0.95 ); await page.click( '#panel [data-act="factor"]' ); await sleep( 500 );

@@ -44,7 +44,8 @@ The game uses vacuum wavelengths.
 | Acetone, solution | Stop 1 | C=O near 1720 cm⁻¹ (10% in CCl₄) | NIST Chemistry WebBook | Checked |
 | Acetone, solid | Stop 1 | C=O at 1711.4 cm⁻¹ (amorphous, 10 K) and 1698.8 to 1715.2 cm⁻¹ (crystalline, 125 K). The game shows the textbook 1715 cm⁻¹ | Hudson, Gerakines and Ferrante, *Spectrochim. Acta A* 2018, 193, 33–39 (NASA Goddard) | Checked |
 | Acetone, liquid film | Stop 1 | C=O position | SDBS | **Not checked** |
-| Propanal, methyl ethanoate, propanoic acid | Stop 1 (wrong choices) | Group values: 1730, 1735 and 1710 cm⁻¹; aldehyde C–H near 2720 and 2820 cm⁻¹; acid O–H from 2500 to 3100 cm⁻¹ | McMurry's IR table | **Not checked** against SDBS |
+| Propanal, methyl ethanoate, propanoic acid | Stop 1 (wrong choices) | Group values: 1730, 1735 and 1710 cm⁻¹; aldehyde C–H near 2720 and 2820 cm⁻¹; acid O–H from 2500 to 3300 cm⁻¹ | McMurry's IR table; the acid O–H from Section 20.8 (row below) | **Not checked** against SDBS |
+| Carboxylic acid O–H band, very broad | Stop 1 (the propanoic acid choice and the acid feedback), the pre-flight briefing | 2500 to 3300 cm⁻¹ | OpenStax *Organic Chemistry*, Section 20.8 (text). Table 12.1, in Section 12.7, gives 2500–3100 cm⁻¹ | Checked 2026-11-29. The game and the briefing both use Section 20.8's range, the one given where carboxylic acids are taught. It was 2500 to 3100 cm⁻¹ in the game until then |
 | Polystyrene film | Stop 5 | 3027.1, 2850.7 and 1601.4 cm⁻¹ | IUPAC calibration table, as reprinted in a CRC handbook | Checked against that reprint. The NIST SRM 1921 certificate is still to read |
 
 ## NMR and optical rotation
@@ -52,6 +53,7 @@ The game uses vacuum wavelengths.
 | Item | Used at | What the game relies on | Source | Status |
 | --- | --- | --- | --- | --- |
 | D-Glucose, ¹H NMR in D₂O | Stop 4 | H on C1: 5.22 ppm (α) and 4.63 ppm with J = 7.9 Hz (β). The α splitting is quoted from 3.5 to 3.8 Hz and shown as 3.7 Hz | A published data table on PubMed Central (PMC2854524) | Found in the literature. **Not checked** against SDBS |
+| (R)-2-Methylcyclohexanone racemizes in acid or base, through its enol | Return (the twin vials) | That a ketone with its chirality centre next to the C=O loses its one-handedness this way. The half-life of the ee is invented (`data/constants.json`) | OpenStax *Organic Chemistry*, Chapter 22, Problem 22-51; Sections 22.1 and 8.12 for the flat enol and the two faces | Checked 2026-11-29. Chosen by the author in place of the placeholder (R)-3-methylpentan-2-one |
 | D-Glucose, specific rotation | Stop 4 | +112.2 (α), +18.7 (β), +52.6 at equilibrium | OpenStax *Organic Chemistry*, section 25.5 | Checked. The rotations give 36.3% α; the textbook rounds the mixture to 37 : 63 |
 
 ## Other physical data

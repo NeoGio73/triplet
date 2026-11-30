@@ -83,7 +83,7 @@
         "Ester": "That is what the raw band says. Check the star's sodium lines before you trust it.",
         "Ketone": "A ketone C=O sits near 1715 cm⁻¹, lower than this band. Check the star's sodium lines before you trust any band.",
         "Aldehyde": "An aldehyde C=O sits near 1730 cm⁻¹ and brings two C–H bands near 2720 and 2820 cm⁻¹. Neither is here. Check the star's sodium lines before you trust any band.",
-        "Carboxylic acid": "An acid shows a very broad O–H band from 2500 to 3100 cm⁻¹. It is missing. Check the star's sodium lines before you trust any band."
+        "Carboxylic acid": "An acid shows a very broad O–H band from 2500 to 3300 cm⁻¹. It is missing. Check the star's sodium lines before you trust any band."
       }
     },
     "ir": {
@@ -124,7 +124,7 @@
         "propan-2-one": "C=O at 1715 cm⁻¹ is the ketone value, and nothing else in the spectrum asks for another group.",
         "methyl_ethanoate": "An ester C=O sits near 1735 cm⁻¹. That was the raw reading, before the correction.",
         "propanal": "An aldehyde C=O sits near 1730 cm⁻¹ and brings two C–H bands near 2720 and 2820 cm⁻¹. Neither is here.",
-        "propanoic_acid": "An acid shows a very broad O–H band from 2500 to 3100 cm⁻¹. It is missing."
+        "propanoic_acid": "An acid shows a very broad O–H band from 2500 to 3300 cm⁻¹. It is missing."
       },
       "recovery": "A second exposure"
     },
@@ -525,7 +525,7 @@
         "A different polymer"
       ],
       "film_reasons": {
-        "Still polystyrene, with every band multiplied by one factor": "Right. Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601 = 1.890. Every band moved by one factor.",
+        "Still polystyrene, with every band multiplied by one factor": "Right. Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601 = 1.89. Every band moved by one factor.",
         "An aldehyde: {{b1}} cm⁻¹ is its C–H": "An aldehyde C–H does sit near 2720 cm⁻¹, but check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601. The whole spectrum moved by one factor.",
         "A different polymer": "Check the spacing: {{b1}} ÷ {{b3}} = {{ratio}} (no unit), the same as 3027 ÷ 1601. The film has not changed; its light has."
       },
@@ -553,8 +553,7 @@
     },
     "vials": {
       "title": "The twin vials",
-      "intro": "Before launch the crew sealed two vials of one enantiomer of a ketone whose stereocentre sits next to the C=O: (R)-3-methylpentan-2-one. One stayed on Earth. The other has sat on this shelf all along.",
-      "placeholder": "The compound is a placeholder until the author chooses it.",
+      "intro": "Before launch the crew sealed two vials of one enantiomer of a ketone whose stereocentre sits next to the C=O: (R)-2-methylcyclohexanone. One stayed on Earth. The other has sat on this shelf all along.",
       "why": "Each vial slowly racemizes. The enol form is flat at that carbon, and the ketone re-forms from either face, so it can come back as either mirror image.",
       "half": "The enantiomeric excess (ee) halves every {return.ee_half_life_yr|2} yr. Both vials started at 100%.",
       "earth_prompt": "The Earth vial aged {return.earth_vial_age_yr|2} yr. What is its ee now?",

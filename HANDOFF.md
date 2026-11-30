@@ -294,7 +294,7 @@ A spectrum is wrong until the ship's own speed is taken out of it, and the stude
 | Propan-2-one (acetone) | Correct | C=O at 1715 cm⁻¹ is the ketone value, and nothing else in the spectrum asks for another group. |
 | Methyl ethanoate | Wrong | An ester C=O sits near 1735 cm⁻¹. That was the raw reading, before the correction. |
 | Propanal | Wrong | An aldehyde C=O sits near 1730 cm⁻¹ and brings two C–H bands near 2720 and 2820 cm⁻¹. Neither is here. |
-| Propanoic acid | Wrong | An acid shows a very broad O–H band from 2500 to 3100 cm⁻¹. It is missing. |
+| Propanoic acid | Wrong | An acid shows a very broad O–H band from 2500 to 3300 cm⁻¹. It is missing. |
 
 - **Reward.** The orbit insertion burn, card 1 pinned to the board, the Webb card, then the transfer to the gas giant.
 
@@ -396,7 +396,7 @@ The shift here runs the opposite way from Stop 1, toward lower wavenumber.
 | 21.8 rₛ | 0.64 s | 700 nm, the edge of what the eye sees |
 | 10.0† rₛ | 0.73† s | 804† nm, invisible |
 
-- **First reading.** The IR spectrum arrives with bands at 2724†, 2566† and 1441† cm⁻¹. Asked what the film is now, a student may see the first band and think of an aldehyde C–H. The check is the spacing: 2724† cm⁻¹ ÷ 1441† cm⁻¹ = 1.890 (no unit), the same as 3027 cm⁻¹ ÷ 1601 cm⁻¹. It is still polystyrene, with every band multiplied by one factor.
+- **First reading.** The IR spectrum arrives with bands at 2724†, 2566† and 1441† cm⁻¹. Asked what the film is now, a student may see the first band and think of an aldehyde C–H. The check is the spacing: 2724† cm⁻¹ ÷ 1441† cm⁻¹ = 1.89 (no unit), the same as 3027 cm⁻¹ ÷ 1601 cm⁻¹. It is still polystyrene, with every band multiplied by one factor.
 - **The stretch.** The student stretches the received bands back onto the rest marks. The control reads 0.900† (no unit).
 - **Calculation 1.** For a falling beacon, received ÷ sent = 1 − √(rₛ/r). So √(rₛ/r) = 0.100† and r = 100† rₛ. With rₛ = 29.5 km for 10 solar masses, the beacon is 2,950† km out and falling at 0.100† c. Accept 95† to 105† rₛ. A wrong answer loses this reading (section 7.2).
 - **Last reading.** The 1601 cm⁻¹ band arrives at 1095† cm⁻¹. The stretch control reads 0.684† (no unit).
@@ -408,7 +408,7 @@ The shift here runs the opposite way from Stop 1, toward lower wavenumber.
 
 - **The trip home.** A time-lapse: 12.0† light-years at 0.90 c again.
 - **The new voice.** As Earth grows in the window, mission control calls, and it is a different person (radio B1): "Triplet, this is Mission Control. You will not know my voice. The flight director who signed you off retired years ago. Your clock says 11.6† years. Ours says 26.7†. Welcome home." The vials then explain with molecules what the voice has just made personal.
-- **Twin vials (shown).** Before launch the crew sealed two vials of one enantiomer of a ketone whose stereocentre sits next to the C=O. One stayed on Earth. The other has sat on the sample shelf all along. The console shows why each slowly racemizes: the enol form is flat at that carbon, and the ketone re-forms from either face. The student is not asked for the mechanism. The named compound is not chosen yet. Use (R)-3-methylpentan-2-one as a placeholder.
+- **Twin vials (shown).** Before launch the crew sealed two vials of one enantiomer of a ketone whose stereocentre sits next to the C=O. One stayed on Earth. The other has sat on the sample shelf all along. The console shows why each slowly racemizes: the enol form is flat at that carbon, and the ketone re-forms from either face. The student is not asked for the mechanism. The compound is (R)-2-methylcyclohexanone, the textbook's own case of this racemization (OpenStax *Organic Chemistry*, Problem 22-51).
 - **Calculation.** The enantiomeric excess halves every 4.00† yr. The Earth vial aged 26.67† yr (6.67 half-lives) and holds 0.98†%. The ship's vial aged 11.62† yr (2.91 half-lives) and holds 13.3†%. Accept 0.9† to 1.1†% and 13† to 14†%.
 - **The point (shown).** The two vials are the two clocks. Molecules keep the time of the path they travelled.
 - **The verdict.** At the evidence board (section 7.1).
@@ -534,7 +534,6 @@ None of these blocks the build. Build with the current values.
 - **The Stop 3 evidence card.** The even-carbon argument is now checked against sources (check log). It holds as a statement about biology. It is evidence, not proof, and the card says so.
 - **The rating and the points.** Recommended: all three ratings earn the same 8 points.
 - **The two voices,** and the final wording of every line in `data/script.json`.
-- **The twin-vial compound.** (R)-3-methylpentan-2-one is a placeholder.
 - **The aldol animation.** Which step the computed animation shows, and the file itself. Until it arrives the card back shows a still scheme.
 - **The choices in section 15.**
 
