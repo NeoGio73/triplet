@@ -18,7 +18,7 @@
     "test:prelab": "node test/prelab.mjs",
     "test:links": "node test/links.mjs"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "three": "0.187.0"

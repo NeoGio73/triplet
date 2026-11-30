@@ -30,7 +30,7 @@ Each stop is modelled on a real mission or result, and the game links to it: JWS
 
 ## License
 
-To be added before release. The plan is MIT for the code and CC BY 4.0 for the content.
+The code is under the MIT License (`LICENSE`). The writing, the game's words, the invented values and the art made for the game are under CC BY 4.0 (`LICENSE-CONTENT.md`). The recorded radio voices (Fish Audio), the values taken from NIST, the CC0 models, the Inter font files and the Natural Earth coastlines keep their own terms; `LICENSE-CONTENT.md` lists them, and `game/CREDITS.md` gives each source.
 
 ## Author
 

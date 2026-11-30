@@ -1,6 +1,6 @@
 # Triplet: credits and licenses
 
-Every third-party model, texture, sound, font or piece of code in the game is listed here with its source and license. Third-party assets go in only when their license is CC0 (handoff section 5).
+Every third-party model, texture, sound, font or piece of code in the game is listed here with its source and license. Third-party assets go in only when their license is CC0 (handoff section 5). The project's own code is under the MIT License and its own content under CC BY 4.0 (`../LICENSE`, `../LICENSE-CONTENT.md`); what is listed here keeps its own terms.
 
 ## Code
 
