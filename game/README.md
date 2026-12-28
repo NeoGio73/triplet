@@ -28,7 +28,7 @@ Then open http://localhost:5180/.
 | `/` | Auto: picks a quality tier, then the title screen |
 | `/?tier=ultra` (or `high`, `medium`, `low`) | Starts on that tier. WebGL 2 is capped at Medium |
 | `/?webgl` | Forces the WebGL 2 backend |
-| `/?flat` | Flat mode: the game with no 3D. It is what a browser with neither WebGPU nor WebGL 2 gets |
+| `/?flat` | Flat mode: the game with no 3D. It is what a browser with neither WebGPU nor WebGL 2 gets, and what the title screen's Graphics row offers as "Flat (no 3D)" (a choice that is then remembered) |
 | `/?fresh` | Ignores the saved game |
 | `/?seed=42` | Flies the mission of seed 42, whatever name is typed. For the tests, and for reproducing a problem a student reports: the mission log and the pause screen show the seed |
 
@@ -53,7 +53,8 @@ This runs every check but the links, each of which can also be run on its own:
 | `npm run test:step6` | Build step 6 in headless Chromium (36 checks): the Return in 3D at seed 0 with wrong vials, the verdict "life" and the wrong cards, the log, B1 and B2, the code checked against the code function in `src/code.js` and kept after a reload; and in Flat mode at seed 42 |
 | `npm run test:playthrough` | Build step 8, the checks of handoff section 13 (26 checks): whole missions from the title to the code in Flat mode, at seeds 0, 1 and 42 with every answer from `../data/seed_vectors.json`, at seed 2211 with a reload and Continue at the start of every beat, and at seed 0 with every answer wrong, the reserve at 0 and every impactor missed. Also every caption, and no controller |
 | `npm run test:prelab` | The pre-flight briefing (`public/prelab/`) in headless Chromium (120 checks) on a desktop, a 375 px phone and with reduced motion: every explorer driven to a known answer, every citation numbered and pointing to a source, the self-check answered, both "Board the ship" buttons and the title screen's link, nothing wider than the screen and every table inside its column, no text in the explorers under 12 px (canvas text included), 44 px touch targets on the phone (buttons and the bond cutter's bonds, with a real tap), none of the game's surprises given away (the ketone in explorer 6 is only ever "at" or "no longer at" 1715 cm⁻¹, never named as another group), no file fetched but the page, and no errors |
-| `npm run test:links` | Every link in `../data/nasa_links.json` still opens. It needs the open internet, so it is not part of `npm test`. JPL's site refuses automated requests, so its six links are listed to open in a browser. Last run 2026-11-29: all 19 work (13 by the script, the six JPL pages by hand) |
+| `npm run test:a11y` | Accessibility, WCAG 2.1 AA, in headless Chromium (51 checks): axe-core finds nothing at levels A and AA or in its best practices on the title in 3D and in Flat mode, the 3D view, every console's panel at every beat of a whole Flat mission (108 panels), the pause screen with the log at all seven beats, the debrief, and the briefing on a desktop and a phone; Flat mode chosen under Graphics, remembered, and left again for 3D; a mission started and played with the keys alone (the deck plan focused and clear of the HUD, focus kept in an open panel and given back to its console, the pause screen likewise, the star at Stop 1 aimed at with the arrow keys and Enter); the IR and mass-spectrum charts read with the keys; nothing wider than a 320 px screen; reduced motion from the system's setting |
+| `npm run test:links` | Every link in `../data/nasa_links.json` still opens. It needs the open internet, so it is not part of `npm test`. JPL's site refuses automated requests, so its six links are listed to open in a browser. Last run 2026-12-28: the 13 the script can check all work; the six JPL pages were last opened by hand on 2026-11-29 |
 
 The two browser checks start their own dev server and drive Chromium through Playwright (`test/lib.mjs`). `test/shell.mjs` checks, among other things:
 
@@ -267,6 +268,25 @@ Each card's front shows the spectrum or reading that earned it (`src/cardfigs.js
 - **At the throttle:** W and S, the arrow keys, or a drag up and down move the lever; E, Esc or Let go hands the controls back.
 - **At the window:** the mouse, a drag or the arrow keys aim; E, a click or the button (Take reading, Fire, Lock on) acts; Esc, Q or Leave the window steps back.
 - **Outside (Stop 4):** walk as in the ship; E uses the post in view. At the sighting post the sighting tool works like the window, with Mark.
+- **Keyboard alone, or a screen reader:** Flat mode, chosen under Graphics on the title screen (below).
+
+## Accessibility
+
+The aim is WCAG 2.1 AA, checked by `npm run test:a11y`.
+
+- **Flat mode is the keyboard's way and the screen reader's way.** The 3D view needs a mouse or touch to look around, so the title screen's Graphics row offers "Flat (no 3D)": the same mission as a deck plan of buttons. The choice reloads the page, is saved with the game (`options.flat`), and holds on later visits with nothing in the address; in Flat mode a "3D" button goes back, unless Flat mode is there because the device has no 3D. The title screen's note says so, and so does the 3D view's label to a screen reader.
+- **Every task in Flat mode works with Tab, Enter, Escape and the arrow keys.** The drags already had their keys and sliders (the sodium lines, the film's stretch, the polarimeter's dial, the throttle). The pictures that are aimed at with a click (the window's stills, the sky above the asteroid, the Lagrange sandbox) take focus and show a sight that the arrow keys move (Shift for larger steps); Enter or Space aims where it is, as a click there does (`src/keyaim.js`). A panel that redraws itself after an aim puts the sight and the focus back on its new picture.
+- **Focus.** A console's panel is a dialog: focus moves into it, Tab and Shift+Tab stay inside it while it is open, and Escape gives focus back to the console that opened it. The pause screen is a dialog too: Resume takes focus, and focus goes back where it was. Flat mode puts focus on the deck plan when a mission starts, and whatever takes focus is scrolled clear of the HUD and the clocks, never under them. Everything that takes focus shows a blue outline.
+- **The charts.** The IR and mass-spectrum charts read with the keys what the mouse reads on hover: each is a slider whose value is the cursor (IR: 10 cm⁻¹ a step, 100 with Shift, Page Up and Page Down to the next band; mass spectrum: from peak to peak), spoken as "1715 per centimetre, 19 percent transmittance" or "m/z 43, 100 percent of the tallest peak". Every chart's description also gives its axes and every number printed on it: the IR marks, the labelled m/z values, the flash's line labels, the GC peak numbers, the NMR doublets and their integrals.
+- **Names and structure.** The page has a main region and a labelled status region (the HUD); the panel's title is a heading and the evidence cards' titles are headings under it; the Graphics buttons say which tier is chosen (`aria-pressed`); the mission log's entries scroll in a box that takes focus; feedback, toasts and captions are live regions, so a screen reader reads them as they come.
+- **Captions** are always on, and every radio line heard in a beat can be read again at the comms console.
+- **Motion.** Reduced motion starts from the system's setting (`prefers-reduced-motion`) until the student chooses on the title or pause screen; it stops the camera sway, the pulsing outlines and the aldol animation's loop. The one flash in the game, the impact at Stop 3, is a single burst that fades over 3 s.
+- **Small screens and zoom.** Nothing is wider than a 320 px screen (a page zoomed to 400 %): the title, the deck plan, the panels and the pause screen with the log.
+
+What the tests cannot settle, and is left to a person:
+
+- A pass with a real screen reader (NVDA on Windows, VoiceOver on a Mac or an iPhone) through one stop in Flat mode.
+- Reading a spectrum is the exercise itself, so a screen reader gets the chart's description and the cursor's readings, not the chart's shape; the same goes for finding a target in a picture. WCAG allows this for a test or exercise that would mean something else in words (1.1.1). Every hands-on action still completes itself after 30 s (handoff 7.2), so no student is stopped by one.
 
 ## The ship
 
@@ -290,6 +310,7 @@ Both clocks hang on a wall in every room and also sit in the corner of the scree
 | `src/mission.js` | The seed function: a port of `tools/mission_values.py`, and the script's placeholder filling |
 | `src/log.js` | The reserve, the rating and the mission log |
 | `src/board.js` | The evidence cards, with each student's numbers, and the board panel |
+| `src/keyaim.js` | The keyboard's sight for the pictures that are aimed at with a click |
 | `src/aldolanim.js` | The computed aldol step on the back of card 4, from `../data/aldol_path.json` |
 | `src/cardfigs.js` | The picture on each card's front, as an SVG with its own colours and fonts (so it can also be painted onto a canvas) |
 | `src/widgets.js` | Multiple choice with wrong choices crossed out, a typed number with the two-miss rule, and a single pick (handoff 7.2) |

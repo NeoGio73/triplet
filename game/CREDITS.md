@@ -8,6 +8,7 @@ Every third-party model, texture, sound, font or piece of code in the game is li
 | --- | --- | --- |
 | three.js r187 | https://threejs.org | MIT |
 | Vite (build tool, not shipped) | https://vite.dev | MIT |
+| axe-core 4.14.1 (the accessibility checker in `test/a11y.mjs`, not shipped) | https://github.com/dequelabs/axe-core | MPL-2.0 |
 | Renderer, quality tiers, post-processing, benchmark, safety net, walking controls, console panel, captions, radio playback, synthesized sound, storage fallback | Daughter, in the author's repository `NeoGio73/CHM1025` (`daughter/game/src/`) | MIT (the author's own) |
 | IR band shape and chart (half Gaussian, half Lorentzian, % transmittance, hover readout) | Dragonfly Field Lab, in the author's repository `NeoGio73/dragonfly-field-lab` (`index.html`, `drawChart`) | MIT (the author's own) |
 | Star colours from temperature | Tanner Helland's published fit of blackbody colour, 1,000 to 40,000 K (`src/skygeo.js`) | A formula, written out in code here |

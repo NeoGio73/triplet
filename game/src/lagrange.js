@@ -8,6 +8,8 @@
 // sandbox uses μ = 0.01, a star 99 times as heavy as the giant: still above 24.96, so L4 still holds, and the swing
 // takes a few seconds. The sandbox says so.
 
+import { keyAim } from './keyaim.js';
+
 export const SANDBOX_MU = 0.01;
 
 export function lagrangeSandbox( canvas, { mu = SANDBOX_MU, onEvent } = {} ) {
@@ -98,14 +100,16 @@ export function lagrangeSandbox( canvas, { mu = SANDBOX_MU, onEvent } = {} ) {
 
 	}
 
-	canvas.addEventListener( 'click', e => {
+	// a click puts the asteroid there; with the keyboard, a sight moved with the arrow keys and Enter (src/keyaim.js)
+	const putAt = ( cx, cy ) => {
 
-		const r = canvas.getBoundingClientRect();
-		const [ px, py ] = Pinv( ( e.clientX - r.left ) * W / r.width, ( e.clientY - r.top ) * H / r.height );
+		const [ px, py ] = Pinv( cx, cy );
 		place( px, py );
 		onEvent?.( 'placed', Math.hypot( px - L4[ 0 ], py - L4[ 1 ] ) );
 
-	} );
+	};
+	canvas.addEventListener( 'click', e => { const r = canvas.getBoundingClientRect(); putAt( ( e.clientX - r.left ) * W / r.width, ( e.clientY - r.top ) * H / r.height ); } );
+	if ( canvas.isConnected ) keyAim( canvas, putAt, { id: 'sandbox', label: 'The Lagrange sandbox: the star, the gas giant and the asteroid at L4. Put the asteroid somewhere else and watch where it goes' } );
 
 	place( ...L4 );
 	last = performance.now();

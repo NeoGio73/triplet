@@ -15,7 +15,7 @@ import { store } from './save.js';
 import { consoleById, ROOMS } from './consoles.js';
 import { RESERVE, rating, ratingText, entry, renderLog } from './log.js';
 import { cardFor, renderBoard } from './board.js';
-import { $, el, openPanel, closePanel, panelOpen, panelId, toast, caption } from './ui.js';
+import { $, el, openPanel, closePanel, panelOpen, panelId, toast, caption, trapFocus } from './ui.js';
 import { AudioRig } from './audio.js';
 import { createRadio } from './voice.js';
 import { createDeparture } from './beats/departure.js';
@@ -55,7 +55,8 @@ export function createGame( { params } ) {
 	const audio = new AudioRig();
 	const radioVoice = createRadio( { audio, base: './audio/radio/', caption } );
 	const saved = params.has( 'fresh' ) ? null : store.get();
-	const options = Object.assign( { motion: false }, saved?.options || {} );
+	// reduced motion starts from the system's setting until the student chooses; flat: Flat mode chosen under Graphics
+	const options = Object.assign( { motion: matchMedia( '(prefers-reduced-motion: reduce)' ).matches, flat: false }, saved?.options || {} );
 	// ?seed=N, for the tests and for reproducing a problem a student reports (the mission log shows the seed)
 	const urlSeed = ( () => { const s = params.get( 'seed' ); return s !== null && /^\d{1,10}$/.test( s ) && + s <= 0xffffffff ? + s : null; } )();
 
@@ -645,12 +646,18 @@ export function createGame( { params } ) {
 		$( 'pauseInfo' ).textContent = `${ beatName( G.beat ) } · reserve ${ G.reserve } of ${ RESERVE } units · seed ${ G.seed } · ${ view.pauseInfo() }`;
 		$( 'pauseSave' ).textContent = where;
 		$( 'pauseLog' ).hidden = true; $( 'btnLog' ).textContent = 'Mission log';
+		pauseOpener = document.activeElement;
 		$( 'pause' ).hidden = false;
 		view.leave();
+		setTimeout( () => { if ( ! $( 'pause' ).hidden ) $( 'btnResume' ).focus(); }, 30 );
 
 	}
 
-	function hidePause() { $( 'pause' ).hidden = true; G.paused = false; view.enter(); }
+	// focus goes back where it was before the pause (Flat mode's Pause button; in 3D, the view)
+	let pauseOpener = null;
+	const focusBack = () => { if ( pauseOpener?.isConnected && pauseOpener.offsetParent !== null ) pauseOpener.focus(); pauseOpener = null; };
+
+	function hidePause() { $( 'pause' ).hidden = true; G.paused = false; view.enter(); focusBack(); }
 
 	function restartBeat() {
 
@@ -658,6 +665,7 @@ export function createGame( { params } ) {
 		restore( G.checkpoint );
 		view.enter();
 		beginBeat( G.beat, { resumed: true } );
+		focusBack();
 
 	}
 
@@ -692,6 +700,7 @@ export function createGame( { params } ) {
 		$( 'btnRestartBeat' ).addEventListener( 'click', restartBeat );
 		$( 'btnLog' ).addEventListener( 'click', toggleLog );
 		$( 'panelClose' ).addEventListener( 'click', () => closePanel() );
+		trapFocus( $( 'pause' ) );
 		for ( const id of [ 'optMotion', 'pMotion' ] ) {
 
 			const box = $( id );
@@ -737,6 +746,8 @@ export function createGame( { params } ) {
 		get beat() { return beat; },
 		rating: () => rating( G.reserve ),
 		setTier( key, auto ) { G.tier = { key, auto }; savePrefs(); },
+		/** change a remembered option (Flat mode, chosen on the title screen) and save it */
+		setOption( k, v ) { options[ k ] = v; savePrefs(); },
 		get saved() { return saved; },
 		get active() { return G.playing && ! G.paused && ! G.busy && ! panelOpen() && $( 'title' ).hidden; },
 		// for the automated tests (dev server only)

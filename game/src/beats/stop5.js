@@ -121,7 +121,7 @@ export function createStop5( ctx ) {
 			if ( ! st.released ) { b.append( el( 'p', { class: 'hint', text: B.film_rest } ), el( 'div', { class: 'actions' }, el( 'button', { class: 'primary', 'data-act': 'release', text: B.release, onclick: release } ) ) ); return; }
 
 			// the fall: the beacon drops away toward the arcs, its own clock running
-			const cv = el( 'canvas', { width: '640', height: '260', class: 'still', 'data-still': 'fall', 'aria-label': 'The beacon falling toward the dark companion' } );
+			const cv = el( 'canvas', { role: 'img', width: '640', height: '260', class: 'still', 'data-still': 'fall', 'aria-label': 'The beacon falling toward the dark companion' } );
 			b.append( cv );
 			const draw = () => {
 
@@ -138,7 +138,7 @@ export function createStop5( ctx ) {
 
 			// the burst, replayed 100 times slower
 			b.append( el( 'p', { class: 'q', text: ctx.fill( ctx.scriptLine( 'stop5.strobe' ) ) } ) );
-			const strip = el( 'canvas', { width: '640', height: '90', class: 'strip', 'aria-label': B.strip } );
+			const strip = el( 'canvas', { role: 'img', width: '640', height: '90', class: 'strip', 'aria-label': B.strip } );
 			b.append( strip, el( 'p', { class: 'hint', text: B.strip } ) );
 			const flashes = burst( m().stop5.first_reading_rs, m().stop5.last_reading_rs );
 			drawStrip( strip, flashes, st.replayed ? flashes.length : 0 );

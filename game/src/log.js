@@ -88,7 +88,8 @@ export function renderLog( body, G, { links = false, final = false, verdict = ''
 
 	}
 
-	body.append( el( 'div', { class: 'logscroll' }, t ) );
+	// the entries scroll in their own box, which takes focus so the arrow keys can scroll it
+	body.append( el( 'div', { class: 'logscroll', tabindex: '0', role: 'region', 'aria-label': 'Mission log entries' }, t ) );
 
 	body.append( el( 'h3', { text: 'Time played' } ) );
 	body.append( timeTable( G ) );
