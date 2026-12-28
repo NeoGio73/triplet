@@ -50,7 +50,7 @@ This runs every check but the links, each of which can also be run on its own:
 | `npm run test:step4` | Build step 4 in headless Chromium (55 checks): Stop 2 in 3D with a wrong period and the wait of one orbit, in Flat mode with the noisy spectra (all three grains still named), and with the carry left to finish by itself |
 | `npm run test:step3` | Build step 3 in headless Chromium (76 checks): Departure and Stop 1 played by hand in 3D (seed 0, with the mistakes of handoff 7.2) and in Flat mode (seed 42, with every hands-on action left to finish by itself) |
 | `npm run test:step5` | Build step 5 in headless Chromium (160 checks): Stops 3, 4 and 5 played by hand in 3D at seed 0 with the mistakes of handoff 7.2, and in Flat mode at seeds 42 and 2211 with this student's numbers and the hands-on actions left to finish by themselves |
-| `npm run test:step6` | Build step 6 in headless Chromium (36 checks): the Return in 3D at seed 0 with wrong vials, the verdict "life" and the wrong cards, the log, B1 and B2, the code checked against Daughter's code function and kept after a reload; and in Flat mode at seed 42 |
+| `npm run test:step6` | Build step 6 in headless Chromium (36 checks): the Return in 3D at seed 0 with wrong vials, the verdict "life" and the wrong cards, the log, B1 and B2, the code checked against the code function in `src/code.js` and kept after a reload; and in Flat mode at seed 42 |
 | `npm run test:playthrough` | Build step 8, the checks of handoff section 13 (26 checks): whole missions from the title to the code in Flat mode, at seeds 0, 1 and 42 with every answer from `../data/seed_vectors.json`, at seed 2211 with a reload and Continue at the start of every beat, and at seed 0 with every answer wrong, the reserve at 0 and every impactor missed. Also every caption, and no controller |
 | `npm run test:prelab` | The pre-flight briefing (`public/prelab/`) in headless Chromium (120 checks) on a desktop, a 375 px phone and with reduced motion: every explorer driven to a known answer, every citation numbered and pointing to a source, the self-check answered, both "Board the ship" buttons and the title screen's link, nothing wider than the screen and every table inside its column, no text in the explorers under 12 px (canvas text included), 44 px touch targets on the phone (buttons and the bond cutter's bonds, with a real tap), none of the game's surprises given away (the ketone in explorer 6 is only ever "at" or "no longer at" 1715 cm⁻¹, never named as another group), no file fetched but the page, and no errors |
 | `npm run test:links` | Every link in `../data/nasa_links.json` still opens. It needs the open internet, so it is not part of `npm test`. JPL's site refuses automated requests, so its six links are listed to open in a browser. Last run 2026-11-29: all 19 work (13 by the script, the six JPL pages by hand) |
@@ -178,9 +178,9 @@ Invented for the picture, not numbers the student uses: the sandbox's mass ratio
 
 ## The completion code
 
-`src/code.js` is Daughter's, unchanged: SHA-256 of the secret, the D2L username and the fields prefix, half-points and the local date, shown as `PREFIX-XXXX-XXXX`. The student types the D2L username on the debrief screen (the name from the title screen is filled in to start with). Every rating earns the same 8 points (`../data/constants.json`, the recommendation in handoff 7.2).
+`src/code.js` makes the code from the D2L username, the points and the local date, and shows it as `TR-XXXX-XXXX`. The student types the D2L username on the debrief screen (the name from the title screen is filled in to start with). Every rating earns the same 8 points (`../data/constants.json`, the recommendation in handoff 7.2).
 
-`src/config.js` holds the prefix, `TR`, and the secret. They are registered in the instructor's private checker (`checker.html`, entry TR, added 2026-11-29), which must never be published. As in the other games, the secret itself ships in the public page. To change either, change both places at once.
+`src/config.js` holds the prefix, `TR`. The code's key is not written out in this repository (changed 2026-12-28, with a new key, so codes made before that date no longer check out); it is registered in the instructor's private checker (`checker.html`, entry TR), which must never be published. To change the prefix or the key, change the game and the checker at once.
 
 A finished mission stays saved: the title screen offers Continue, which goes straight back to the log and the same code.
 
@@ -298,7 +298,7 @@ Both clocks hang on a wall in every room and also sit in the corner of the scree
 | `tools/dump-layout.mjs` | Writes the ship's layout to `../art/layout.json` for the Blender scripts |
 | `tools/build-signs.mjs` | Renders every sign in `../art/layout.json` as a placard into `public/textures/signs/` (`--sheet <file.png>` for a contact sheet) |
 | `tools/record-radio.mjs` | Records mission control's radio lines with Fish Audio into `public/audio/radio/` (only new or reworded lines; `--dry`, `--only A1,B2`, `--force`) |
-| `src/code.js`, `src/config.js` | The completion code (Daughter's, unchanged), and its prefix and secret, registered in the private checker |
+| `src/code.js`, `src/config.js` | The completion code and its prefix; the code's key is registered in the private checker |
 | `src/surface.js` | The asteroid's surface for the walk at Stop 4: the ground, the path, the posts, the falling scoop |
 | `src/lagrange.js` | The Lagrange sandbox: the restricted three-body problem, integrated live |
 | `src/polarimeter.js` | The polarimeter's dial, field of view and brightness bar |

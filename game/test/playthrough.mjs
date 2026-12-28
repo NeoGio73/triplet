@@ -307,7 +307,7 @@ async function play( seed, { wrong = false, resume = false } = {} ) {
 	const log = await page.evaluate( () => window.__game.G.log );
 	const finishedAt = await page.evaluate( () => window.__game.G.flags.ret.finishedAt );
 	seen.code = await text( page, '#codeVal' ).catch( () => '' );
-	seen.expectedCode = certCode( CONFIG.codePrefix, CONFIG.codeSecret, `student${ seed }`, K.game.completion_code_points, dayKey( new Date( finishedAt ) ) );
+	seen.expectedCode = certCode( CONFIG.codePrefix, `student${ seed }`, K.game.completion_code_points, dayKey( new Date( finishedAt ) ) );
 	seen.reserve = g.reserve;
 	seen.cards = g.cards;
 	seen.typedRight = log.filter( e => e.kind === 'answer' ).every( e => e.ok !== false );

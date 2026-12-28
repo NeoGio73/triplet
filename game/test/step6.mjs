@@ -3,7 +3,7 @@
 //   3D, seed 0      the trip home on both clocks, radio B1 (the new voice) with this student's numbers, the twin vials
 //                   with misses (worked answers, no cost), the verdict "life" and its NASA line, the wrong two cards,
 //                   the mission log with the verdict, the rating and every link, radio B2, the code for a D2L username
-//                   (checked against Daughter's code function), and the code again after a reload
+//                   (checked against the code function in src/code.js), and the code again after a reload
 //   Flat, seed 42   this student's vials, the expected verdict with cards 3 and 4, and the code
 //
 //   cd game && npm run test:step6
@@ -98,8 +98,8 @@ try {
 		ok( 'the code needs a D2L username', ( await text( page, '#d2lErr' ) ) === F.return.debrief.code_err );
 		await page.fill( '#d2lInput', 'J.Doe@college.edu' ); await page.click( '#d2lGo' ); await sleep( 200 );
 		const finishedAt = await page.evaluate( () => window.__game.G.flags.ret.finishedAt );
-		const expected = certCode( CONFIG.codePrefix, CONFIG.codeSecret, 'j.doe', K.game.completion_code_points, dayKey( new Date( finishedAt ) ) );
-		ok( 'the code is Daughter\'s, for this username, 8 points and the day', ( await text( page, '#codeVal' ) ) === expected, expected );
+		const expected = certCode( CONFIG.codePrefix, 'j.doe', K.game.completion_code_points, dayKey( new Date( finishedAt ) ) );
+		ok( 'the code is the one src/code.js makes for this username, 8 points and the day', ( await text( page, '#codeVal' ) ) === expected, expected );
 		ok( 'the code starts with TR-, and carries no placeholder warning', ( await text( page, '#codeVal' ) ).startsWith( 'TR-' ) && ! ( await text( page, '#codeOut' ) ).includes( F.return.debrief.unregistered ) );
 		ok( 'worth 8 points', ( await text( page, '#codeOut' ) ).includes( 'Code for j.doe, worth 8 points.' ) );
 

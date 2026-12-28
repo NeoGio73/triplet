@@ -4,7 +4,7 @@
 //   the twin vials on the sample shelf: why each racemizes (shown), the ee of each (no cost: feedback, then the worked
 //   answer), and the point: the two vials are the two clocks  ->  the verdict at the board: one of three statements,
 //   then the two cards that support it most (both logged, neither gates anything)  ->  the mission log with the
-//   rating and every link, radio B2, and the completion code (Daughter's code.js), worth 8 points for every rating
+//   rating and every link, radio B2, and the completion code (src/code.js), worth 8 points for every rating
 //
 // Nothing here can stop the student: every answer is taken, and the code needs only a D2L username.
 
@@ -161,7 +161,7 @@ export function createReturn( ctx ) {
 				st.d2l = input.value.trim();
 				st.finishedAt ??= Date.now(); // the code carries the day the mission ended
 				const when = new Date( st.finishedAt );
-				const code = certCode( CONFIG.codePrefix, CONFIG.codeSecret, user, POINTS, dayKey( when ) );
+				const code = certCode( CONFIG.codePrefix, user, POINTS, dayKey( when ) );
 				out.replaceChildren( el( 'div', { class: 'code', id: 'codeVal', text: code } ), el( 'p', { class: 'hint', text: say( D.code_for, G.fctx, { user, points: POINTS } ) } ) );
 				if ( ! CONFIG.codeRegistered ) out.append( el( 'p', { class: 'feedback bad', text: D.unregistered } ) );
 				ctx.save();
