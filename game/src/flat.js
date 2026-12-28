@@ -17,14 +17,15 @@ import { $, el, openPanel, panelId } from './ui.js';
 import { bowView, windowStill, stillDirAt } from './flatviews.js';
 import { STILLS } from './skygeo.js';
 import { throttleReadout } from './beats/departure.js';
+import { keyAim } from './keyaim.js';
 
-export function createFlatView( game, { reason = '' } = {} ) {
+export function createFlatView( game, { reason = '', noThreeD = false } = {} ) {
 
 	const root = $( 'flat' );
 	root.hidden = true;
 	document.body.classList.add( 'flatmode' );
 
-	const plan = el( 'div', { class: 'deck' } );
+	const plan = el( 'div', { class: 'deck', tabindex: '-1', role: 'region', 'aria-label': 'Deck plan: the rooms and their consoles' } );
 	for ( const r of ROOMS ) {
 
 		const col = el( 'section', { class: 'room', 'aria-label': r.name }, el( 'h3', { text: r.name } ) );
@@ -50,8 +51,16 @@ export function createFlatView( game, { reason = '' } = {} ) {
 	);
 
 	if ( reason ) $( 'status' ).textContent = reason;
-	$( 'tierBarTitle' ).append( el( 'button', { type: 'button', class: 'active', text: 'Flat', disabled: 'disabled' } ) );
-	$( 'tierBarPause' ).append( el( 'button', { type: 'button', class: 'active', text: 'Flat', disabled: 'disabled' } ) );
+	$( 'tierBarTitle' ).append( el( 'button', { type: 'button', class: 'active', 'aria-pressed': 'true', 'aria-disabled': 'true', 'data-tier': 'flat', text: 'Flat (no 3D)' } ) );
+	$( 'tierBarPause' ).append( el( 'button', { type: 'button', class: 'active', 'aria-pressed': 'true', 'aria-disabled': 'true', 'data-tier': 'flat', text: 'Flat (no 3D)' } ) );
+	// back to 3D (the title screen only, as it reloads the page), unless Flat mode is here because this device has no 3D
+	if ( ! noThreeD ) $( 'tierBarTitle' ).append( el( 'button', { type: 'button', 'data-tier': '3d', text: '3D', title: 'The ship in 3D, played with the mouse or touch', onclick: () => {
+
+		game.setOption( 'flat', false );
+		const q = new URLSearchParams( location.search ); q.delete( 'flat' );
+		location.search = q.toString().replace( /=(&|$)/g, '$1' ); // ?fresh, not ?fresh=
+
+	} } ) );
 	$( 'btnStart' ).disabled = false; $( 'btnStart' ).textContent = 'Start';
 
 	// ---------------------------------------------------------------- the throttle: a slider and the sky ahead
@@ -64,7 +73,7 @@ export function createFlatView( game, { reason = '' } = {} ) {
 		openPanel( FEEDBACK.departure.throttle.title, b => {
 
 			b.append( el( 'p', { text: FEEDBACK.departure.throttle.prompt } ) );
-			bow = el( 'canvas', { width: '420', height: '420', class: 'still', 'aria-label': 'The sky ahead, through the bow window' } );
+			bow = el( 'canvas', { role: 'img', width: '420', height: '420', class: 'still', 'aria-label': 'The sky ahead, through the bow window' } );
 			slider = el( 'input', { type: 'range', min: '0', max: String( CRUISE ), step: '0.01', value: String( game.leverValue ), class: 'wide-range', 'aria-label': 'Throttle lever (fraction of c)' } );
 			readout = el( 'div', { class: 'readout' } );
 			slider.addEventListener( 'input', () => game.lever( + slider.value ) );
@@ -72,7 +81,7 @@ export function createFlatView( game, { reason = '' } = {} ) {
 			const three = el( 'div', { class: 'three' } );
 			for ( const beta of [ 0, 0.5, CRUISE ] ) {
 
-				const c = el( 'canvas', { width: '220', height: '220', class: 'still', 'aria-label': `The sky ahead at ${ beta.toFixed( 2 ) } c` } );
+				const c = el( 'canvas', { role: 'img', width: '220', height: '220', class: 'still', 'aria-label': `The sky ahead at ${ beta.toFixed( 2 ) } c` } );
 				bowView( c, beta );
 				three.append( el( 'figure', { 'data-beta': String( beta ) }, c, el( 'figcaption', { text: beta ? `${ beta.toFixed( 2 ) } c` : 'at rest' } ) ) );
 
@@ -106,18 +115,13 @@ export function createFlatView( game, { reason = '' } = {} ) {
 		if ( ! spec ) return;
 		openPanel( 'Observation window', b => {
 
-			b.append( el( 'p', { class: 'hint', text: 'Click or tap the target on the picture.' } ) );
-			still = el( 'canvas', { width: '640', height: '400', class: 'still aimable', 'aria-label': 'The view out of the observation window' } );
+			b.append( el( 'p', { class: 'hint', text: 'Click or tap the target on the picture. With the keyboard: Tab to the picture, move the sight with the arrow keys, and press Enter.' } ) );
+			still = el( 'canvas', { role: 'img', width: '640', height: '400', class: 'still aimable', 'aria-label': 'The view out of the observation window' } );
 			still.dataset.beat = game.G.beat;
-			still.addEventListener( 'click', e => {
-
-				const r = still.getBoundingClientRect();
-				const dir = stillDirAt( spec, still, ( e.clientX - r.left ) * still.width / r.width, ( e.clientY - r.top ) * still.height / r.height );
-				game.aim( dir );
-				drawStill();
-
-			} );
+			const aimAt = ( x, y ) => { game.aim( stillDirAt( spec, still, x, y ) ); drawStill(); };
+			still.addEventListener( 'click', e => { const r = still.getBoundingClientRect(); aimAt( ( e.clientX - r.left ) * still.width / r.width, ( e.clientY - r.top ) * still.height / r.height ); } );
 			b.append( still );
+			keyAim( still, aimAt, { id: 'window-' + game.G.beat } ); // the keyboard's way: a sight moved with the arrow keys
 			drawStill();
 
 		}, { id: 'window', wide: true, onClose: () => { still = null; } } );
@@ -190,7 +194,13 @@ export function createFlatView( game, { reason = '' } = {} ) {
 		burn( goal ) { if ( goal ) $( 'flatWindow' ).textContent = 'Through the window: the planet, close now: the ship is in orbit.'; },
 		setPulse( v ) { $( 'flatWindow' ).textContent = v ? 'Through the window: the planet swells and shrinks: the orbit is lopsided.' : 'Through the window: the planet, close now: the ship is in orbit.'; },
 		fade( to, s ) { root.style.transition = `opacity ${ s }s`; root.style.opacity = String( Math.max( 0.15, to ) ); return new Promise( r => setTimeout( r, s * 1000 ) ); },
-		enter() { root.hidden = false; },
+		enter() {
+
+			root.hidden = false;
+			// focus on the deck plan when it opens, not lost on the title screen's hidden Start button
+			setTimeout( () => { const a = document.activeElement; if ( ! a || a === document.body || a.offsetParent === null ) plan.focus( { preventScroll: true } ); }, 50 );
+
+		},
 		leave() {},
 		hud() {},
 		pauseInfo() { return 'Flat mode (no 3D)'; }

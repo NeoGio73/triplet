@@ -37,7 +37,7 @@ export function renderBoard( body, { cards, flipped, questionState, onFlip, onAn
 
 		const back = flipped.has( c.stop );
 		const card = el( 'article', { class: `ecard${ back ? ' back' : '' }${ c.strongest ? ' strongest' : '' }`, 'data-card': String( c.stop ), 'aria-label': `Card ${ c.stop }: ${ c.title }, ${ back ? 'back' : 'front' }` } );
-		card.append( el( 'header', {}, el( 'span', { class: 'lbl', text: `Card ${ c.stop } · Stop ${ c.stop }${ c.strongest ? ' · the strongest card' : '' }` } ), el( 'h4', { text: c.title } ) ) );
+		card.append( el( 'header', {}, el( 'span', { class: 'lbl', text: `Card ${ c.stop } · Stop ${ c.stop }${ c.strongest ? ' · the strongest card' : '' }` } ), el( 'h3', { text: c.title } ) ) );
 		if ( ! back ) {
 
 			// the picture on the front: the spectrum or reading that earned the card (src/cardfigs.js), and what it shows

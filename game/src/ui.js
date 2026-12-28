@@ -22,11 +22,34 @@ export function el( tag, attrs = {}, ...kids ) {
 
 // ---------------------------------------------------------------- panel
 
-let onCloseFn = null;
+let onCloseFn = null, opener = null;
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+/** Keep Tab and Shift+Tab inside a dialog while it is open (the console panel, the pause screen). */
+export function trapFocus( box ) {
+
+	box.addEventListener( 'keydown', e => {
+
+		if ( e.key !== 'Tab' ) return;
+		// only what Tab can reach: shown, and not inside a closed <details> (whose content still has a layout box)
+		const reachable = x => ( x.checkVisibility ? x.checkVisibility( { visibilityProperty: true } ) : x.offsetParent !== null ) && ! x.closest( 'details:not([open]) > :not(summary)' );
+		const items = [ ...box.querySelectorAll( FOCUSABLE ) ].filter( x => x === document.activeElement || reachable( x ) );
+		if ( ! items.length ) return;
+		const first = items[ 0 ], last = items[ items.length - 1 ];
+		if ( e.shiftKey && ( document.activeElement === first || ! box.contains( document.activeElement ) ) ) { e.preventDefault(); last.focus(); }
+		else if ( ! e.shiftKey && document.activeElement === last ) { e.preventDefault(); first.focus(); }
+
+	} );
+
+}
 
 export function openPanel( title, build, { onClose = null, wide = false, id = '' } = {} ) {
 
 	const p = $( 'panel' ), body = $( 'panelBody' );
+	if ( ! p.dataset.trapped ) { trapFocus( p ); p.dataset.trapped = '1'; }
+	// the control that opened the panel gets focus back when it closes (a panel that replaces another keeps the first opener)
+	if ( p.hidden ) { const a = document.activeElement; opener = a && a !== document.body && ! p.contains( a ) ? a : null; }
 	p.dataset.id = id || title;
 	$( 'panelTitle' ).textContent = title;
 	body.innerHTML = '';
@@ -46,6 +69,9 @@ export function closePanel() {
 	p.hidden = true;
 	const f = onCloseFn; onCloseFn = null;
 	f?.();
+	// back to the control that opened it, if it is still on the page and showing (a 3D console has none)
+	if ( p.hidden && opener?.isConnected && opener.offsetParent !== null ) opener.focus();
+	opener = null;
 
 }
 

@@ -15,6 +15,40 @@ function niceStep( range, maxTicks ) {
 
 const tickText = ( v, step ) => v.toFixed( step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3 );
 
+/**
+ * The keyboard's twin of a chart's hover readout (WCAG 2.1.1): the chart takes focus with Tab and is a slider whose
+ * value is the cursor's place, read out as the hover readout reads it. move( key, shift ) returns the cursor's new place
+ * or null for a key it does not use; show( v ) draws the cursor and returns [ the readout's text, the spoken text ].
+ */
+function keyCursor( host, { label, min, max, start, move, show, hide } ) {
+
+	let v = null;
+	host.tabIndex = 0;
+	host.setAttribute( 'role', 'slider' );
+	host.setAttribute( 'aria-orientation', 'horizontal' );
+	host.setAttribute( 'aria-valuemin', String( Math.min( min, max ) ) ); host.setAttribute( 'aria-valuemax', String( Math.max( min, max ) ) );
+	const render = () => { const [ , spoken ] = show( v ); host.setAttribute( 'aria-valuenow', String( Math.round( v ) ) ); host.setAttribute( 'aria-valuetext', spoken ); };
+	const api = {
+		setLabel( t ) { host.setAttribute( 'aria-label', t ); },
+		/** after a redraw: put the cursor back if the chart has focus */
+		refresh() { if ( v !== null && document.activeElement === host ) render(); },
+		get value() { return v; }
+	};
+	api.setLabel( label );
+	host.addEventListener( 'focus', () => { if ( v === null ) v = start(); render(); } );
+	host.addEventListener( 'blur', () => hide() );
+	host.addEventListener( 'keydown', e => {
+
+		const nv = move( e.key, e.shiftKey, v ?? start() );
+		if ( nv === null || nv === undefined ) return;
+		e.preventDefault(); e.stopPropagation();
+		v = nv; render();
+
+	} );
+	return api;
+
+}
+
 /** % transmittance at wavenumber v for IR bands [[wavenumber, depth, width], ...] (Dragonfly's band shape). */
 export function irTransmittance( bands, v ) {
 
@@ -36,11 +70,40 @@ export function irChart( host, opts = {} ) {
 	const X = v => m.l + ( 1 - ( v - lo ) / ( hi - lo ) ) * pw, Xinv = px => lo + ( 1 - ( px - m.l ) / pw ) * ( hi - lo );
 	const Y = T => m.t + ( 1 - T / 100 ) * ph;
 	host.classList.add( 'chart' );
+	const T = v => opts.flat ? 96 : irTransmittance( bands, v );
+	// what the chart says in words: its axes and every number printed on it
+	const described = () => `${ opts.label || 'IR spectrum' }: % transmittance against wavenumber, ${ hi } to ${ lo } cm⁻¹${ marks.length ? `; marked at ${ marks.map( k => k[ 1 ] ).join( ', ' ) } cm⁻¹` : '' }`;
+	const cursor = opts.cursor === false ? null : keyCursor( host, {
+		label: described(), min: lo, max: hi,
+		start: () => bands.length ? [ ...bands ].sort( ( a, b ) => b[ 0 ] - a[ 0 ] )[ 0 ][ 0 ] : ( lo + hi ) / 2,
+		move( key, big, v ) {
+
+			const c = bands.map( q => q[ 0 ] );
+			if ( key === 'ArrowLeft' ) return Math.min( hi, v + ( big ? 100 : 10 ) );  // left is higher wavenumber
+			if ( key === 'ArrowRight' ) return Math.max( lo, v - ( big ? 100 : 10 ) );
+			if ( key === 'Home' ) return hi;
+			if ( key === 'End' ) return lo;
+			if ( key === 'PageUp' ) { const up = c.filter( x => x > v + 1 ); return up.length ? Math.min( ...up ) : v; }   // the next band to the left
+			if ( key === 'PageDown' ) { const dn = c.filter( x => x < v - 1 ); return dn.length ? Math.max( ...dn ) : v; } // the next band to the right
+			return null;
+
+		},
+		show( v ) {
+
+			const svg = host.querySelector( 'svg' ), cx = svg.querySelector( '.cross' ), rd = svg.querySelector( '.read' ), x = X( v );
+			cx.setAttribute( 'x1', x ); cx.setAttribute( 'x2', x ); cx.setAttribute( 'visibility', 'visible' );
+			rd.textContent = `${ Math.round( v ) } cm⁻¹ · ${ Math.round( T( v ) ) } %T`;
+			return [ rd.textContent, `${ Math.round( v ) } per centimetre, ${ Math.round( T( v ) ) } percent transmittance` ];
+
+		},
+		hide() { const svg = host.querySelector( 'svg' ); svg?.querySelector( '.cross' )?.setAttribute( 'visibility', 'hidden' ); const rd = svg?.querySelector( '.read' ); if ( rd ) rd.textContent = ''; }
+	} );
+	if ( cursor ) cursor.setLabel( `${ described() }. Arrow keys move a cursor that reads the trace; Page Up and Page Down jump between bands.` );
 
 	function draw( b = bands, mk = marks ) {
 
 		bands = b; marks = mk;
-		let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( opts.label || 'IR spectrum' ) }" preserveAspectRatio="xMidYMid meet">`;
+		let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( described() ) }" preserveAspectRatio="xMidYMid meet">`;
 		const step = niceStep( hi - lo, 8 );
 		for ( let t = Math.ceil( lo / step ) * step; t <= hi + 1e-9; t += step ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/><text x="${ x }" y="${ m.t + ph + 15 }" text-anchor="middle">${ tickText( t, step ) }</text>`; }
 		for ( const T of [ 0, 50, 100 ] ) s += `<line class="gr" x1="${ m.l }" x2="${ m.l + pw }" y1="${ Y( T ) }" y2="${ Y( T ) }"/><text x="${ m.l - 6 }" y="${ Y( T ) + 4 }" text-anchor="end">${ T }</text>`;
@@ -62,6 +125,7 @@ export function irChart( host, opts = {} ) {
 
 		} );
 		svg.addEventListener( 'pointerleave', () => { cx.setAttribute( 'visibility', 'hidden' ); rd.textContent = ''; } );
+		if ( cursor ) { cursor.setLabel( `${ described() }. Arrow keys move a cursor that reads the trace; Page Up and Page Down jump between bands.` ); cursor.refresh(); }
 
 	}
 
@@ -168,7 +232,7 @@ export function msChart( host, { peaks, label = 'Mass spectrum', noiseFloor = 0,
 	const X = v => m.l + ( v - lo ) / ( xhi - lo ) * pw, Xinv = px => lo + ( px - m.l ) / pw * ( xhi - lo );
 	const Y = p => m.t + ( 1 - p / 108 ) * ph;
 	host.classList.add( 'chart' );
-	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( label ) }" preserveAspectRatio="xMidYMid meet">`;
+	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="__DESC__" preserveAspectRatio="xMidYMid meet">`;
 	const step = niceStep( xhi - lo, 10 );
 	for ( let t = Math.ceil( lo / step ) * step; t <= xhi; t += step ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/><text x="${ x }" y="${ m.t + ph + 15 }" text-anchor="middle">${ t }</text>`; }
 	for ( const T of [ 0, 50, 100 ] ) s += `<line class="gr" x1="${ m.l }" x2="${ m.l + pw }" y1="${ Y( T ) }" y2="${ Y( T ) }"/><text x="${ m.l - 6 }" y="${ Y( T ) + 4 }" text-anchor="end">${ T }</text>`;
@@ -184,18 +248,46 @@ export function msChart( host, { peaks, label = 'Mass spectrum', noiseFloor = 0,
 
 	}
 
-	const placed = [];
+	const placed = [], labelled = [];
 	for ( const p of [ ...shown ].sort( ( a, b ) => b[ 1 ] - a[ 1 ] ) ) {
 
 		const x = X( p[ 0 ] );
 		s += `<line class="st" x1="${ x.toFixed( 1 ) }" x2="${ x.toFixed( 1 ) }" y1="${ m.t + ph }" y2="${ Y( p[ 1 ] ).toFixed( 1 ) }"/>`;
-		if ( p[ 1 ] >= 15 && ! placed.some( q => Math.abs( q - x ) < 19 ) ) { placed.push( x ); s += `<text class="lab" x="${ x.toFixed( 1 ) }" y="${ ( Y( p[ 1 ] ) - 5 ).toFixed( 1 ) }" text-anchor="middle">${ p[ 0 ] }</text>`; }
+		if ( p[ 1 ] >= 15 && ! placed.some( q => Math.abs( q - x ) < 19 ) ) { placed.push( x ); labelled.push( p[ 0 ] ); s += `<text class="lab" x="${ x.toFixed( 1 ) }" y="${ ( Y( p[ 1 ] ) - 5 ).toFixed( 1 ) }" text-anchor="middle">${ p[ 0 ] }</text>`; }
 
 	}
 
 	s += `<line class="cross" x1="0" x2="0" y1="${ m.t }" y2="${ m.t + ph }" visibility="hidden"/><text class="read" x="${ m.l + 4 }" y="13"></text></svg>`;
-	host.innerHTML = s;
+	// in words: the axes and the m/z printed over the tallest peaks
+	labelled.sort( ( a, b ) => a - b );
+	const described = `${ label }: peaks as sticks, height as % of the tallest, against m/z from ${ lo } to ${ xhi }${ labelled.length ? `; labelled at m/z ${ labelled.join( ', ' ) }` : '' }${ noiseFloor ? '; a ragged floor of noise along the bottom' : '' }`;
+	host.innerHTML = s.replace( '__DESC__', esc( described ) );
 	const svg = host.firstChild, cx = svg.querySelector( '.cross' ), rd = svg.querySelector( '.read' );
+	// the keyboard's twin of the hover readout: the arrow keys step from peak to peak
+	const order = [ ...shown ].sort( ( a, b ) => a[ 0 ] - b[ 0 ] );
+	if ( order.length ) keyCursor( host, {
+		label: `${ described }. Arrow keys step from peak to peak and read each one.`, min: lo, max: xhi,
+		start: () => order.reduce( ( a, b ) => b[ 1 ] > a[ 1 ] ? b : a )[ 0 ],
+		move( key, big, v ) {
+
+			const i = order.findIndex( p => p[ 0 ] === v );
+			if ( key === 'ArrowRight' ) return order[ Math.min( order.length - 1, i + ( big ? 5 : 1 ) ) ][ 0 ];
+			if ( key === 'ArrowLeft' ) return order[ Math.max( 0, i - ( big ? 5 : 1 ) ) ][ 0 ];
+			if ( key === 'Home' ) return order[ 0 ][ 0 ];
+			if ( key === 'End' ) return order.at( - 1 )[ 0 ];
+			return null;
+
+		},
+		show( v ) {
+
+			const p = order.find( q => q[ 0 ] === v ), x = X( v );
+			cx.setAttribute( 'x1', x ); cx.setAttribute( 'x2', x ); cx.setAttribute( 'visibility', 'visible' );
+			rd.textContent = `m/z ${ p[ 0 ] } · ${ p[ 1 ] }%`;
+			return [ rd.textContent, `m/z ${ p[ 0 ] }, ${ p[ 1 ] } percent of the tallest peak` ];
+
+		},
+		hide() { cx.setAttribute( 'visibility', 'hidden' ); rd.textContent = ''; }
+	} );
 	svg.addEventListener( 'pointermove', e => {
 
 		const r = svg.getBoundingClientRect(), px = ( e.clientX - r.left ) * W / r.width, v = Xinv( px );
@@ -226,7 +318,8 @@ export function flashChart( host, { lines = [], peakNm = null, wien = 2.89777195
 	const top = peakNm ? planck( peakNm ) : planck( hi ) * 3;
 	const glow = nm => planck( nm ) / top * ( peakNm ? 0.42 : 0.08 );
 	const line = nm => { let a = 0; for ( const L of lines ) { const q = ( nm - L.nm ) / 0.6; a += 0.55 / ( 1 + q * q ); } return a; };
-	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( label ) }" preserveAspectRatio="xMidYMid meet">`;
+	const described = `${ label }: brightness against wavelength, ${ lo } to ${ hi } nm${ lines.length ? `; bright lines labelled ${ lines.map( L => L.label ).join( ', ' ) } nm` : '; no lines' }`;
+	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( described ) }" preserveAspectRatio="xMidYMid meet">`;
 	for ( let t = 400; t <= hi; t += 50 ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/>${ t % 100 ? '' : `<text x="${ x }" y="${ m.t + ph + 15 }" text-anchor="middle">${ t }</text>` }`; }
 	s += `<text x="${ m.l + pw / 2 }" y="${ H - 4 }" text-anchor="middle">wavelength / nm (vacuum)</text>`;
 	s += `<line class="ax" x1="${ m.l }" x2="${ m.l + pw }" y1="${ m.t + ph }" y2="${ m.t + ph }"/>`;
@@ -249,7 +342,7 @@ export function chromatogram( host, { sizes, label = 'Gas chromatogram' } ) {
 	const y = f => { let a = 0.02; sizes.forEach( ( h, i ) => { const q = ( f - at[ i ] ) / 0.018; a += h * Math.exp( - q * q / 2 ); } ); return a; };
 	const pts = [];
 	for ( let i = 0; i <= pw; i ++ ) { const f = i / pw; pts.push( `${ ( m.l + f * pw ).toFixed( 1 ) },${ ( m.t + ph - Math.min( 1, y( f ) ) * ph * 0.9 ).toFixed( 1 ) }` ); }
-	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( label ) }" preserveAspectRatio="xMidYMid meet">`;
+	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( `${ label }: ${ sizes.length } peaks along retention time, numbered 1 to ${ sizes.length } in the order they come out` ) }" preserveAspectRatio="xMidYMid meet">`;
 	s += `<line class="ax" x1="${ m.l }" x2="${ m.l + pw }" y1="${ m.t + ph }" y2="${ m.t + ph }"/><polyline class="tr" points="${ pts.join( ' ' ) }"/>`;
 	at.forEach( ( f, i ) => { s += `<text class="lab gcpeak" x="${ ( m.l + f * pw ).toFixed( 1 ) }" y="${ ( m.t + ph - sizes[ i ] * ph * 0.9 - 6 ).toFixed( 1 ) }" text-anchor="middle">${ i + 1 }</text>`; } );
 	s += `<text x="${ m.l + pw / 2 }" y="${ H - 6 }" text-anchor="middle">retention time →</text></svg>`;
@@ -272,7 +365,8 @@ export function nmrChart( host, { lines = [], doublets = [], MHz = 400, lo = 3.0
 	const y = p => { let a = 0; for ( const [ c, h ] of all ) { const q = ( p - c ) / w; a += h / ( 1 + q * q ); } return a; };
 	const top = Math.max( ...Array.from( { length: 600 }, ( _, i ) => y( lo + ( hi - lo ) * i / 599 ) ) ) * 1.1;
 	host.classList.add( 'chart' );
-	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( label ) }" preserveAspectRatio="xMidYMid meet">`;
+	const described = `${ label }: chemical shift from ${ hi.toFixed( 1 ) } ppm on the left to ${ lo.toFixed( 1 ) } ppm${ doublets.length ? `; ${ doublets.map( d => `a doublet labelled ${ d.ppm.toFixed( 2 ) } ppm, integral ${ d.area.toFixed( 2 ) }` ).join( '; ' ) }, each zoomed below in hertz` : '' }`;
+	let s = `<svg viewBox="0 0 ${ W } ${ H }" role="img" aria-label="${ esc( described ) }" preserveAspectRatio="xMidYMid meet">`;
 	for ( let t = Math.ceil( lo * 2 ) / 2; t <= hi + 1e-9; t += 0.5 ) { const x = X( t ).toFixed( 1 ); s += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ m.t }" y2="${ m.t + ph }"/><text x="${ x }" y="${ m.t + ph + 15 }" text-anchor="middle">${ t.toFixed( 1 ) }</text>`; }
 	s += `<text x="${ m.l + pw / 2 }" y="${ H - 3 }" text-anchor="middle">chemical shift / ppm</text>`;
 	s += `<line class="ax" x1="${ m.l }" x2="${ m.l + pw }" y1="${ m.t + ph }" y2="${ m.t + ph }"/>`;
@@ -289,7 +383,7 @@ export function nmrChart( host, { lines = [], doublets = [], MHz = 400, lo = 3.0
 		const ZX = hz => zm.l + ( span - hz ) / ( 2 * span ) * zpw; // higher shift on the left
 		const yz = hz => y( d.ppm + hz / MHz );
 		const zt = Math.max( ...Array.from( { length: 200 }, ( _, i ) => yz( - span + 2 * span * i / 199 ) ) ) * 1.15;
-		let q = `<svg viewBox="0 0 ${ ZW } ${ ZH }" role="img" aria-label="${ esc( `The doublet at ${ d.ppm.toFixed( 2 ) } ppm, in hertz` ) }"><text class="read" x="${ zm.l }" y="14">${ d.ppm.toFixed( 2 ) } ppm, zoomed</text>`;
+		let q = `<svg viewBox="0 0 ${ ZW } ${ ZH }" role="img" aria-label="${ esc( `The doublet at ${ d.ppm.toFixed( 2 ) } ppm, zoomed: hertz from ${ d.ppm.toFixed( 2 ) } ppm, −12 to +12` ) }"><text class="read" x="${ zm.l }" y="14">${ d.ppm.toFixed( 2 ) } ppm, zoomed</text>`;
 		for ( let hz = - span; hz <= span; hz += 2 ) { const x = ZX( hz ).toFixed( 1 ); q += `<line class="gr" x1="${ x }" x2="${ x }" y1="${ zm.t }" y2="${ zm.t + zph }"/>${ hz % 4 ? '' : `<text x="${ x }" y="${ zm.t + zph + 13 }" text-anchor="middle">${ hz > 0 ? '+' + hz : hz }</text>` }`; }
 		q += `<text x="${ zm.l + zpw / 2 }" y="${ ZH - 3 }" text-anchor="middle">Hz from ${ d.ppm.toFixed( 2 ) } ppm</text>`;
 		const zp = [];
@@ -324,7 +418,7 @@ export function stretchChart( host, opts ) {
 	const read = document.createElement( 'p' );
 	read.className = 'read';
 	host.append( chartBox, range, read );
-	const chart = irChart( chartBox, { lo, hi, label: 'The beacon film\'s IR spectrum' } );
+	const chart = irChart( chartBox, { lo, hi, label: 'The beacon film\'s IR spectrum', cursor: false } );
 
 	function draw() {
 

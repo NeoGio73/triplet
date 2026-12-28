@@ -19,6 +19,7 @@ import { STOP4, STILLS } from '../skygeo.js';
 import { numberQuestion, multipleChoice } from '../widgets.js';
 import { chromatogram, nmrChart } from '../spectra.js';
 import { lagrangeSandbox, SANDBOX_MU } from '../lagrange.js';
+import { keyAim } from '../keyaim.js';
 import { polarimeter, fmtDeg } from '../polarimeter.js';
 import { surfaceStill, windowStill, stillDirAt, sightDial, triangleSketch, SURFACE_SPOTS } from '../flatviews.js';
 import { angleDeg } from '../skygeo.js';
@@ -52,7 +53,7 @@ export function createStop4( ctx ) {
 
 			if ( st.pinned ) { b.append( el( 'div', { class: 'actions' }, el( 'button', { class: 'primary', 'data-act': 'go', text: 'Burn for the dark companion: go on to Stop 5: The dark companion', onclick: () => ctx.advance() } ) ) ); return; }
 			b.append( el( 'p', { text: F.sandbox.intro } ) );
-			const cv = el( 'canvas', { width: '560', height: '420', class: 'sandbox', 'aria-label': 'The Lagrange sandbox: the star, the gas giant and the asteroid at L4' } );
+			const cv = el( 'canvas', { role: 'img', width: '560', height: '420', class: 'sandbox', 'aria-label': 'The Lagrange sandbox: the star, the gas giant and the asteroid at L4' } );
 			b.append( cv );
 			st.sandbox?.stop();
 			st.sandbox = lagrangeSandbox( cv, { onEvent( kind, d ) { if ( kind === 'placed' ) ctx.log( 'note', d < 0.06 ? 'Sandbox: put the asteroid near L4' : 'Sandbox: put the asteroid away from L4' ); } } );
@@ -291,10 +292,11 @@ export function createStop4( ctx ) {
 			if ( w.step === 'sight' || w.step === 'angle' || ( w.step === 'back' && w.marks.length === 2 ) ) {
 
 				b.append( el( 'p', { class: 'hint', text: W.flat_sky } ) );
-				const cv = el( 'canvas', { width: '640', height: '400', class: 'still aimable', 'data-still': 'sky', 'aria-label': 'The sky above the asteroid' } );
+				const cv = el( 'canvas', { role: 'img', width: '640', height: '400', class: 'still aimable', 'data-still': 'sky', 'aria-label': 'The sky above the asteroid' } );
 				b.append( cv );
 				windowStill( cv, STILLS.stop4sky, { sight: w.marks, marks: { star: ctx.handsOnOutlined( 'sight' ) && ! w.marks.length, giant: ctx.handsOnOutlined( 'sight' ) && w.marks.length === 1 } } );
 				cv.addEventListener( 'click', e => { const r = cv.getBoundingClientRect(); aim( stillDirAt( STILLS.stop4sky, cv, ( e.clientX - r.left ) * cv.width / r.width, ( e.clientY - r.top ) * cv.height / r.height ) ); } );
+				keyAim( cv, ( x, y ) => aim( stillDirAt( STILLS.stop4sky, cv, x, y ) ), { id: 'sky' } );
 				if ( w.step !== 'sight' ) angleSection( b );
 				if ( w.step === 'back' ) b.append( el( 'div', { class: 'actions' }, el( 'button', { class: 'primary', 'data-act': 'hatch', text: W.hatch, onclick: () => backInside() } ) ) );
 				return;
@@ -302,7 +304,7 @@ export function createStop4( ctx ) {
 			}
 
 			b.append( el( 'p', { class: 'hint', text: W.flat_surface } ) );
-			const cv = el( 'canvas', { width: '640', height: '400', class: 'still', 'data-still': 'surface', 'aria-label': 'The asteroid\'s surface' } );
+			const cv = el( 'canvas', { role: 'img', width: '640', height: '400', class: 'still', 'data-still': 'surface', 'aria-label': 'The asteroid\'s surface' } );
 			b.append( cv );
 			if ( w.step === 'out' ) { surfaceStill( cv ); b.append( el( 'div', { class: 'actions' }, el( 'button', { class: 'primary', 'data-act': 'out', text: W.step_out, onclick: () => stepOut() } ) ) ); return; }
 			if ( w.step === 'drop' ) {

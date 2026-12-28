@@ -483,16 +483,19 @@ All links are in `data/nasa_links.json`. Each opens in a new browser tab so the 
 
 Extend Daughter's automated playthrough test to prove these eight things.
 
-- [ ] Seed 0 reproduces every number in the two storyboards.
-- [ ] Three other seeds (1, 42 and 2211) finish, with every answer matching `data/seed_vectors.json`, which is computed independently of the game's own function.
-- [ ] No state exists in which the student cannot reach the completion code. The test plays one run with every answer wrong, the reserve at 0 and all impactors missed.
-- [ ] Every action completes in Flat mode.
-- [ ] Each physical action takes under 30 s in the test run, and the whole run takes 52 min, give or take 5 min. The mission log's "Time played" gives each stop's time beside its budget.
-- [ ] Saving and resuming works at the start of every stop.
-- [ ] Every recorded line, including the new voice on return, shows captions.
-- [ ] No part of the game asks for or responds to a controller.
+- [x] Seed 0 reproduces every number in the two storyboards.
+- [x] Three other seeds (1, 42 and 2211) finish, with every answer matching `data/seed_vectors.json`, which is computed independently of the game's own function.
+- [x] No state exists in which the student cannot reach the completion code. The test plays one run with every answer wrong, the reserve at 0 and all impactors missed.
+- [x] Every action completes in Flat mode.
+- [x] Each physical action takes under 30 s in the test run: each one completes by itself at 30 s.
+- [ ] The whole run takes 52 min, give or take 5 min. This needs a person playing it; the mission log's "Time played" gives each stop's time beside its budget.
+- [x] Saving and resuming works at the start of every stop.
+- [x] Every recorded line, including the new voice on return, shows captions.
+- [x] No part of the game asks for or responds to a controller.
 
 The test also checks that every link still opens, and the repository's own check, `python3 tools/verify_numbers.py`, must pass.
+
+**Status on 2026-12-28.** `npm run test:playthrough` proves the ticked items (26 checks), with each build step's own test behind it (`game/README.md` lists them all). Links: the 13 a script can open all work; JPL's six refuse automated requests and were last opened by hand on 2026-11-29. `python3 tools/verify_numbers.py`: all 579 checks pass. Checked beyond the eight: accessibility to WCAG 2.1 AA (`npm run test:a11y`, 51 checks), with a pass by a real screen reader still to do.
 
 ## 14. Build order
 

@@ -160,7 +160,7 @@ export function createStop2( ctx ) {
 
 			if ( ! st.pass ) { b.append( el( 'p', { class: 'hint', text: T( 'stop2.objective.period' ) } ) ); return; }
 			b.append( el( 'p', { class: 'hint', text: T( 'stop2.pass.watching' ) } ) );
-			const c = el( 'canvas', { width: '640', height: '360', class: 'still', 'aria-label': 'The probe camera' } );
+			const c = el( 'canvas', { role: 'img', width: '640', height: '360', class: 'still', 'aria-label': 'The probe camera' } );
 			b.append( c );
 			cam?.stop();
 			cam = playPass( c, { ...st.pass, label: T( 'stop2.pass.count' ), unit: T( 'stop2.pass.unit' ), stills: ctx.view.name === 'Flat' } ); // Flat: a still with the grain count

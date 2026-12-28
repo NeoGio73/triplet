@@ -3,7 +3,8 @@
 //
 // URL options:  ?tier=ultra|high|medium|low  start on a tier (skips the automatic check)
 //               ?webgl                       force the WebGL 2 backend
-//               ?flat                        Flat mode, no 3D (the fallback for a browser with neither backend)
+//               ?flat                        Flat mode, no 3D (the fallback for a browser with neither backend; also
+//                                            chosen under Graphics on the title screen, and then remembered)
 //               ?fresh                       ignore the saved game
 //               ?seed=N                      fly the mission of seed N (tests, and reproducing a student's report)
 
@@ -21,7 +22,7 @@ $( 'btnNewTab' ).hidden = ! inIframe;
 $( 'iframeWarn' ).hidden = ! inIframe;
 
 let view = null, reason = '';
-if ( ! params.has( 'flat' ) ) {
+if ( ! params.has( 'flat' ) && ! game.options.flat ) {
 
 	try {
 
@@ -43,7 +44,7 @@ if ( ! params.has( 'flat' ) ) {
 if ( ! view ) {
 
 	const { createFlatView } = await import( './flat.js' );
-	view = createFlatView( game, { reason: reason || 'Flat mode (chosen in the URL).' } );
+	view = createFlatView( game, { reason: reason || ( params.has( 'flat' ) ? 'Flat mode (chosen in the address).' : 'Flat mode, as you chose under Graphics.' ), noThreeD: !! reason } );
 
 }
 

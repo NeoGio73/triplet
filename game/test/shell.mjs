@@ -34,7 +34,7 @@ try {
 		const status = await text( page, '#status' );
 		ok( 'boots on the WebGL 2 fallback', /WebGL 2/.test( status ), status );
 		const tiers = await page.$$eval( '#tierBarTitle button', bs => bs.map( b => ( { t: b.textContent, d: b.disabled } ) ) );
-		ok( 'tier buttons Auto, Ultra, High, Medium, Low on the title', tiers.map( t => t.t ).join() === 'Auto,Ultra,High,Medium,Low', tiers.map( t => t.t ).join() );
+		ok( 'tier buttons Auto, Ultra, High, Medium, Low on the title, then the choice of Flat mode', tiers.map( t => t.t ).join() === 'Auto,Ultra,High,Medium,Low,Flat (no 3D)', tiers.map( t => t.t ).join() );
 		ok( 'WebGL 2 is capped at Medium', tiers.filter( t => t.d ).map( t => t.t ).join() === 'Ultra,High' );
 		ok( 'the automatic check settles on a tier before Start unlocks', /fps measured|could not measure/.test( status ), status );
 		const tier = await page.evaluate( () => window.__game.view.debug.tier );

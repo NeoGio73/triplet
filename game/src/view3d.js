@@ -20,9 +20,12 @@ export async function createView3D( game, renderer, params ) {
 	const isWebGPU = !! renderer.backend.isWebGPUBackend;
 	const backendName = isWebGPU ? 'WebGPU' : 'WebGL 2';
 	renderer.setSize( innerWidth, innerHeight );
-	document.body.prepend( renderer.domElement );
+	document.getElementById( 'main' ).prepend( renderer.domElement );
 	const canvas = renderer.domElement;
 	canvas.id = 'view';
+	// the 3D view is played with the mouse or touch; Flat mode (chosen under Graphics) is the keyboard and screen-reader way
+	canvas.setAttribute( 'role', 'img' );
+	canvas.setAttribute( 'aria-label', 'The ship, in 3D. To play with the keyboard alone or with a screen reader, choose Flat under Graphics on the title screen.' );
 
 	// ---------------------------------------------------------------- scene: the ship loads first (staged loading)
 
@@ -133,13 +136,34 @@ export async function createView3D( game, renderer, params ) {
 
 				}
 
+				// Flat mode as a choice (title screen only: it reloads the page): the way to play with the keyboard alone
+				// or with a screen reader, since the 3D view needs a mouse or touch to look around
+				if ( id === 'tierBarTitle' ) {
+
+					const f = document.createElement( 'button' );
+					f.type = 'button'; f.dataset.tier = 'flat'; f.textContent = 'Flat (no 3D)';
+					f.title = 'The same mission as a deck plan of buttons: every task works with the keyboard and with a screen reader';
+					f.addEventListener( 'click', () => { game.setOption( 'flat', true ); location.search = withParam( 'flat' ); } );
+					bar.append( f );
+
+				}
+
 			}
 
-			bar.querySelectorAll( 'button' ).forEach( b => b.classList.toggle( 'active', b.dataset.tier === ( auto ? 'auto' : tierKey ) || ( auto && b.dataset.tier === tierKey ) ) );
+			bar.querySelectorAll( 'button' ).forEach( b => {
+
+				if ( b.dataset.tier === 'flat' ) return;
+				const on = b.dataset.tier === ( auto ? 'auto' : tierKey ) || ( auto && b.dataset.tier === tierKey );
+				b.classList.toggle( 'active', on ); b.setAttribute( 'aria-pressed', String( on ) );
+
+			} );
 
 		}
 
 	}
+
+	// the page's query with one more flag in it (kept as it is otherwise, so ?fresh and ?seed=N stay)
+	const withParam = k => { const q = location.search.replace( /^\?/, '' ); return '?' + ( q ? q + '&' : '' ) + k; };
 
 	function pickTier( k ) {
 
